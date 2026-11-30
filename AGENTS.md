@@ -1,34 +1,33 @@
-# CLAUDE.md
+# sdk
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for architecture, design decisions, project structure, and common tasks.
+A monorepo of Plain's TypeScript packages: `@team-plain/graphql`, `@team-plain/ui-components` and `@team-plain/webhooks`, plus the unpublished `@team-plain/graphql-codegen-plugin`.
 
-## Quick Commands
+## Commands
+- Install: `pnpm install`
+- Build everything (codegen plugin, SDK codegen, SDK, ui-components, webhooks): `pnpm build`
+- Typecheck all packages: `pnpm typecheck`
+- Test all packages: `pnpm test`
+- Format and lint with auto-fix: `pnpm check`. CI runs `pnpm format:check` and `pnpm lint`.
+- Format only: `pnpm format`. Lint only: `pnpm lint`.
+- Run one package's script, such as `codegen` or `test`: `pnpm --filter <package> <script>`
 
-```bash
-pnpm install          # Install dependencies
-pnpm build            # Build everything (codegen plugin → codegen → SDK)
-pnpm typecheck        # Type-check all packages
-pnpm format           # Format with biome
-pnpm lint             # Lint with biome
-pnpm check            # Format + lint with biome (auto-fix)
-```
+## How it works
+- The root `package.json` has no TypeScript. Each package has its own, and `pnpm typecheck` runs `pnpm --filter <package> exec tsc --noEmit` per package so each uses its own version.
+- `packages/graphql/src/generate-documents.ts` is a build-time script, excluded from compilation in `packages/graphql/tsconfig.json`.
+- The codegen plugin uses `toCgPascalCase()` to match `@graphql-codegen`'s naming, which splits acronyms: `MSTeams` becomes `MsTeams`.
 
-Per-package scripts (codegen, test, etc.) are run via `pnpm --filter <pkg> <script>`.
+## Rules
+- Add a changeset with `pnpm changeset` for any change that should ship to npm, picking the affected packages (`@team-plain/graphql`, `@team-plain/ui-components` or `@team-plain/webhooks`) and committing the generated `.changeset/*.md` file, because without one the change is never released. The codegen plugin is internal and doesn't appear in the picker. [agent]
+- Don't edit `_generated_*` files or `packages/webhooks/src/webhook-schema.ts` by hand; regenerate them with `pnpm --filter @team-plain/graphql codegen` or `pnpm --filter @team-plain/webhooks codegen`, because they are generated from the schemas. [lint: CI "Check generated files are up to date", `_generated_*` only]
+- In ESM packages, import CJS packages such as `ajv` and `ajv-formats` with named imports where they exist (`import { Ajv } from "ajv"`), or cast the default import, because under `module: "nodenext"` a default import can resolve to the module namespace. Example: `packages/webhooks/src/parse.ts`. [agent]
+- Use generated GraphQL types such as `ComponentTextColor` as string literal unions with no enum-to-string mapping, because the SDK generates unions, not the TypeScript enums the old `@team-plain/typescript-sdk` used. [agent]
+- Import JSON in ESM with `with { type: "json" }`, as in `import schema from "./schema.json" with { type: "json" }`, because ESM JSON imports require it. `resolveJsonModule` is on in `tsconfig.base.json`. [agent]
 
-**Always run `pnpm check` after making any changes.** This auto-fixes formatting and linting issues. CI enforces both via `pnpm format:check` and `pnpm lint`, so unformatted or unlinted code will fail the build.
+## Where to look
+| Read when | File |
+|---|---|
+| Updating the GraphQL or webhook schema, changing how SDK classes are generated, adding a hand-written SDK feature, or writing a changeset | `CONTRIBUTING.md` |
 
-- **CRITICAL: Any change that should ship to npm needs a changeset.** Without one the change will never be released. Run `pnpm changeset`, pick the affected package(s) (`@team-plain/graphql`, `@team-plain/ui-components`, or `@team-plain/webhooks`), and write a short summary. The codegen plugin is internal and won't appear. Commit the generated `.changeset/*.md` file with your PR. See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
-
-## File Conventions
-
-- Files prefixed with `_generated_` are auto-generated — don't edit them manually.
-- `generate-documents.ts` is a build-time script excluded from the SDK's `tsconfig.json` compilation.
-- The codegen plugin uses `toCgPascalCase()` to match `@graphql-codegen`'s naming (acronyms get split: `MSTeams` → `MsTeams`).
-- `webhook-schema.ts` in the webhooks package is auto-generated from `webhook-schema.json` — don't edit it manually.
-
-## Gotchas
-
-- **No root-level TypeScript.** The root `package.json` does not have `typescript` in devDependencies. Each package has its own. The `typecheck` script uses `pnpm --filter <pkg> exec tsc --noEmit` to ensure the correct TS version is used per package.
-- **CJS interop under `nodenext`.** When importing CJS packages (like `ajv`, `ajv-formats`) in ESM packages with `module: "nodenext"`, default imports may resolve to the module namespace instead of the default export. Use named imports where available (e.g., `import { Ajv } from "ajv"`) or cast the default import. See `packages/webhooks/src/parse.ts` for the pattern.
-- **GraphQL types are string literal unions, not enums.** The new SDK's generated types (e.g., `ComponentTextColor`) are string literal unions (`'ERROR' | 'MUTED' | ...`), not TypeScript enums like the old `@team-plain/typescript-sdk` used. No enum-to-string mapping is needed.
-- **JSON import attributes.** ESM JSON imports require `with { type: "json" }` syntax (e.g., `import schema from "./schema.json" with { type: "json" }`). This requires TypeScript 5.3+ and `resolveJsonModule: true`.
+## Agent files
+- Before changing any AGENTS.md, BUGBOT.md, cursor rule, Claude rule, skill or Greptile config, or adding a CLAUDE.md, use the `agents-md` skill (`.agents/skills/agents-md/SKILL.md`).
+- If the user corrects you on something a rule should have covered, propose the AGENTS.md change in the same PR.
