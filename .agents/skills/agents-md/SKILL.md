@@ -5,7 +5,6 @@ user-invocable: true
 argument-hint: "[edit|create|audit|review] [path or PR]"
 metadata:
   version: "1.7"
-  source: team-plain/services/.agents/skills/agents-md
 ---
 
 # AGENTS.md standard
