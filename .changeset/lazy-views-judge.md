@@ -1,6 +1,5 @@
 ---
 "@team-plain/graphql": major
-"@team-plain/ui-components": major
 ---
 
 Regenerate against the current API schema.
