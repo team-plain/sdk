@@ -1,5 +1,9 @@
 node_modules/
 dist/
 *.tsbuildinfo
-.claude
+# Personal Claude Code files stay local; the shared rules and skills link are committed.
+.claude/*
+!.claude/rules/
+!.claude/skills
+.claude/rules/*.local.md
 .context
