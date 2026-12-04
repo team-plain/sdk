@@ -21,7 +21,7 @@
     "graphql": "^17.1.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "typescript": "^7.0.2",
     "typescript6": "npm:@typescript/typescript6@^6.0.2"
   }
