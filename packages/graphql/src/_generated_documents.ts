@@ -1,7 +1,3 @@
-/** Internal type. DO NOT USE DIRECTLY. */
-type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-/** Internal type. DO NOT USE DIRECTLY. */
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 import { gql } from './lazy-document.js';
 export type Maybe<T> = T | null;
@@ -21661,6 +21657,10 @@ export type WorkspaceSlackSidekickIntegration = {
   updatedBy: InternalActor;
 };
 
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 export type AccountFieldsFragment = { id: string, name: string, externalId: string, url?: string | null, source: AccountSource, primaryDomain?: string | null, alternateDomains: Array<string>, logoUrl?: string | null, isDomainAutoJoinEnabled: boolean, tier?: { id: string } | null, threadChannelAssociations: Array<{ __typename: 'SlackThreadChannelAssociation', id: string, companyId?: string | null, tenantId?: string | null, tenantMembershipPolicy: TenantMembershipPolicy, accountId?: string | null, accountMembershipPolicy: AccountMembershipPolicy, connectedSlackChannelId: string, createdAt: { unixTimestamp: string, iso8601: string }, createdBy:
       | { __typename: 'MachineUserActor', machineUserId: string, machineUser: { id: string } }
       | { __typename: 'SystemActor', systemId: string, workflowExecutionId?: string | null, workflow?: { id: string, name: string } | null }
