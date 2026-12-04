@@ -1,5 +1,16 @@
 # @team-plain/ui-components
 
+## 14.0.0
+
+### Major Changes
+
+- 3561293: Move the peer dependency range to the next major of `@team-plain/graphql`. The component builders are unchanged.
+
+### Patch Changes
+
+- Updated dependencies [314458c]
+  - @team-plain/graphql@4.0.0
+
 ## 13.1.0
 
 ### Minor Changes
