@@ -5,6 +5,10 @@ saveExact: true
 
 minimumReleaseAge: 10080
 minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExclude:
+  # minimatch 11.0.10 published 2026-11-30 with the fix for GHSA-3924-r96c-gp9w. Drop after
+  # 2026-12-08, once it clears the cutoff.
+  - "minimatch@11.0.10"
 
 trustPolicy: no-downgrade
 
@@ -23,6 +27,6 @@ overrides:
   # Tracks the minimum supported runtime in engines.node, not latest.
   "@types/node": ^24.0.0
   # Security floor: graphql-config (via @graphql-codegen/cli) still takes minimatch on ^10, and
-  # no 10.x release fixes GHSA-g3hv-75wg-m249. It only calls minimatch(), which 11 keeps.
-  # Drop once graphql-config takes ^11.
-  graphql-config>minimatch: ^11.0.1
+  # no 10.x release fixes GHSA-g3hv-75wg-m249 or GHSA-3924-r96c-gp9w. It only calls minimatch(),
+  # which 11 keeps. Drop once graphql-config takes ^11.
+  graphql-config>minimatch: ^11.0.10
