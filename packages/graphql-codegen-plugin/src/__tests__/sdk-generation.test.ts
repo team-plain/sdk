@@ -490,4 +490,74 @@ describe("SDK generation", () => {
       expect(imports).toEqual(sorted);
     }
   });
+
+  // The root query workflowHistory and the Workflow.history connection would both be WorkflowHistory.
+  it("suffixes a model's connection query when a root operation has its name", () => {
+    const schema = buildSchema(`
+      type Query {
+        workflow(workflowId: ID!): Workflow
+        workflowHistory(workflowId: ID!, first: Int, after: String): EntryConnection!
+      }
+      ${DATETIME_SCHEMA}
+      type Workflow {
+        id: ID!
+        createdAt: DateTime!
+        history(first: Int, after: String): EntryConnection!
+      }
+      type Entry {
+        id: ID!
+        createdAt: DateTime!
+      }
+      type EntryEdge {
+        cursor: String!
+        node: Entry!
+      }
+      type PageInfo {
+        hasNextPage: Boolean!
+        hasPreviousPage: Boolean!
+        startCursor: String
+        endCursor: String
+      }
+      type EntryConnection {
+        edges: [EntryEdge!]!
+        pageInfo: PageInfo!
+      }
+    `);
+    const docs = createDocuments(`
+      fragment WorkflowFields on Workflow { id, createdAt { iso8601 } }
+      fragment EntryFields on Entry { id, createdAt { iso8601 } }
+      query Workflow($workflowId: ID!) { workflow(workflowId: $workflowId) { ...WorkflowFields } }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain("WorkflowHistoryConnectionDocument, allVars");
+    expect(code).not.toContain("WorkflowHistoryDocument, allVars");
+  });
+
+  // @graphql-codegen starts a new word after a digit: S3AuditLog becomes S3AuditLog, not S3auditLog.
+  it("names a type with a digit before a capital as @graphql-codegen does", () => {
+    const schema = buildSchema(`
+      type Query {
+        s3Destination(s3DestinationId: ID!): S3Destination
+      }
+      ${DATETIME_SCHEMA}
+      type S3Destination {
+        id: ID!
+        bucket: String!
+        createdAt: DateTime!
+      }
+    `);
+    const docs = createDocuments(`
+      fragment S3DestinationFields on S3Destination { id, bucket, createdAt { iso8601 } }
+      query S3Destination($s3DestinationId: ID!) {
+        s3Destination(s3DestinationId: $s3DestinationId) { ...S3DestinationFields }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain("S3DestinationFieldsFragment");
+    expect(code).not.toContain("S3destination");
+  });
 });

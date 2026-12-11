@@ -871,6 +871,11 @@ if (mutationType) {
 
 if (queryType) {
   const subConnectionOps: string[] = [];
+  const rootOperationNames = new Set(
+    [...Object.keys(queryType.getFields()), ...Object.keys(mutationType?.getFields() ?? {})].map(
+      toPascalCase,
+    ),
+  );
 
   for (const [typeName, type] of fragmentTypes) {
     if (!queryableTypes.has(typeName)) continue;
@@ -916,7 +921,10 @@ if (queryType) {
       )
         continue;
 
-      const opName = `${typeName}${toPascalCase(fieldName)}`;
+      // A root operation can already have this name (`workflowHistory` and `Workflow.history`),
+      // so the sub-connection takes a `Connection` suffix. The codegen plugin names it the same way.
+      const baseOpName = `${typeName}${toPascalCase(fieldName)}`;
+      const opName = rootOperationNames.has(baseOpName) ? `${baseOpName}Connection` : baseOpName;
 
       // Build variable declarations: parent's ID arg (required) + field's own args
       const varParts: string[] = [`$${rootField.idArg.name}: ID!`];
