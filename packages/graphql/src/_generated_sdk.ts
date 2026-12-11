@@ -2679,12 +2679,14 @@ export class AttachmentDownloadUrlModel {
   protected _data: AttachmentDownloadUrlFieldsFragment;
   public readonly __typename = "AttachmentDownloadUrl" as const;
 
+  public readonly attachment: AttachmentDownloadUrlFieldsFragment["attachment"];
   public readonly downloadUrl: AttachmentDownloadUrlFieldsFragment["downloadUrl"];
   public readonly expiresAt: AttachmentDownloadUrlFieldsFragment["expiresAt"];
 
   constructor(client: PlainGraphQLClient, data: AttachmentDownloadUrlFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.attachment = data.attachment;
     this.downloadUrl = data.downloadUrl;
     this.expiresAt = data.expiresAt;
   }
@@ -2695,6 +2697,7 @@ export class AttachmentUploadUrlModel {
   protected _data: AttachmentUploadUrlFieldsFragment;
   public readonly __typename = "AttachmentUploadUrl" as const;
 
+  public readonly attachment: AttachmentUploadUrlFieldsFragment["attachment"];
   public readonly expiresAt: AttachmentUploadUrlFieldsFragment["expiresAt"];
   public readonly uploadFormData: AttachmentUploadUrlFieldsFragment["uploadFormData"];
   public readonly uploadFormUrl: AttachmentUploadUrlFieldsFragment["uploadFormUrl"];
@@ -2702,6 +2705,7 @@ export class AttachmentUploadUrlModel {
   constructor(client: PlainGraphQLClient, data: AttachmentUploadUrlFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.attachment = data.attachment;
     this.expiresAt = data.expiresAt;
     this.uploadFormData = data.uploadFormData;
     this.uploadFormUrl = data.uploadFormUrl;
@@ -3076,10 +3080,12 @@ export class BroadcastModel {
   public readonly id: BroadcastFieldsFragment["id"];
   public readonly isDeleted: BroadcastFieldsFragment["isDeleted"];
   public readonly isLinkUnfurlingEnabled: BroadcastFieldsFragment["isLinkUnfurlingEnabled"];
+  public readonly latestSend: BroadcastFieldsFragment["latestSend"];
   public readonly name: BroadcastFieldsFragment["name"];
   public readonly notificationTitle: BroadcastFieldsFragment["notificationTitle"];
   public readonly reactions: BroadcastFieldsFragment["reactions"];
   public readonly scheduledAt: BroadcastFieldsFragment["scheduledAt"];
+  public readonly sendTarget: BroadcastFieldsFragment["sendTarget"];
   public readonly startedAt: BroadcastFieldsFragment["startedAt"];
   public readonly status: BroadcastFieldsFragment["status"];
   public readonly type: BroadcastFieldsFragment["type"];
@@ -3101,10 +3107,12 @@ export class BroadcastModel {
     this.id = data.id;
     this.isDeleted = data.isDeleted;
     this.isLinkUnfurlingEnabled = data.isLinkUnfurlingEnabled;
+    this.latestSend = data.latestSend;
     this.name = data.name;
     this.notificationTitle = data.notificationTitle;
     this.reactions = data.reactions;
     this.scheduledAt = data.scheduledAt;
+    this.sendTarget = data.sendTarget;
     this.startedAt = data.startedAt;
     this.status = data.status;
     this.type = data.type;
@@ -3166,6 +3174,7 @@ export class BroadcastAudienceModel {
 
   public readonly createdAt: BroadcastAudienceFieldsFragment["createdAt"];
   public readonly deletedAt: BroadcastAudienceFieldsFragment["deletedAt"];
+  public readonly filters: BroadcastAudienceFieldsFragment["filters"];
   public readonly id: BroadcastAudienceFieldsFragment["id"];
   public readonly isDeleted: BroadcastAudienceFieldsFragment["isDeleted"];
   public readonly name: BroadcastAudienceFieldsFragment["name"];
@@ -3180,6 +3189,7 @@ export class BroadcastAudienceModel {
     this._data = data;
     this.createdAt = data.createdAt;
     this.deletedAt = data.deletedAt;
+    this.filters = data.filters;
     this.id = data.id;
     this.isDeleted = data.isDeleted;
     this.name = data.name;
@@ -3284,12 +3294,14 @@ export class BulkCreateThreadLinkResultModel {
   protected _data: BulkCreateThreadLinkResultFieldsFragment;
   public readonly __typename = "BulkCreateThreadLinkResult" as const;
 
+  public readonly error: BulkCreateThreadLinkResultFieldsFragment["error"];
   public readonly threadId: BulkCreateThreadLinkResultFieldsFragment["threadId"];
   public readonly threadLink: (GenericThreadLinkModel | JiraIssueThreadLinkModel | LinearIssueThreadLinkModel | PlainTaskThreadLinkModel | PlainThreadThreadLinkModel) | null;
 
   constructor(client: PlainGraphQLClient, data: BulkCreateThreadLinkResultFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.error = data.error;
     this.threadId = data.threadId;
     this.threadLink = data.threadLink ? (() => {
     switch ((data.threadLink as any).__typename) {
@@ -3309,11 +3321,13 @@ export class BulkDeleteThreadLinkResultModel {
   protected _data: BulkDeleteThreadLinkResultFieldsFragment;
   public readonly __typename = "BulkDeleteThreadLinkResult" as const;
 
+  public readonly error: BulkDeleteThreadLinkResultFieldsFragment["error"];
   public readonly threadLinkId: BulkDeleteThreadLinkResultFieldsFragment["threadLinkId"];
 
   constructor(client: PlainGraphQLClient, data: BulkDeleteThreadLinkResultFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.error = data.error;
     this.threadLinkId = data.threadLinkId;
   }
 }
@@ -3324,12 +3338,14 @@ export class BulkUpdateConnectedSlackChannelResultModel {
   public readonly __typename = "BulkUpdateConnectedSlackChannelResult" as const;
 
   public readonly connectedSlackChannelId: BulkUpdateConnectedSlackChannelResultFieldsFragment["connectedSlackChannelId"];
+  public readonly error: BulkUpdateConnectedSlackChannelResultFieldsFragment["error"];
   public readonly slackChannelMembershipError: BulkUpdateConnectedSlackChannelResultFieldsFragment["slackChannelMembershipError"];
 
   constructor(client: PlainGraphQLClient, data: BulkUpdateConnectedSlackChannelResultFieldsFragment) {
     this._client = client;
     this._data = data;
     this.connectedSlackChannelId = data.connectedSlackChannelId;
+    this.error = data.error;
     this.slackChannelMembershipError = data.slackChannelMembershipError;
   }
 
@@ -3349,6 +3365,7 @@ export class BulkUpdateSlackChannelSettingResultModel {
   public readonly __typename = "BulkUpdateSlackChannelSettingResult" as const;
 
   public readonly code: BulkUpdateSlackChannelSettingResultFieldsFragment["code"];
+  public readonly error: BulkUpdateSlackChannelSettingResultFieldsFragment["error"];
   public readonly slackChannelId: BulkUpdateSlackChannelSettingResultFieldsFragment["slackChannelId"];
   public readonly setting: (BooleanSettingModel | NumberSettingModel | StringArraySettingModel | StringSettingModel) | null;
 
@@ -3356,6 +3373,7 @@ export class BulkUpdateSlackChannelSettingResultModel {
     this._client = client;
     this._data = data;
     this.code = data.code;
+    this.error = data.error;
     this.slackChannelId = data.slackChannelId;
     this.setting = data.setting ? (() => {
     switch ((data.setting as any).__typename) {
@@ -3609,6 +3627,7 @@ export class ChatAppModel {
 
   public readonly createdAt: ChatAppFieldsFragment["createdAt"];
   public readonly id: ChatAppFieldsFragment["id"];
+  public readonly logo: ChatAppFieldsFragment["logo"];
   public readonly name: ChatAppFieldsFragment["name"];
   public readonly updatedAt: ChatAppFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -3619,6 +3638,7 @@ export class ChatAppModel {
     this._data = data;
     this.createdAt = data.createdAt;
     this.id = data.id;
+    this.logo = data.logo;
     this.name = data.name;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
@@ -4274,6 +4294,7 @@ export class CustomerModel {
   public readonly assignedToUser: CustomerFieldsFragment["assignedToUser"];
   public readonly avatarUrl: CustomerFieldsFragment["avatarUrl"];
   public readonly createdAt: CustomerFieldsFragment["createdAt"];
+  public readonly email: CustomerFieldsFragment["email"];
   public readonly externalId: CustomerFieldsFragment["externalId"];
   public readonly fullName: CustomerFieldsFragment["fullName"];
   public readonly id: CustomerFieldsFragment["id"];
@@ -4300,6 +4321,7 @@ export class CustomerModel {
     this.assignedToUser = data.assignedToUser;
     this.avatarUrl = data.avatarUrl;
     this.createdAt = data.createdAt;
+    this.email = data.email;
     this.externalId = data.externalId;
     this.fullName = data.fullName;
     this.id = data.id;
@@ -5462,12 +5484,14 @@ export class EmailModel {
 
   public readonly category: EmailFieldsFragment["category"];
   public readonly createdAt: EmailFieldsFragment["createdAt"];
+  public readonly from: EmailFieldsFragment["from"];
   public readonly id: EmailFieldsFragment["id"];
   public readonly inReplyToEmailId: EmailFieldsFragment["inReplyToEmailId"];
   public readonly markdownContent: EmailFieldsFragment["markdownContent"];
   public readonly subject: EmailFieldsFragment["subject"];
   public readonly textContent: EmailFieldsFragment["textContent"];
   public readonly threadDiscussionId: EmailFieldsFragment["threadDiscussionId"];
+  public readonly to: EmailFieldsFragment["to"];
   public readonly updatedAt: EmailFieldsFragment["updatedAt"];
   public readonly createdBy: CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -5477,12 +5501,14 @@ export class EmailModel {
     this._data = data;
     this.category = data.category;
     this.createdAt = data.createdAt;
+    this.from = data.from;
     this.id = data.id;
     this.inReplyToEmailId = data.inReplyToEmailId;
     this.markdownContent = data.markdownContent;
     this.subject = data.subject;
     this.textContent = data.textContent;
     this.threadDiscussionId = data.threadDiscussionId;
+    this.to = data.to;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -5561,6 +5587,7 @@ export class EmailEntryModel {
   public readonly authenticity: EmailEntryFieldsFragment["authenticity"];
   public readonly category: EmailEntryFieldsFragment["category"];
   public readonly emailId: EmailEntryFieldsFragment["emailId"];
+  public readonly from: EmailEntryFieldsFragment["from"];
   public readonly fullMarkdownContent: EmailEntryFieldsFragment["fullMarkdownContent"];
   public readonly fullTextContent: EmailEntryFieldsFragment["fullTextContent"];
   public readonly hasMoreMarkdownContent: EmailEntryFieldsFragment["hasMoreMarkdownContent"];
@@ -5572,6 +5599,7 @@ export class EmailEntryModel {
   public readonly sentAt: EmailEntryFieldsFragment["sentAt"];
   public readonly subject: EmailEntryFieldsFragment["subject"];
   public readonly textContent: EmailEntryFieldsFragment["textContent"];
+  public readonly to: EmailEntryFieldsFragment["to"];
 
   constructor(client: PlainGraphQLClient, data: EmailEntryFieldsFragment) {
     this._client = client;
@@ -5579,6 +5607,7 @@ export class EmailEntryModel {
     this.authenticity = data.authenticity;
     this.category = data.category;
     this.emailId = data.emailId;
+    this.from = data.from;
     this.fullMarkdownContent = data.fullMarkdownContent;
     this.fullTextContent = data.fullTextContent;
     this.hasMoreMarkdownContent = data.hasMoreMarkdownContent;
@@ -5590,6 +5619,7 @@ export class EmailEntryModel {
     this.sentAt = data.sentAt;
     this.subject = data.subject;
     this.textContent = data.textContent;
+    this.to = data.to;
   }
 }
 
@@ -6077,19 +6107,23 @@ export class HelpCenterModel {
   public readonly __typename = "HelpCenter" as const;
 
   public readonly access: HelpCenterFieldsFragment["access"];
+  public readonly articleCopyOptions: HelpCenterFieldsFragment["articleCopyOptions"];
   public readonly bodyCustomJs: HelpCenterFieldsFragment["bodyCustomJs"];
   public readonly color: HelpCenterFieldsFragment["color"];
   public readonly createdAt: HelpCenterFieldsFragment["createdAt"];
   public readonly deletedAt: HelpCenterFieldsFragment["deletedAt"];
   public readonly description: HelpCenterFieldsFragment["description"];
+  public readonly domainSettings: HelpCenterFieldsFragment["domainSettings"];
   public readonly headCustomJs: HelpCenterFieldsFragment["headCustomJs"];
   public readonly id: HelpCenterFieldsFragment["id"];
   public readonly internalName: HelpCenterFieldsFragment["internalName"];
   public readonly isChatEnabled: HelpCenterFieldsFragment["isChatEnabled"];
   public readonly isCustomerFacingAiEnabled: HelpCenterFieldsFragment["isCustomerFacingAiEnabled"];
   public readonly isDeleted: HelpCenterFieldsFragment["isDeleted"];
+  public readonly portalSettings: HelpCenterFieldsFragment["portalSettings"];
   public readonly publicName: HelpCenterFieldsFragment["publicName"];
   public readonly publishedAt: HelpCenterFieldsFragment["publishedAt"];
+  public readonly socialPreviewImage: HelpCenterFieldsFragment["socialPreviewImage"];
   public readonly type: HelpCenterFieldsFragment["type"];
   public readonly updatedAt: HelpCenterFieldsFragment["updatedAt"];
   public readonly authMechanism: HelpCenterAuthMechanismWorkosAuthkitModel | HelpCenterAuthMechanismWorkosConnectModel;
@@ -6102,19 +6136,23 @@ export class HelpCenterModel {
     this._client = client;
     this._data = data;
     this.access = data.access;
+    this.articleCopyOptions = data.articleCopyOptions;
     this.bodyCustomJs = data.bodyCustomJs;
     this.color = data.color;
     this.createdAt = data.createdAt;
     this.deletedAt = data.deletedAt;
     this.description = data.description;
+    this.domainSettings = data.domainSettings;
     this.headCustomJs = data.headCustomJs;
     this.id = data.id;
     this.internalName = data.internalName;
     this.isChatEnabled = data.isChatEnabled;
     this.isCustomerFacingAiEnabled = data.isCustomerFacingAiEnabled;
     this.isDeleted = data.isDeleted;
+    this.portalSettings = data.portalSettings;
     this.publicName = data.publicName;
     this.publishedAt = data.publishedAt;
+    this.socialPreviewImage = data.socialPreviewImage;
     this.type = data.type;
     this.updatedAt = data.updatedAt;
     this.authMechanism = (() => {
@@ -6644,6 +6682,7 @@ export class ImportJobDefinitionModel {
   public readonly enabledAt: ImportJobDefinitionFieldsFragment["enabledAt"];
   public readonly entityTypes: ImportJobDefinitionFieldsFragment["entityTypes"];
   public readonly id: ImportJobDefinitionFieldsFragment["id"];
+  public readonly metadata: ImportJobDefinitionFieldsFragment["metadata"];
   public readonly mode: ImportJobDefinitionFieldsFragment["mode"];
   public readonly updatedAt: ImportJobDefinitionFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -6656,6 +6695,7 @@ export class ImportJobDefinitionModel {
     this.enabledAt = data.enabledAt;
     this.entityTypes = data.entityTypes;
     this.id = data.id;
+    this.metadata = data.metadata;
     this.mode = data.mode;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
@@ -6698,12 +6738,14 @@ export class ImportThreadMessageResultModel {
   protected _data: ImportThreadMessageResultFieldsFragment;
   public readonly __typename = "ImportThreadMessageResult" as const;
 
+  public readonly error: ImportThreadMessageResultFieldsFragment["error"];
   public readonly result: ImportThreadMessageResultFieldsFragment["result"];
   public readonly threadMessage: (NoteModel | TimelineEntryModel) | null;
 
   constructor(client: PlainGraphQLClient, data: ImportThreadMessageResultFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.error = data.error;
     this.result = data.result;
     this.threadMessage = data.threadMessage ? (() => {
     switch ((data.threadMessage as any).__typename) {
@@ -7521,6 +7563,7 @@ export class MachineUserModel {
   protected _data: MachineUserFieldsFragment;
   public readonly __typename = "MachineUser" as const;
 
+  public readonly avatar: MachineUserFieldsFragment["avatar"];
   public readonly createdAt: MachineUserFieldsFragment["createdAt"];
   public readonly deletedAt: MachineUserFieldsFragment["deletedAt"];
   public readonly description: MachineUserFieldsFragment["description"];
@@ -7539,6 +7582,7 @@ export class MachineUserModel {
   constructor(client: PlainGraphQLClient, data: MachineUserFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.avatar = data.avatar;
     this.createdAt = data.createdAt;
     this.deletedAt = data.deletedAt;
     this.description = data.description;
@@ -8020,6 +8064,7 @@ export class OAuthAppModel {
 
   public readonly allowedOrigins: OAuthAppFieldsFragment["allowedOrigins"];
   public readonly clientId: OAuthAppFieldsFragment["clientId"];
+  public readonly clientSecret: OAuthAppFieldsFragment["clientSecret"];
   public readonly createdAt: OAuthAppFieldsFragment["createdAt"];
   public readonly description: OAuthAppFieldsFragment["description"];
   public readonly id: OAuthAppFieldsFragment["id"];
@@ -8036,6 +8081,7 @@ export class OAuthAppModel {
     this._data = data;
     this.allowedOrigins = data.allowedOrigins;
     this.clientId = data.clientId;
+    this.clientSecret = data.clientSecret;
     this.createdAt = data.createdAt;
     this.description = data.description;
     this.id = data.id;
@@ -8324,6 +8370,7 @@ export class SavedThreadsViewModel {
   public readonly id: SavedThreadsViewFieldsFragment["id"];
   public readonly isHidden: SavedThreadsViewFieldsFragment["isHidden"];
   public readonly name: SavedThreadsViewFieldsFragment["name"];
+  public readonly threadsFilter: SavedThreadsViewFieldsFragment["threadsFilter"];
   public readonly updatedAt: SavedThreadsViewFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -8337,6 +8384,7 @@ export class SavedThreadsViewModel {
     this.id = data.id;
     this.isHidden = data.isHidden;
     this.name = data.name;
+    this.threadsFilter = data.threadsFilter;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -8661,6 +8709,7 @@ export class SlackAutoJoinRuleModel {
   public readonly channelNamePrefix: SlackAutoJoinRuleFieldsFragment["channelNamePrefix"];
   public readonly channelNameSuffix: SlackAutoJoinRuleFieldsFragment["channelNameSuffix"];
   public readonly defaultChannelMode: SlackAutoJoinRuleFieldsFragment["defaultChannelMode"];
+  public readonly defaultIngestionMode: SlackAutoJoinRuleFieldsFragment["defaultIngestionMode"];
   public readonly id: SlackAutoJoinRuleFieldsFragment["id"];
   public readonly integrationId: SlackAutoJoinRuleFieldsFragment["integrationId"];
 
@@ -8670,6 +8719,7 @@ export class SlackAutoJoinRuleModel {
     this.channelNamePrefix = data.channelNamePrefix;
     this.channelNameSuffix = data.channelNameSuffix;
     this.defaultChannelMode = data.defaultChannelMode;
+    this.defaultIngestionMode = data.defaultIngestionMode;
     this.id = data.id;
     this.integrationId = data.integrationId;
   }
@@ -9553,14 +9603,19 @@ export class ThreadModel {
   public readonly agentStatusUpdatedAt: ThreadFieldsFragment["agentStatusUpdatedAt"];
   public readonly aiAgentMode: ThreadFieldsFragment["aiAgentMode"];
   public readonly assignedAt: ThreadFieldsFragment["assignedAt"];
+  public readonly catchupDetail: ThreadFieldsFragment["catchupDetail"];
   public readonly channel: ThreadFieldsFragment["channel"];
   public readonly createdAt: ThreadFieldsFragment["createdAt"];
   public readonly description: ThreadFieldsFragment["description"];
   public readonly externalId: ThreadFieldsFragment["externalId"];
+  public readonly firstInboundMessageInfo: ThreadFieldsFragment["firstInboundMessageInfo"];
+  public readonly firstOutboundMessageInfo: ThreadFieldsFragment["firstOutboundMessageInfo"];
   public readonly id: ThreadFieldsFragment["id"];
   public readonly importedAt: ThreadFieldsFragment["importedAt"];
   public readonly isFromPlainManagedDomain: ThreadFieldsFragment["isFromPlainManagedDomain"];
   public readonly isTestThread: ThreadFieldsFragment["isTestThread"];
+  public readonly lastInboundMessageInfo: ThreadFieldsFragment["lastInboundMessageInfo"];
+  public readonly lastOutboundMessageInfo: ThreadFieldsFragment["lastOutboundMessageInfo"];
   public readonly lockedAt: ThreadFieldsFragment["lockedAt"];
   public readonly previewText: ThreadFieldsFragment["previewText"];
   public readonly priority: ThreadFieldsFragment["priority"];
@@ -9568,6 +9623,7 @@ export class ThreadModel {
   public readonly status: ThreadFieldsFragment["status"];
   public readonly statusChangedAt: ThreadFieldsFragment["statusChangedAt"];
   public readonly supportEmailAddresses: ThreadFieldsFragment["supportEmailAddresses"];
+  public readonly surveyResponse: ThreadFieldsFragment["surveyResponse"];
   public readonly title: ThreadFieldsFragment["title"];
   public readonly updatedAt: ThreadFieldsFragment["updatedAt"];
   public readonly additionalAssignees: (MachineUserModel | SystemModel | UserModel)[];
@@ -9589,14 +9645,19 @@ export class ThreadModel {
     this.agentStatusUpdatedAt = data.agentStatusUpdatedAt;
     this.aiAgentMode = data.aiAgentMode;
     this.assignedAt = data.assignedAt;
+    this.catchupDetail = data.catchupDetail;
     this.channel = data.channel;
     this.createdAt = data.createdAt;
     this.description = data.description;
     this.externalId = data.externalId;
+    this.firstInboundMessageInfo = data.firstInboundMessageInfo;
+    this.firstOutboundMessageInfo = data.firstOutboundMessageInfo;
     this.id = data.id;
     this.importedAt = data.importedAt;
     this.isFromPlainManagedDomain = data.isFromPlainManagedDomain;
     this.isTestThread = data.isTestThread;
+    this.lastInboundMessageInfo = data.lastInboundMessageInfo;
+    this.lastOutboundMessageInfo = data.lastOutboundMessageInfo;
     this.lockedAt = data.lockedAt;
     this.previewText = data.previewText;
     this.priority = data.priority;
@@ -9604,6 +9665,7 @@ export class ThreadModel {
     this.status = data.status;
     this.statusChangedAt = data.statusChangedAt;
     this.supportEmailAddresses = data.supportEmailAddresses;
+    this.surveyResponse = data.surveyResponse;
     this.title = data.title;
     this.updatedAt = data.updatedAt;
     this.additionalAssignees = ((data.additionalAssignees as any[]) ?? []).map((item: any) => (() => {
@@ -10698,16 +10760,26 @@ export class ThreadLinkGroupModel {
   protected _data: ThreadLinkGroupFieldsFragment;
   public readonly __typename = "ThreadLinkGroup" as const;
 
+  public readonly accountMetrics: ThreadLinkGroupFieldsFragment["accountMetrics"];
+  /** @deprecated Use accountMetrics instead */
+  public readonly companyMetrics: ThreadLinkGroupFieldsFragment["companyMetrics"];
   public readonly currentViewRank: ThreadLinkGroupFieldsFragment["currentViewRank"];
   public readonly defaultViewRank: ThreadLinkGroupFieldsFragment["defaultViewRank"];
   public readonly id: ThreadLinkGroupFieldsFragment["id"];
+  /** @deprecated Use accountMetrics instead */
+  public readonly tenantMetrics: ThreadLinkGroupFieldsFragment["tenantMetrics"];
+  public readonly tierMetrics: ThreadLinkGroupFieldsFragment["tierMetrics"];
 
   constructor(client: PlainGraphQLClient, data: ThreadLinkGroupFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.accountMetrics = data.accountMetrics;
+    this.companyMetrics = data.companyMetrics;
     this.currentViewRank = data.currentViewRank;
     this.defaultViewRank = data.defaultViewRank;
     this.id = data.id;
+    this.tenantMetrics = data.tenantMetrics;
+    this.tierMetrics = data.tierMetrics;
   }
 }
 
@@ -11466,6 +11538,7 @@ export class UserModel {
   protected _data: UserFieldsFragment;
   public readonly __typename = "User" as const;
 
+  public readonly avatar: UserFieldsFragment["avatar"];
   public readonly avatarUrl: UserFieldsFragment["avatarUrl"];
   public readonly createdAt: UserFieldsFragment["createdAt"];
   public readonly deletedAt: UserFieldsFragment["deletedAt"];
@@ -11488,6 +11561,7 @@ export class UserModel {
   constructor(client: PlainGraphQLClient, data: UserFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.avatar = data.avatar;
     this.avatarUrl = data.avatarUrl;
     this.createdAt = data.createdAt;
     this.deletedAt = data.deletedAt;
@@ -12250,6 +12324,7 @@ export class WorkspaceModel {
   public readonly isDemoWorkspace: WorkspaceFieldsFragment["isDemoWorkspace"];
   public readonly isDirectoryEnabled: WorkspaceFieldsFragment["isDirectoryEnabled"];
   public readonly isSSOEnabled: WorkspaceFieldsFragment["isSSOEnabled"];
+  public readonly logo: WorkspaceFieldsFragment["logo"];
   public readonly name: WorkspaceFieldsFragment["name"];
   public readonly publicName: WorkspaceFieldsFragment["publicName"];
   public readonly updatedAt: WorkspaceFieldsFragment["updatedAt"];
@@ -12270,6 +12345,7 @@ export class WorkspaceModel {
     this.isDemoWorkspace = data.isDemoWorkspace;
     this.isDirectoryEnabled = data.isDirectoryEnabled;
     this.isSSOEnabled = data.isSSOEnabled;
+    this.logo = data.logo;
     this.name = data.name;
     this.publicName = data.publicName;
     this.updatedAt = data.updatedAt;
@@ -12420,22 +12496,26 @@ export class WorkspaceEmailDomainSettingsModel {
   public readonly __typename = "WorkspaceEmailDomainSettings" as const;
 
   public readonly alternateSupportEmailAddresses: WorkspaceEmailDomainSettingsFieldsFragment["alternateSupportEmailAddresses"];
+  public readonly dkimDnsRecord: WorkspaceEmailDomainSettingsFieldsFragment["dkimDnsRecord"];
   public readonly domainName: WorkspaceEmailDomainSettingsFieldsFragment["domainName"];
   public readonly inboundForwardingEmail: WorkspaceEmailDomainSettingsFieldsFragment["inboundForwardingEmail"];
   public readonly isDomainConfigured: WorkspaceEmailDomainSettingsFieldsFragment["isDomainConfigured"];
   public readonly isForwardingConfigured: WorkspaceEmailDomainSettingsFieldsFragment["isForwardingConfigured"];
   public readonly isPlainManagedDomain: WorkspaceEmailDomainSettingsFieldsFragment["isPlainManagedDomain"];
+  public readonly returnPathDnsRecord: WorkspaceEmailDomainSettingsFieldsFragment["returnPathDnsRecord"];
   public readonly supportEmailAddress: WorkspaceEmailDomainSettingsFieldsFragment["supportEmailAddress"];
 
   constructor(client: PlainGraphQLClient, data: WorkspaceEmailDomainSettingsFieldsFragment) {
     this._client = client;
     this._data = data;
     this.alternateSupportEmailAddresses = data.alternateSupportEmailAddresses;
+    this.dkimDnsRecord = data.dkimDnsRecord;
     this.domainName = data.domainName;
     this.inboundForwardingEmail = data.inboundForwardingEmail;
     this.isDomainConfigured = data.isDomainConfigured;
     this.isForwardingConfigured = data.isForwardingConfigured;
     this.isPlainManagedDomain = data.isPlainManagedDomain;
+    this.returnPathDnsRecord = data.returnPathDnsRecord;
     this.supportEmailAddress = data.supportEmailAddress;
   }
 }
@@ -12482,6 +12562,7 @@ export class WorkspaceFileUploadUrlModel {
   public readonly expiresAt: WorkspaceFileUploadUrlFieldsFragment["expiresAt"];
   public readonly uploadFormData: WorkspaceFileUploadUrlFieldsFragment["uploadFormData"];
   public readonly uploadFormUrl: WorkspaceFileUploadUrlFieldsFragment["uploadFormUrl"];
+  public readonly workspaceFile: WorkspaceFileUploadUrlFieldsFragment["workspaceFile"];
 
   constructor(client: PlainGraphQLClient, data: WorkspaceFileUploadUrlFieldsFragment) {
     this._client = client;
@@ -12489,6 +12570,7 @@ export class WorkspaceFileUploadUrlModel {
     this.expiresAt = data.expiresAt;
     this.uploadFormData = data.uploadFormData;
     this.uploadFormUrl = data.uploadFormUrl;
+    this.workspaceFile = data.workspaceFile;
   }
 }
 
