@@ -12,6 +12,7 @@ import {
   RateLimitError,
 } from "./error.js";
 import { unchangedQueryTextOf } from "./lazy-document.js";
+import { type PlainRegion, resolveApiUrl } from "./region.js";
 import { numericHeader, type RetryOptions, retryDelayMs } from "./retry.js";
 
 export interface GraphQLResponse<TData> {
@@ -37,6 +38,9 @@ export type GraphQLDocument<TData = unknown, TVariables = Record<string, unknown
 
 export interface PlainGraphQLClientOptions {
   apiKey: string;
+  /** Defaults to `"uk"`. Ignored when `apiUrl` is set. */
+  region?: PlainRegion;
+  /** Overrides the endpoint derived from `region`. */
   apiUrl?: string;
   retry?: RetryOptions;
 }
@@ -48,7 +52,7 @@ export class PlainGraphQLClient {
 
   constructor(options: PlainGraphQLClientOptions) {
     this.apiKey = options.apiKey;
-    this.apiUrl = options.apiUrl ?? "https://core-api.uk.plain.com/graphql/v1";
+    this.apiUrl = resolveApiUrl(options);
     this.maxRetries = options.retry?.maxRetries ?? 0;
   }
 
