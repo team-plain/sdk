@@ -61,6 +61,19 @@ function isList(type: GraphQLOutputType): boolean {
 }
 
 /**
+ * Fields that call a third party, such as Slack, each time they are selected. Selecting one by
+ * default would make every read of the type wait on that call, once per node in a list. Callers
+ * that need one, such as an integration settings page, select it in a query of their own. The
+ * codegen plugin leaves out the same fields.
+ */
+const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isTokenValid"]);
+
+function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
+  const key = `${typeName}.${fieldName}`;
+  return fieldsNeedingExtraPermission.has(key) || fieldsMakingLiveCalls.has(key);
+}
+
+/**
  * Fields that need a permission beyond their type's own read permission, and return an error
  * without it. The client throws on any error, so selecting one by default would break every read
  * of the type for callers without that permission. Read them with their own root query instead,
@@ -266,6 +279,7 @@ while (fragmentTypes.size !== previousSize) {
 function expandValueObject(type: GraphQLObjectType, indent: string): string {
   const fields = type.getFields();
   return Object.values(fields)
+    .filter((f) => !isLeftOutOfSelections(type.name, f.name))
     .map((f) => `${indent}${f.name}`)
     .join("\n");
 }
@@ -278,6 +292,7 @@ function isNestedValueObjectType(type: GraphQLNamedType): type is GraphQLObjectT
 
 function expandNestedValueObject(type: GraphQLObjectType, indent: string): string {
   return Object.values(type.getFields())
+    .filter((f) => !isLeftOutOfSelections(type.name, f.name))
     .map((f) => {
       const named = unwrapType(f.type);
       if (!isValueObjectType(named)) return `${indent}${f.name}`;
@@ -349,6 +364,7 @@ function generateMemberInlineSelection(
   const lines: string[] = [];
 
   for (const [fieldName, field] of Object.entries(fields)) {
+    if (isLeftOutOfSelections(type.name, fieldName)) continue;
     const namedType = unwrapType(field.type);
     const hasRequiredArgs = field.args.some((a) => isNonNullType(a.type));
     if (hasRequiredArgs) continue;
@@ -444,7 +460,7 @@ function generateFragment(type: GraphQLObjectType): string {
   const selections: string[] = [];
 
   for (const [fieldName, field] of Object.entries(fields)) {
-    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
+    if (isLeftOutOfSelections(type.name, fieldName)) continue;
     const namedType = unwrapType(field.type);
     const hasRequiredArgs = field.args.some((a) => isNonNullType(a.type));
     if (hasRequiredArgs) continue;
