@@ -14,7 +14,9 @@ execFileSync("node", [new URL("download-schema.ts", import.meta.url).pathname], 
 const changesets = await schemaChangeset(before, readFileSync(schemaPath, "utf8"));
 if (changesets) {
   for (const changeset of changesets) {
-    await writeChangeset(changeset, new URL("../../..", import.meta.url).pathname);
+    await writeChangeset(changeset, new URL("../../..", import.meta.url).pathname, {
+      format: false,
+    });
   }
   execFileSync("pnpm", ["codegen"], { stdio: "inherit" });
 }
