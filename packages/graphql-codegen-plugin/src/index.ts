@@ -138,6 +138,17 @@ const fieldsNeedingExtraPermission = new Set([
   "WebhookTarget.machineUser",
 ]);
 
+/**
+ * Fields generate-documents.ts leaves out of the fragments because they call a third party, such
+ * as Slack, each time they are selected.
+ */
+const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isTokenValid"]);
+
+function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
+  const key = `${typeName}.${fieldName}`;
+  return fieldsNeedingExtraPermission.has(key) || fieldsMakingLiveCalls.has(key);
+}
+
 function deprecationDoc(reason: string): string {
   return `/** @deprecated ${reason.replace(/\s+/g, " ").replace(/\*\//g, "*\\/")} */`;
 }
@@ -485,7 +496,7 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
     allImportedTypes.add(fragTsName);
 
     const fields = Object.values(gqlType.getFields()).filter(
-      (f) => !fieldsNeedingExtraPermission.has(`${typeName}.${f.name}`),
+      (f) => !isLeftOutOfSelections(typeName, f.name),
     );
     const fieldInfos = fields.map(analyzeField);
 

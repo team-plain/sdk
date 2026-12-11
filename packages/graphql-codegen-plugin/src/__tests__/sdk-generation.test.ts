@@ -621,4 +621,33 @@ describe("SDK generation", () => {
 
     expect(code).not.toContain("ingestionSettings");
   });
+
+  it("leaves out a field that calls a third party when selected", () => {
+    const schema = buildSchema(`
+      type Query {
+        workspaceSlackChannelIntegration(integrationId: ID!): WorkspaceSlackChannelIntegration
+      }
+      type WorkspaceSlackChannelIntegration {
+        id: ID!
+        slackTeamName: String!
+        isTokenValid: Boolean!
+      }
+    `);
+    const docs = createDocuments(`
+      fragment WorkspaceSlackChannelIntegrationFields on WorkspaceSlackChannelIntegration {
+        id
+        slackTeamName
+      }
+      query WorkspaceSlackChannelIntegration($integrationId: ID!) {
+        workspaceSlackChannelIntegration(integrationId: $integrationId) {
+          ...WorkspaceSlackChannelIntegrationFields
+        }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain("public readonly slackTeamName");
+    expect(code).not.toContain("isTokenValid");
+  });
 });
