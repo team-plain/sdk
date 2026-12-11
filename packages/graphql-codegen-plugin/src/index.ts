@@ -133,7 +133,10 @@ function isValueObjectType(type: GraphQLNamedType, _schema: GraphQLSchema): bool
  * Fields generate-documents.ts leaves out of the fragments because they need a permission beyond
  * their type's own read permission, and return an error without it.
  */
-const fieldsNeedingExtraPermission = new Set(["ConnectedSlackChannel.ingestionSettings"]);
+const fieldsNeedingExtraPermission = new Set([
+  "ConnectedSlackChannel.ingestionSettings",
+  "WebhookTarget.machineUser",
+]);
 
 function deprecationDoc(reason: string): string {
   return `/** @deprecated ${reason.replace(/\s+/g, " ").replace(/\*\//g, "*\\/")} */`;

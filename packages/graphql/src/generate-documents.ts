@@ -63,10 +63,14 @@ function isList(type: GraphQLOutputType): boolean {
 /**
  * Fields that need a permission beyond their type's own read permission, and return an error
  * without it. The client throws on any error, so selecting one by default would break every read
- * of the type for callers without that permission. Each has its own root query to read it with,
- * such as `connectedSlackChannelIngestionSettings`. The codegen plugin leaves out the same fields.
+ * of the type for callers without that permission. Read them with their own root query instead,
+ * such as `connectedSlackChannelIngestionSettings`, or `machineUser` with the selected
+ * `machineUserId`. The codegen plugin leaves out the same fields.
  */
-const fieldsNeedingExtraPermission = new Set(["ConnectedSlackChannel.ingestionSettings"]);
+const fieldsNeedingExtraPermission = new Set([
+  "ConnectedSlackChannel.ingestionSettings",
+  "WebhookTarget.machineUser",
+]);
 
 /**
  * Check if a type is a "value object" — an object type whose fields are all
