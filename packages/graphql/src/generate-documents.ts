@@ -21,8 +21,9 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const schemaPath = resolve(__dirname, "schema.graphql");
-const outputPath = resolve(__dirname, "_generated_documents.graphql");
+// Tests pass their own schema and output paths.
+const schemaPath = resolve(process.argv[2] ?? resolve(__dirname, "schema.graphql"));
+const outputPath = resolve(process.argv[3] ?? resolve(__dirname, "_generated_documents.graphql"));
 
 const schemaSource = readFileSync(schemaPath, "utf-8");
 const schema = buildSchema(schemaSource);
@@ -84,6 +85,9 @@ const fieldsNeedingExtraPermission = new Set([
   "ConnectedSlackChannel.ingestionSettings",
   "WebhookTarget.machineUser",
 ]);
+
+// How many object types deep generateInlineSelection expands an object with no fragment.
+const MAX_INLINE_DEPTH = 6;
 
 /**
  * Check if a type is a "value object" — an object type whose fields are all
@@ -246,6 +250,48 @@ if (mutationType) {
           }
         }
       }
+    }
+  }
+}
+
+// A query result or mutation output field without a fragment is selected by generateInlineSelection,
+// which reaches past it into nested objects and unions. Register the union members it reaches the
+// same way, so each one gets the fragment and model it would get anywhere else.
+function registerInlineUnionMembers(
+  type: GraphQLNamedType,
+  path: ReadonlySet<string> = new Set(),
+): void {
+  if (!isObjectType(type) || isValueObjectType(type) || fragmentTypes.has(type.name)) return;
+  if (path.has(type.name) || path.size >= MAX_INLINE_DEPTH) return;
+  const nestedPath = new Set([...path, type.name]);
+
+  for (const [fieldName, field] of Object.entries(type.getFields())) {
+    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
+    if (field.args.some((a) => isNonNullType(a.type))) continue;
+    const namedType = unwrapType(field.type);
+    if (isUnionType(namedType) || isInterfaceType(namedType)) {
+      registerUnionMembers(namedType);
+    } else {
+      registerInlineUnionMembers(namedType, nestedPath);
+    }
+  }
+}
+
+if (queryType) {
+  for (const field of Object.values(queryType.getFields())) {
+    const namedType = unwrapType(field.type);
+    const selected = isConnectionType(namedType)
+      ? getConnectionNodeType(namedType as GraphQLObjectType)
+      : namedType;
+    if (selected) registerInlineUnionMembers(selected);
+  }
+}
+if (mutationType) {
+  for (const field of Object.values(mutationType.getFields())) {
+    const outputType = unwrapType(field.type);
+    if (!isObjectType(outputType)) continue;
+    for (const [fieldName, outputField] of Object.entries(outputType.getFields())) {
+      if (fieldName !== "error") registerInlineUnionMembers(unwrapType(outputField.type));
     }
   }
 }
@@ -524,14 +570,9 @@ function generateArgumentPassthrough(args: readonly GraphQLArgument[]): string {
 
 /**
  * Generate an inline selection of scalar/enum/DateTime fields for a type,
- * without using a fragment. When deep=true, also expands object fields
- * that have fragments or scalar fields (one level deeper).
+ * without using a fragment.
  */
-function generateInlineScalarSelection(
-  type: GraphQLObjectType,
-  indent: string,
-  deep = false,
-): string {
+function generateInlineScalarSelection(type: GraphQLObjectType, indent: string): string {
   const fields = type.getFields();
   const lines: string[] = [];
 
@@ -543,20 +584,56 @@ function generateInlineScalarSelection(
       lines.push(
         `${indent}${fieldName} {\n${expandValueObject(namedType as GraphQLObjectType, `${indent}  `)}\n${indent}}`,
       );
-    } else if (deep && isObjectType(namedType)) {
-      // Expand nested objects: use fragment if available, else inline scalars
-      if (fragmentTypes.has(namedType.name)) {
-        lines.push(`${indent}${fieldName} {\n${indent}  ...${namedType.name}Fields\n${indent}}`);
-      } else {
-        const nested = generateInlineScalarSelection(namedType, `${indent}  `, false);
-        if (nested) {
-          lines.push(`${indent}${fieldName} {\n${nested}\n${indent}}`);
-        }
-      }
     }
   }
 
   return lines.join("\n");
+}
+
+/**
+ * Generate the selection for an object type that has no fragment, such as a wrapper that only
+ * holds other objects or a union (`WorkflowVariables`, `WorkOSHubConnect`). Nested objects use
+ * their fragment when they have one and are otherwise expanded the same way; union and interface
+ * fields select every member. `path` holds the types being expanded, so a type that contains
+ * itself stops instead of recursing forever.
+ */
+function generateInlineSelection(
+  type: GraphQLObjectType,
+  indent: string,
+  path: ReadonlySet<string> = new Set([type.name]),
+): string {
+  const lines: string[] = [];
+
+  for (const [fieldName, field] of Object.entries(type.getFields())) {
+    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
+    if (field.args.some((a) => isNonNullType(a.type))) continue;
+    const namedType = unwrapType(field.type);
+
+    if (isScalarType(namedType) || isEnumType(namedType)) {
+      lines.push(`${indent}${fieldName}`);
+    } else if (isValueObjectType(namedType)) {
+      lines.push(
+        `${indent}${fieldName} {\n${expandValueObject(namedType as GraphQLObjectType, `${indent}  `)}\n${indent}}`,
+      );
+    } else if (isUnionType(namedType) || isInterfaceType(namedType)) {
+      lines.push(generateUnionSelection(fieldName, namedType, indent));
+    } else if (isObjectType(namedType)) {
+      const nested = inlineObjectSelection(namedType, `${indent}  `, path);
+      if (nested) lines.push(`${indent}${fieldName} {\n${nested}\n${indent}}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function inlineObjectSelection(
+  type: GraphQLObjectType,
+  indent: string,
+  path: ReadonlySet<string>,
+): string {
+  if (fragmentTypes.has(type.name)) return `${indent}...${type.name}Fields`;
+  if (path.has(type.name) || path.size >= MAX_INLINE_DEPTH) return "";
+  return generateInlineSelection(type, indent, new Set([...path, type.name]));
 }
 
 /**
@@ -670,7 +747,7 @@ function generateConnectionSelection(
     const sel = generateSelectionForType(nodeType, `${indent}  `, true);
     nodeBody = sel;
   } else if (isObjectType(nodeType)) {
-    const inlineFields = generateInlineScalarSelection(nodeType, nodeIndent, true);
+    const inlineFields = generateInlineSelection(nodeType, nodeIndent);
     nodeBody = inlineFields ? ` {\n${inlineFields}\n${indent}  }` : "";
   } else {
     nodeBody = "";
@@ -718,7 +795,7 @@ function generateQueryOperation(fieldName: string, field: GraphQLField<unknown, 
       return `query ${opName}${varDecl} {\n  ${fieldName}${argPass} {\n    ...${returnType.name}Fields\n  }\n}`;
     }
     if (isObjectType(returnType)) {
-      const inlineFields = generateInlineScalarSelection(returnType, "    ", true);
+      const inlineFields = generateInlineSelection(returnType, "    ");
       if (inlineFields) {
         return `query ${opName}${varDecl} {\n  ${fieldName}${argPass} {\n${inlineFields}\n  }\n}`;
       }
@@ -747,9 +824,8 @@ function generateQueryOperation(fieldName: string, field: GraphQLField<unknown, 
     return `query ${opName}${varDecl} {\n  ${fieldName}${argPass} {\n    ...${returnType.name}Fields\n  }\n}`;
   }
 
-  // Object type without fragment - inline scalar fields (deep to handle wrapper types)
   if (isObjectType(returnType)) {
-    const inlineFields = generateInlineScalarSelection(returnType, "    ", true);
+    const inlineFields = generateInlineSelection(returnType, "    ");
     if (inlineFields) {
       return `query ${opName}${varDecl} {\n  ${fieldName}${argPass} {\n${inlineFields}\n  }\n}`;
     }
@@ -808,8 +884,7 @@ function generateMutationOutputSelection(outputType: GraphQLObjectType): string 
     }
 
     if (isObjectType(namedType)) {
-      // Inline scalar selection for objects without fragments
-      const inlineFields = generateInlineScalarSelection(namedType, "      ");
+      const inlineFields = generateInlineSelection(namedType, "      ");
       if (inlineFields) {
         lines.push(`    ${fieldName} {\n${inlineFields}\n    }`);
       }
