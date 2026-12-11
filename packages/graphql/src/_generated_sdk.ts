@@ -3,8 +3,11 @@ import { PlainConnection, paginationVariables } from "./connection.js";
 import {
   AcceptSuggestedLabelTypesDocument,
   AcceptWorkspaceInviteDocument,
+  AccountCustomerMembershipsConnectionDocument,
+  AccountCustomerMembershipsDocument,
   AccountDocument,
   AccountFieldSchemasDocument,
+  AccountOverviewDocument,
   AccountsDocument,
   ActiveThreadClusterDocument,
   AddAdditionalAssigneesDocument,
@@ -21,10 +24,14 @@ import {
   AiFeedbackDocument,
   AiToneRulesDocument,
   AnswerSidekickQuestionDocument,
+  ApproveKnowledgeCollectionItemDocument,
   ArchiveLabelTypeDocument,
   ArchiveServiceLevelAgreementPolicyDocument,
+  AssignRoleToUsersDocument,
   AssignRolesToUserDocument,
   AssignThreadDocument,
+  AuditLogDestinationDocument,
+  AuditLogDestinationsDocument,
   AutoresponderDocument,
   AutorespondersDocument,
   BillingPlansDocument,
@@ -49,9 +56,11 @@ import {
   BusinessHoursScheduleOverridesDocument,
   BusinessHoursSchedulesDocument,
   BusinessHoursSlotsDocument,
+  ByokModelProvidersDocument,
   CalculateRoleChangeCostDocument,
   CancelHyperlineSubscriptionDocument,
   CancelPendingWorkflowExecutionsDocument,
+  CancelWorkOsHubConnectDocument,
   CancelWorkflowExecutionDocument,
   ChangeBillingPlanDocument,
   ChangeThreadCustomerDocument,
@@ -65,6 +74,8 @@ import {
   CompanyDocument,
   CompleteServiceAuthorizationDocument,
   CompleteSidekickMcpServerConnectionDocument,
+  ConnectWorkspacesToWorkOsHubDocument,
+  ConnectedAgentTemplatesDocument,
   ConnectedDiscordChannelsDocument,
   ConnectedMsTeamsChannelsDocument,
   ConnectedSlackChannelDocument,
@@ -78,6 +89,7 @@ import {
   CreateApiKeyDocument,
   CreateAttachmentDownloadUrlDocument,
   CreateAttachmentUploadUrlDocument,
+  CreateAuditLogDestinationDocument,
   CreateAutoresponderDocument,
   CreateBroadcastAudienceDocument,
   CreateBroadcastDocument,
@@ -86,6 +98,7 @@ import {
   CreateChatAppDocument,
   CreateChatAppSecretDocument,
   CreateCustomRoleDocument,
+  CreateCustomerAgentCustomToolDocument,
   CreateCustomerCardConfigDocument,
   CreateCustomerEventDocument,
   CreateCustomerGroupDocument,
@@ -103,6 +116,8 @@ import {
   CreateImportSyncDocument,
   CreateIndexedDocumentDocument,
   CreateIssueTrackerIssueDocument,
+  CreateKnowledgeCollectionItemDocument,
+  CreateKnowledgeGapSignalDocument,
   CreateKnowledgeSourceDocument,
   CreateLabelTypeDocument,
   CreateLinearAppIntegrationDocument,
@@ -155,6 +170,9 @@ import {
   CursorRepositoriesDocument,
   CustomRoleDocument,
   CustomRolesDocument,
+  CustomerAgentCustomToolDocument,
+  CustomerAgentCustomToolsDocument,
+  CustomerAgentResolutionSummaryDocument,
   CustomerByEmailDocument,
   CustomerByExternalIdDocument,
   CustomerCardConfigDocument,
@@ -175,16 +193,19 @@ import {
   DeleteAiToneRulesDocument,
   DeleteAllTestThreadsDocument,
   DeleteApiKeyDocument,
+  DeleteAuditLogDestinationDocument,
   DeleteAutoresponderDocument,
   DeleteBroadcastAudienceDocument,
   DeleteBroadcastDocument,
   DeleteBusinessHoursDocument,
   DeleteBusinessHoursOverrideDocument,
   DeleteBusinessHoursScheduleDocument,
+  DeleteByokModelProviderDocument,
   DeleteChatAppDocument,
   DeleteChatAppSecretDocument,
   DeleteCompanyDocument,
   DeleteCustomRoleDocument,
+  DeleteCustomerAgentCustomToolDocument,
   DeleteCustomerCardConfigDocument,
   DeleteCustomerDocument,
   DeleteCustomerGroupDocument,
@@ -196,9 +217,11 @@ import {
   DeleteHelpCenterArticleDocument,
   DeleteHelpCenterArticleGroupDocument,
   DeleteHelpCenterDocument,
+  DeleteKnowledgeCollectionItemDocument,
   DeleteKnowledgeSourceDocument,
   DeleteLinearAppIntegrationDocument,
   DeleteMachineUserDocument,
+  DeleteMcpSubscriptionDocument,
   DeleteMyFavoritePageDocument,
   DeleteMyLinearIntegrationDocument,
   DeleteMyMsTeamsIntegrationDocument,
@@ -243,6 +266,7 @@ import {
   DeleteWorkspaceSlackChannelIntegrationDocument,
   DeleteWorkspaceSlackIntegrationDocument,
   DeleteWorkspaceSlackSidekickIntegrationDocument,
+  DeletedCustomersDocument,
   DeletedThreadsDocument,
   DisableOAuthAppDocument,
   DiscussionDocument,
@@ -266,7 +290,6 @@ import {
   GeneratedReplyStateDocument,
   GetMsTeamsMembersForChannelDocument,
   GithubUserAuthIntegrationDocument,
-  HeatmapMetricDocument,
   HelpCenterAiConversationDocument,
   HelpCenterAiConversationsDocument,
   HelpCenterArticleBySlugDocument,
@@ -300,6 +323,10 @@ import {
   InterpolationVariablesDocument,
   InviteUserToWorkspaceDocument,
   IssueTrackerFieldsDocument,
+  JoinSlackChannelDocument,
+  KnowledgeCollectionItemDocument,
+  KnowledgeCollectionItemKnowledgeGapsDocument,
+  KnowledgeCollectionItemsDocument,
   KnowledgeGapDocument,
   KnowledgeGapsDocument,
   KnowledgeSourceCitationsByThreadDocument,
@@ -309,6 +336,7 @@ import {
   LabelTypeDocument,
   LabelTypesDocument,
   LinearAppIntegrationDocument,
+  ListWatchesDocument,
   LockThreadDocument,
   MachineUserApiKeysDocument,
   MachineUserDocument,
@@ -317,9 +345,12 @@ import {
   MarkThreadAsDoneDocument,
   MarkThreadAsTodoDocument,
   MarkThreadDiscussionReadDocument,
+  McpCallbackHostsDocument,
+  McpEventCatalogDocument,
   MintEmbedTokenDocument,
   MoveLabelTypeDocument,
   MoveWorkflowDocument,
+  MyApprovedAgentsDocument,
   MyBillingRotaDocument,
   MyBillingSubscriptionDocument,
   MyEmailSignatureDocument,
@@ -333,6 +364,7 @@ import {
   MyMsTeamsInstallationInfoDocument,
   MyMsTeamsIntegrationDocument,
   MyPermissionsDocument,
+  MyRoleDocument,
   MySlackInstallationInfoDocument,
   MySlackIntegrationDocument,
   MyUserAccountDocument,
@@ -340,11 +372,15 @@ import {
   MyWorkspaceDocument,
   MyWorkspaceInvitesDocument,
   MyWorkspacesDocument,
+  MyWrappedStatsDocument,
   OauthAppDocument,
   OauthAppsDocument,
+  PermissionDefinitionsDocument,
   PermissionsDocument,
   PreviewBillingPlanChangeDocument,
+  PreviewWorkOsHubConnectDocument,
   PublicEventRequestBodyDocument,
+  PublishWorkflowRevisionDocument,
   PurchaseCreditsDocument,
   RearrangeLabelTypesDocument,
   RefreshConnectedDiscordChannelsDocument,
@@ -353,6 +389,7 @@ import {
   RefreshWorkspaceSlackSidekickIntegrationDocument,
   RegenerateWorkspaceHmacDocument,
   ReindexKnowledgeSourceDocument,
+  RejectKnowledgeCollectionItemDocument,
   RelatedThreadsDocument,
   ReloadCustomerCardInstanceDocument,
   RemoveAccountFieldSchemaMappingDocument,
@@ -366,12 +403,14 @@ import {
   RemoveTenantFieldSchemaMappingDocument,
   RemoveUserFromActiveBillingRotaDocument,
   RemoveWorkspaceAlternateSupportEmailAddressDocument,
+  RenameApprovedAgentDocument,
   ReorderAutorespondersDocument,
   ReorderCustomerCardConfigsDocument,
   ReorderCustomerSurveysDocument,
   ReorderThreadFieldSchemasDocument,
   ReplyToEmailDocument,
   ReplyToThreadDocument,
+  RequestAuditLogDestinationConnectionTestDocument,
   RequestDiscussionQuestionDocument,
   RequestDiscussionToolCallApprovalDocument,
   RequestGeneratedReplyDocument,
@@ -379,8 +418,13 @@ import {
   ResolveCustomerForMsTeamsChannelDocument,
   ResolveCustomerForSlackChannelDocument,
   ResolveDiscussionApprovalDocument,
+  RestoreWorkflowRevisionAsDraftDocument,
   ResubscribeBroadcastRecipientDocument,
+  RevokeApprovedAgentDocument,
+  RoleDocument,
   RolesDocument,
+  SaveByokModelProviderDocument,
+  SaveWorkflowDocument,
   SavedThreadsViewDocument,
   SavedThreadsViewsDocument,
   ScheduleBroadcastDocument,
@@ -411,6 +455,7 @@ import {
   ServiceLevelAgreementPolicyDocument,
   SetCustomerAccountsDocument,
   SetCustomerTenantsDocument,
+  SetDiscussionTitleDocument,
   SetSlackAutoJoinRulesDocument,
   SettingDocument,
   SetupAccountFieldSchemaMappingDocument,
@@ -429,7 +474,6 @@ import {
   SidekickSettingsDocument,
   SidekickSkillsDocument,
   SidekickToolArgOptionsDocument,
-  SingleValueMetricDocument,
   SlackAutoJoinRulesDocument,
   SlackUserDocument,
   SlackUserGroupsDocument,
@@ -452,6 +496,7 @@ import {
   TenantFieldSchemasDocument,
   TenantsDocument,
   TestChannelDocument,
+  TestCustomerAgentCustomToolDocument,
   TestThreadsDocument,
   ThreadByExternalIdDocument,
   ThreadByMsTeamsMessageDocument,
@@ -478,7 +523,6 @@ import {
   ThreadsDocument,
   TierDocument,
   TiersDocument,
-  TimeSeriesMetricDocument,
   TimelineEntriesDocument,
   TimelineEntryDocument,
   ToggleSlackMessageReactionDocument,
@@ -487,6 +531,7 @@ import {
   UnarchiveServiceLevelAgreementPolicyDocument,
   UnassignThreadDocument,
   UnmarkCustomerAsSpamDocument,
+  UnpublishWorkflowDocument,
   UnsubscribeBroadcastRecipientDocument,
   UpdateAccountTierDocument,
   UpdateActiveBillingRotaDocument,
@@ -494,6 +539,8 @@ import {
   UpdateAiToneRulesDocument,
   UpdateAllMyInternalNotificationsDocument,
   UpdateApiKeyDocument,
+  UpdateAuditLogDestinationDocument,
+  UpdateAuditLogDestinationReadsEnabledDocument,
   UpdateAutoresponderDocument,
   UpdateBroadcastAudienceDocument,
   UpdateBroadcastDocument,
@@ -504,6 +551,9 @@ import {
   UpdateConnectedDiscordChannelDocument,
   UpdateConnectedSlackChannelDocument,
   UpdateCustomRoleDocument,
+  UpdateCustomerAgentCustomToolDocument,
+  UpdateCustomerAgentCustomToolEndpointUrlDocument,
+  UpdateCustomerAgentCustomToolKindDocument,
   UpdateCustomerCardConfigDocument,
   UpdateCustomerCompanyDocument,
   UpdateCustomerGroupDocument,
@@ -518,8 +568,10 @@ import {
   UpdateHelpCenterIndexDocument,
   UpdateImportJobDefinitionDocument,
   UpdateInternalNotificationsDocument,
+  UpdateKnowledgeCollectionItemDocument,
   UpdateLabelTypeDocument,
   UpdateMachineUserDocument,
+  UpdateMcpCallbackHostsDocument,
   UpdateMyUserDocument,
   UpdateNoteDocument,
   UpdateOAuthAppDocument,
@@ -566,6 +618,7 @@ import {
   UpsertCustomerGroupDocument,
   UpsertDiscussionToolCallDocument,
   UpsertHelpCenterArticleDocument,
+  UpsertMcpSubscriptionDocument,
   UpsertMyEmailSignatureDocument,
   UpsertRoleScopesDocument,
   UpsertTeamSettingsDocument,
@@ -591,6 +644,9 @@ import {
   WebhookTargetsDocument,
   WebhookVersionsDocument,
   WorkOsConfigurationDocument,
+  WorkOsHubConnectDocument,
+  WorkOsHubConnectIncomingDocument,
+  WorkOsHubMembershipDocument,
   WorkflowBuilderGuideDocument,
   WorkflowCapabilitiesDocument,
   WorkflowDocument,
@@ -598,9 +654,13 @@ import {
   WorkflowExecutionsByEntityDocument,
   WorkflowExecutionsDocument,
   WorkflowExecutionsForWorkspaceDocument,
+  WorkflowHistoryConnectionDocument,
+  WorkflowHistoryDocument,
+  WorkflowRevisionDocument,
   WorkflowShareLinkDocument,
   WorkflowTemplateDocument,
   WorkflowTemplateGalleryDocument,
+  WorkflowVariablesDocument,
   WorkflowsDocument,
   WorkspaceChatSettingsDocument,
   WorkspaceCursorIntegrationDocument,
@@ -631,6 +691,11 @@ import type {
   AcceptSuggestedLabelTypesMutationVariables,
   AcceptWorkspaceInviteMutation,
   AcceptWorkspaceInviteMutationVariables,
+  AccountCustomerMembershipFieldsFragment,
+  AccountCustomerMembershipsConnectionQuery,
+  AccountCustomerMembershipsConnectionQueryVariables,
+  AccountCustomerMembershipsQuery,
+  AccountCustomerMembershipsQueryVariables,
   AccountFieldAccountReferenceValueFieldsFragment,
   AccountFieldBooleanValueFieldsFragment,
   AccountFieldDateTimeValueFieldsFragment,
@@ -643,6 +708,9 @@ import type {
   AccountFieldStringValueFieldsFragment,
   AccountFieldUserReferenceValueFieldsFragment,
   AccountFieldsFragment,
+  AccountOverviewFieldsFragment,
+  AccountOverviewQuery,
+  AccountOverviewQueryVariables,
   AccountQuery,
   AccountQueryVariables,
   AccountTierMembershipFieldsFragment,
@@ -685,16 +753,27 @@ import type {
   AnswerSidekickQuestionMutation,
   AnswerSidekickQuestionMutationVariables,
   ApiKeyFieldsFragment,
+  ApiKnowledgeGapSignalFieldsFragment,
+  ApproveKnowledgeCollectionItemMutation,
+  ApproveKnowledgeCollectionItemMutationVariables,
+  ApprovedAgentFieldsFragment,
   ArchiveLabelTypeMutation,
   ArchiveLabelTypeMutationVariables,
   ArchiveServiceLevelAgreementPolicyMutation,
   ArchiveServiceLevelAgreementPolicyMutationVariables,
+  AssignRoleToUsersMutation,
+  AssignRoleToUsersMutationVariables,
   AssignRolesToUserMutation,
   AssignRolesToUserMutationVariables,
   AssignThreadMutation,
   AssignThreadMutationVariables,
   AttachmentDownloadUrlFieldsFragment,
   AttachmentUploadUrlFieldsFragment,
+  AuditLogDestinationFieldsFragment,
+  AuditLogDestinationQuery,
+  AuditLogDestinationQueryVariables,
+  AuditLogDestinationsQuery,
+  AuditLogDestinationsQueryVariables,
   AutoresponderBusinessHoursConditionFieldsFragment,
   AutoresponderFieldsFragment,
   AutoresponderLabelConditionFieldsFragment,
@@ -769,11 +848,14 @@ import type {
   BusinessHoursSchedulesQueryVariables,
   BusinessHoursSlotFieldsFragment,
   BusinessHoursSlotsQuery,
+  ByokModelProviderFieldsFragment,
+  ByokModelProvidersQuery,
   CalculateRoleChangeCostMutation,
   CalculateRoleChangeCostMutationVariables,
   CancelHyperlineSubscriptionMutation,
   CancelPendingWorkflowExecutionsMutation,
   CancelPendingWorkflowExecutionsMutationVariables,
+  CancelWorkOsHubConnectMutation,
   CancelWorkflowExecutionMutation,
   CancelWorkflowExecutionMutationVariables,
   ChangeBillingPlanMutation,
@@ -817,6 +899,10 @@ import type {
   ComponentSpacerFieldsFragment,
   ComponentTextFieldsFragment,
   ComponentWorkflowButtonFieldsFragment,
+  ConnectWorkspacesToWorkOsHubMutation,
+  ConnectWorkspacesToWorkOsHubMutationVariables,
+  ConnectedAgentTemplateFieldsFragment,
+  ConnectedAgentTemplatesQuery,
   ConnectedDiscordChannelFieldsFragment,
   ConnectedDiscordChannelsQuery,
   ConnectedDiscordChannelsQueryVariables,
@@ -845,6 +931,8 @@ import type {
   CreateAttachmentDownloadUrlMutationVariables,
   CreateAttachmentUploadUrlMutation,
   CreateAttachmentUploadUrlMutationVariables,
+  CreateAuditLogDestinationMutation,
+  CreateAuditLogDestinationMutationVariables,
   CreateAutoresponderMutation,
   CreateAutoresponderMutationVariables,
   CreateBroadcastAudienceMutation,
@@ -861,6 +949,8 @@ import type {
   CreateChatAppSecretMutationVariables,
   CreateCustomRoleMutation,
   CreateCustomRoleMutationVariables,
+  CreateCustomerAgentCustomToolMutation,
+  CreateCustomerAgentCustomToolMutationVariables,
   CreateCustomerCardConfigMutation,
   CreateCustomerCardConfigMutationVariables,
   CreateCustomerEventMutation,
@@ -893,6 +983,10 @@ import type {
   CreateIndexedDocumentMutationVariables,
   CreateIssueTrackerIssueMutation,
   CreateIssueTrackerIssueMutationVariables,
+  CreateKnowledgeCollectionItemMutation,
+  CreateKnowledgeCollectionItemMutationVariables,
+  CreateKnowledgeGapSignalMutation,
+  CreateKnowledgeGapSignalMutationVariables,
   CreateKnowledgeSourceMutation,
   CreateKnowledgeSourceMutationVariables,
   CreateLabelTypeMutation,
@@ -1003,6 +1097,13 @@ import type {
   CustomRolesQueryVariables,
   CustomSidekickSkillFieldsFragment,
   CustomerActorFieldsFragment,
+  CustomerAgentCustomToolFieldsFragment,
+  CustomerAgentCustomToolQuery,
+  CustomerAgentCustomToolQueryVariables,
+  CustomerAgentCustomToolsQuery,
+  CustomerAgentCustomToolsQueryVariables,
+  CustomerAgentResolutionSummaryQuery,
+  CustomerAgentResolutionSummaryQueryVariables,
   CustomerByEmailQuery,
   CustomerByEmailQueryVariables,
   CustomerByExternalIdQuery,
@@ -1068,6 +1169,8 @@ import type {
   DeleteAllTestThreadsMutation,
   DeleteApiKeyMutation,
   DeleteApiKeyMutationVariables,
+  DeleteAuditLogDestinationMutation,
+  DeleteAuditLogDestinationMutationVariables,
   DeleteAutoresponderMutation,
   DeleteAutoresponderMutationVariables,
   DeleteBroadcastAudienceMutation,
@@ -1079,6 +1182,8 @@ import type {
   DeleteBusinessHoursOverrideMutationVariables,
   DeleteBusinessHoursScheduleMutation,
   DeleteBusinessHoursScheduleMutationVariables,
+  DeleteByokModelProviderMutation,
+  DeleteByokModelProviderMutationVariables,
   DeleteChatAppMutation,
   DeleteChatAppMutationVariables,
   DeleteChatAppSecretMutation,
@@ -1087,6 +1192,8 @@ import type {
   DeleteCompanyMutationVariables,
   DeleteCustomRoleMutation,
   DeleteCustomRoleMutationVariables,
+  DeleteCustomerAgentCustomToolMutation,
+  DeleteCustomerAgentCustomToolMutationVariables,
   DeleteCustomerCardConfigMutation,
   DeleteCustomerCardConfigMutationVariables,
   DeleteCustomerGroupMutation,
@@ -1108,11 +1215,15 @@ import type {
   DeleteHelpCenterArticleMutationVariables,
   DeleteHelpCenterMutation,
   DeleteHelpCenterMutationVariables,
+  DeleteKnowledgeCollectionItemMutation,
+  DeleteKnowledgeCollectionItemMutationVariables,
   DeleteKnowledgeSourceMutation,
   DeleteKnowledgeSourceMutationVariables,
   DeleteLinearAppIntegrationMutation,
   DeleteMachineUserMutation,
   DeleteMachineUserMutationVariables,
+  DeleteMcpSubscriptionMutation,
+  DeleteMcpSubscriptionMutationVariables,
   DeleteMyFavoritePageMutation,
   DeleteMyFavoritePageMutationVariables,
   DeleteMyLinearIntegrationMutation,
@@ -1197,6 +1308,9 @@ import type {
   DeleteWorkspaceSlackIntegrationMutationVariables,
   DeleteWorkspaceSlackSidekickIntegrationMutation,
   DeletedCustomerActorFieldsFragment,
+  DeletedCustomerFieldsFragment,
+  DeletedCustomersQuery,
+  DeletedCustomersQueryVariables,
   DeletedThreadFieldsFragment,
   DeletedThreadsQuery,
   DeletedThreadsQueryVariables,
@@ -1264,9 +1378,6 @@ import type {
   GetMsTeamsMembersForChannelQueryVariables,
   GithubUserAuthIntegrationFieldsFragment,
   GithubUserAuthIntegrationQuery,
-  HeatmapMetricFieldsFragment,
-  HeatmapMetricQuery,
-  HeatmapMetricQueryVariables,
   HelpCenterAiConversationFieldsFragment,
   HelpCenterAiConversationMessageEntryFieldsFragment,
   HelpCenterAiConversationQuery,
@@ -1353,6 +1464,7 @@ import type {
   IndexingStatusPendingFieldsFragment,
   IntegrationReauthRequiredNotificationDetailFieldsFragment,
   InternalNotificationFieldsFragment,
+  InterpolationVariableFieldsFragment,
   InterpolationVariablesQuery,
   InviteUserToWorkspaceMutation,
   InviteUserToWorkspaceMutationVariables,
@@ -1362,6 +1474,15 @@ import type {
   JiraIntegrationTokenFieldsFragment,
   JiraIssueThreadLinkFieldsFragment,
   JiraSiteIntegrationFieldsFragment,
+  JoinSlackChannelMutation,
+  JoinSlackChannelMutationVariables,
+  KnowledgeCollectionItemFieldsFragment,
+  KnowledgeCollectionItemKnowledgeGapsQuery,
+  KnowledgeCollectionItemKnowledgeGapsQueryVariables,
+  KnowledgeCollectionItemQuery,
+  KnowledgeCollectionItemQueryVariables,
+  KnowledgeCollectionItemsQuery,
+  KnowledgeCollectionItemsQueryVariables,
   KnowledgeGapFeedbackDetailsFieldsFragment,
   KnowledgeGapFieldsFragment,
   KnowledgeGapNotificationDetailFieldsFragment,
@@ -1389,6 +1510,7 @@ import type {
   LinearAppIntegrationQuery,
   LinearIssueThreadLinkFieldsFragment,
   LinearIssueThreadLinkStateTransitionedEntryFieldsFragment,
+  ListWatchesQuery,
   LockThreadMutation,
   LockThreadMutationVariables,
   MachineUserActorFieldsFragment,
@@ -1407,7 +1529,10 @@ import type {
   MarkThreadAsTodoMutationVariables,
   MarkThreadDiscussionReadMutation,
   MarkThreadDiscussionReadMutationVariables,
+  McpCallbackHostsQuery,
+  McpEventCatalogQuery,
   McpFeedbackDetailsFieldsFragment,
+  McpSubscriptionFieldsFragment,
   MergedThreadMessageEntryFieldsFragment,
   MeteredFeatureEntitlementFieldsFragment,
   MintEmbedTokenMutation,
@@ -1420,6 +1545,8 @@ import type {
   MsTeamsMessageEntryFieldsFragment,
   MsTeamsMessageFieldsFragment,
   MsTeamsThreadChannelDetailsFieldsFragment,
+  MyApprovedAgentsQuery,
+  MyApprovedAgentsQueryVariables,
   MyBillingRotaQuery,
   MyBillingSubscriptionQuery,
   MyEmailSignatureQuery,
@@ -1437,6 +1564,7 @@ import type {
   MyMsTeamsInstallationInfoQueryVariables,
   MyMsTeamsIntegrationQuery,
   MyPermissionsQuery,
+  MyRoleQuery,
   MySlackInstallationInfoQuery,
   MySlackInstallationInfoQueryVariables,
   MySlackIntegrationQuery,
@@ -1447,6 +1575,9 @@ import type {
   MyWorkspaceQuery,
   MyWorkspacesQuery,
   MyWorkspacesQueryVariables,
+  MyWrappedStatsFieldsFragment,
+  MyWrappedStatsQuery,
+  MyWrappedStatsQueryVariables,
   NextResponseTimeServiceLevelAgreementFieldsFragment,
   NoteEntryFieldsFragment,
   NoteFieldsFragment,
@@ -1458,13 +1589,18 @@ import type {
   OauthAppsQuery,
   OauthAppsQueryVariables,
   PerSeatRecurringPriceFieldsFragment,
+  PermissionDefinitionsQuery,
   PermissionsQuery,
   PlainTaskThreadLinkFieldsFragment,
   PlainThreadThreadLinkFieldsFragment,
   PreviewBillingPlanChangeMutation,
   PreviewBillingPlanChangeMutationVariables,
+  PreviewWorkOsHubConnectMutation,
+  PreviewWorkOsHubConnectMutationVariables,
   PublicEventRequestBodyQuery,
   PublicEventRequestBodyQueryVariables,
+  PublishWorkflowRevisionMutation,
+  PublishWorkflowRevisionMutationVariables,
   PurchaseCreditsMutation,
   PurchaseCreditsMutationVariables,
   QueuedAgentSessionMessageFieldsFragment,
@@ -1481,6 +1617,8 @@ import type {
   RegenerateWorkspaceHmacMutation,
   ReindexKnowledgeSourceMutation,
   ReindexKnowledgeSourceMutationVariables,
+  RejectKnowledgeCollectionItemMutation,
+  RejectKnowledgeCollectionItemMutationVariables,
   RelatedThreadsQuery,
   RelatedThreadsQueryVariables,
   ReloadCustomerCardInstanceMutation,
@@ -1507,6 +1645,8 @@ import type {
   RemoveUserFromActiveBillingRotaMutationVariables,
   RemoveWorkspaceAlternateSupportEmailAddressMutation,
   RemoveWorkspaceAlternateSupportEmailAddressMutationVariables,
+  RenameApprovedAgentMutation,
+  RenameApprovedAgentMutationVariables,
   ReorderAutorespondersMutation,
   ReorderAutorespondersMutationVariables,
   ReorderCustomerCardConfigsMutation,
@@ -1519,6 +1659,8 @@ import type {
   ReplyToEmailMutationVariables,
   ReplyToThreadMutation,
   ReplyToThreadMutationVariables,
+  RequestAuditLogDestinationConnectionTestMutation,
+  RequestAuditLogDestinationConnectionTestMutationVariables,
   RequestDiscussionQuestionMutation,
   RequestDiscussionQuestionMutationVariables,
   RequestDiscussionToolCallApprovalMutation,
@@ -1533,12 +1675,23 @@ import type {
   ResolveCustomerForSlackChannelMutationVariables,
   ResolveDiscussionApprovalMutation,
   ResolveDiscussionApprovalMutationVariables,
+  RestoreWorkflowRevisionAsDraftMutation,
+  RestoreWorkflowRevisionAsDraftMutationVariables,
   ResubscribeBroadcastRecipientMutation,
   ResubscribeBroadcastRecipientMutationVariables,
+  RevokeApprovedAgentMutation,
+  RevokeApprovedAgentMutationVariables,
   RoleChangeCostFieldsFragment,
   RoleFieldsFragment,
+  RoleQuery,
+  RoleQueryVariables,
   RolesQuery,
   RolesQueryVariables,
+  S3AuditLogDestinationDetailsFieldsFragment,
+  SaveByokModelProviderMutation,
+  SaveByokModelProviderMutationVariables,
+  SaveWorkflowMutation,
+  SaveWorkflowMutationVariables,
   SavedThreadsViewFieldsFragment,
   SavedThreadsViewQuery,
   SavedThreadsViewQueryVariables,
@@ -1603,6 +1756,8 @@ import type {
   SetCustomerAccountsMutationVariables,
   SetCustomerTenantsMutation,
   SetCustomerTenantsMutationVariables,
+  SetDiscussionTitleMutation,
+  SetDiscussionTitleMutationVariables,
   SetSlackAutoJoinRulesMutation,
   SetSlackAutoJoinRulesMutationVariables,
   SettingQuery,
@@ -1640,8 +1795,6 @@ import type {
   SidekickToolArgOptionsPageFieldsFragment,
   SidekickToolArgOptionsQuery,
   SidekickToolArgOptionsQueryVariables,
-  SingleValueMetricQuery,
-  SingleValueMetricQueryVariables,
   SlackAutoJoinRuleFieldsFragment,
   SlackAutoJoinRulesQuery,
   SlackAutoJoinRulesQueryVariables,
@@ -1713,6 +1866,8 @@ import type {
   TenantsQueryVariables,
   TestChannelQuery,
   TestChannelQueryVariables,
+  TestCustomerAgentCustomToolMutation,
+  TestCustomerAgentCustomToolMutationVariables,
   TestThreadsQuery,
   ThreadAssignmentNotificationDetailFieldsFragment,
   ThreadByExternalIdQuery,
@@ -1817,9 +1972,6 @@ import type {
   TieredRecurringPriceFieldsFragment,
   TiersQuery,
   TiersQueryVariables,
-  TimeSeriesMetricFieldsFragment,
-  TimeSeriesMetricQuery,
-  TimeSeriesMetricQueryVariables,
   TimelineEntriesQuery,
   TimelineEntriesQueryVariables,
   TimelineEntryFieldsFragment,
@@ -1840,6 +1992,8 @@ import type {
   UnassignThreadMutationVariables,
   UnmarkCustomerAsSpamMutation,
   UnmarkCustomerAsSpamMutationVariables,
+  UnpublishWorkflowMutation,
+  UnpublishWorkflowMutationVariables,
   UnsubscribeBroadcastRecipientMutation,
   UnsubscribeBroadcastRecipientMutationVariables,
   UpdateAccountTierMutation,
@@ -1854,6 +2008,10 @@ import type {
   UpdateAllMyInternalNotificationsMutationVariables,
   UpdateApiKeyMutation,
   UpdateApiKeyMutationVariables,
+  UpdateAuditLogDestinationMutation,
+  UpdateAuditLogDestinationMutationVariables,
+  UpdateAuditLogDestinationReadsEnabledMutation,
+  UpdateAuditLogDestinationReadsEnabledMutationVariables,
   UpdateAutoresponderMutation,
   UpdateAutoresponderMutationVariables,
   UpdateBroadcastAudienceMutation,
@@ -1874,6 +2032,12 @@ import type {
   UpdateConnectedSlackChannelMutationVariables,
   UpdateCustomRoleMutation,
   UpdateCustomRoleMutationVariables,
+  UpdateCustomerAgentCustomToolEndpointUrlMutation,
+  UpdateCustomerAgentCustomToolEndpointUrlMutationVariables,
+  UpdateCustomerAgentCustomToolKindMutation,
+  UpdateCustomerAgentCustomToolKindMutationVariables,
+  UpdateCustomerAgentCustomToolMutation,
+  UpdateCustomerAgentCustomToolMutationVariables,
   UpdateCustomerCardConfigMutation,
   UpdateCustomerCardConfigMutationVariables,
   UpdateCustomerCompanyMutation,
@@ -1902,10 +2066,14 @@ import type {
   UpdateImportJobDefinitionMutationVariables,
   UpdateInternalNotificationsMutation,
   UpdateInternalNotificationsMutationVariables,
+  UpdateKnowledgeCollectionItemMutation,
+  UpdateKnowledgeCollectionItemMutationVariables,
   UpdateLabelTypeMutation,
   UpdateLabelTypeMutationVariables,
   UpdateMachineUserMutation,
   UpdateMachineUserMutationVariables,
+  UpdateMcpCallbackHostsMutation,
+  UpdateMcpCallbackHostsMutationVariables,
   UpdateMyUserMutation,
   UpdateMyUserMutationVariables,
   UpdateNoteMutation,
@@ -1998,6 +2166,8 @@ import type {
   UpsertDiscussionToolCallMutationVariables,
   UpsertHelpCenterArticleMutation,
   UpsertHelpCenterArticleMutationVariables,
+  UpsertMcpSubscriptionMutation,
+  UpsertMcpSubscriptionMutationVariables,
   UpsertMyEmailSignatureMutation,
   UpsertMyEmailSignatureMutationVariables,
   UpsertRoleScopesMutation,
@@ -2063,6 +2233,14 @@ import type {
   WebhookVersionsQuery,
   WebhookVersionsQueryVariables,
   WorkOsConfigurationQuery,
+  WorkOsHubConnectIncomingQuery,
+  WorkOsHubConnectQuery,
+  WorkOsHubConnectStatusConnectedFieldsFragment,
+  WorkOsHubConnectStatusConnectingFieldsFragment,
+  WorkOsHubConnectStatusFailedFieldsFragment,
+  WorkOsHubConnectStatusNotConnectedFieldsFragment,
+  WorkOsHubMembershipFieldsFragment,
+  WorkOsHubMembershipQuery,
   WorkflowBuilderGuideQuery,
   WorkflowCapabilitiesQuery,
   WorkflowCapabilitiesQueryVariables,
@@ -2076,8 +2254,16 @@ import type {
   WorkflowExecutionsQuery,
   WorkflowExecutionsQueryVariables,
   WorkflowFieldsFragment,
+  WorkflowHistoryConnectionQuery,
+  WorkflowHistoryConnectionQueryVariables,
+  WorkflowHistoryEntryFieldsFragment,
+  WorkflowHistoryQuery,
+  WorkflowHistoryQueryVariables,
   WorkflowQuery,
   WorkflowQueryVariables,
+  WorkflowRevisionFieldsFragment,
+  WorkflowRevisionQuery,
+  WorkflowRevisionQueryVariables,
   WorkflowShareLinkFieldsFragment,
   WorkflowShareLinkQuery,
   WorkflowShareLinkQueryVariables,
@@ -2087,6 +2273,7 @@ import type {
   WorkflowTemplateGalleryQuery,
   WorkflowTemplateQuery,
   WorkflowTemplateQueryVariables,
+  WorkflowVariablesQuery,
   WorkflowsQuery,
   WorkflowsQueryVariables,
   WorkspaceChatSettingsQuery,
@@ -2211,6 +2398,64 @@ export class AccountModel {
       TierDocument,
       { tierId: id } as TierQueryVariables
     ).then(r => r.tier ? new TierModel(this._client, r.tier) : undefined);
+  }
+
+  async customerMemberships(variables?: Omit<AccountCustomerMembershipsConnectionQueryVariables, "accountId">): Promise<PlainConnection<AccountCustomerMembershipModel>> {
+    const allVars = { ...variables, accountId: this.id } as AccountCustomerMembershipsConnectionQueryVariables;
+    const response = await this._client.request<AccountCustomerMembershipsConnectionQuery, AccountCustomerMembershipsConnectionQueryVariables>(
+      AccountCustomerMembershipsConnectionDocument, allVars
+    );
+    const parent = response.account;
+    if (!parent) throw new Error("account not found");
+    const conn = parent.customerMemberships;
+    return new PlainConnection<AccountCustomerMembershipModel>({
+      nodes: conn.edges.map(e => new AccountCustomerMembershipModel(this._client, e.node)),
+      pageInfo: conn.pageInfo,
+      fetch: (cursor) => this.customerMemberships(paginationVariables(variables, cursor)),
+    });
+  }
+}
+
+export class AccountCustomerMembershipModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: AccountCustomerMembershipFieldsFragment;
+  public readonly __typename = "AccountCustomerMembership" as const;
+
+  public readonly createdAt: AccountCustomerMembershipFieldsFragment["createdAt"];
+  public readonly updatedAt: AccountCustomerMembershipFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: AccountCustomerMembershipFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+
+  public get customer(): Promise<CustomerModel | undefined> {
+    const id = this._data.customer?.id;
+    if (!id) return Promise.resolve(undefined);
+    return this._client.request<CustomerQuery, CustomerQueryVariables>(
+      CustomerDocument,
+      { customerId: id } as CustomerQueryVariables
+    ).then(r => r.customer ? new CustomerModel(this._client, r.customer) : undefined);
   }
 }
 
@@ -2414,6 +2659,29 @@ export class AccountFieldUserReferenceValueModel {
     this._client = client;
     this._data = data;
     this.userReferenceValues = data.userReferenceValues;
+  }
+}
+
+export class AccountOverviewModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: AccountOverviewFieldsFragment;
+  public readonly __typename = "AccountOverview" as const;
+
+  public readonly openThreadCount: AccountOverviewFieldsFragment["openThreadCount"];
+
+  constructor(client: PlainGraphQLClient, data: AccountOverviewFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.openThreadCount = data.openThreadCount;
+  }
+
+  public get account(): Promise<AccountModel | undefined> {
+    const id = this._data.account?.id;
+    if (!id) return Promise.resolve(undefined);
+    return this._client.request<AccountQuery, AccountQueryVariables>(
+      AccountDocument,
+      { accountId: id } as AccountQueryVariables
+    ).then(r => r.account ? new AccountModel(this._client, r.account) : undefined);
   }
 }
 
@@ -2627,7 +2895,10 @@ export class ApiKeyModel {
   public readonly id: ApiKeyFieldsFragment["id"];
   public readonly impersonationAllowList: ApiKeyFieldsFragment["impersonationAllowList"];
   public readonly isDeleted: ApiKeyFieldsFragment["isDeleted"];
+  public readonly lastUsedAt: ApiKeyFieldsFragment["lastUsedAt"];
+  public readonly permissionModel: ApiKeyFieldsFragment["permissionModel"];
   public readonly permissions: ApiKeyFieldsFragment["permissions"];
+  public readonly secretLastFour: ApiKeyFieldsFragment["secretLastFour"];
   public readonly updatedAt: ApiKeyFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly deletedBy: (CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel) | null;
@@ -2643,7 +2914,10 @@ export class ApiKeyModel {
     this.id = data.id;
     this.impersonationAllowList = data.impersonationAllowList;
     this.isDeleted = data.isDeleted;
+    this.lastUsedAt = data.lastUsedAt;
+    this.permissionModel = data.permissionModel;
     this.permissions = data.permissions;
+    this.secretLastFour = data.secretLastFour;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -2671,6 +2945,89 @@ export class ApiKeyModel {
       default: return data.updatedBy as any;
     }
   })();
+  }
+}
+
+export class ApiKnowledgeGapSignalModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: ApiKnowledgeGapSignalFieldsFragment;
+  public readonly __typename = "ApiKnowledgeGapSignal" as const;
+
+  public readonly createdAt: ApiKnowledgeGapSignalFieldsFragment["createdAt"];
+  public readonly id: ApiKnowledgeGapSignalFieldsFragment["id"];
+  public readonly referencedDocuments: ApiKnowledgeGapSignalFieldsFragment["referencedDocuments"];
+  public readonly searchQueries: ApiKnowledgeGapSignalFieldsFragment["searchQueries"];
+  public readonly threadId: ApiKnowledgeGapSignalFieldsFragment["threadId"];
+  public readonly type: ApiKnowledgeGapSignalFieldsFragment["type"];
+  public readonly updatedAt: ApiKnowledgeGapSignalFieldsFragment["updatedAt"];
+  public readonly createdBy: CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: ApiKnowledgeGapSignalFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.referencedDocuments = data.referencedDocuments;
+    this.searchQueries = data.searchQueries;
+    this.threadId = data.threadId;
+    this.type = data.type;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "CustomerActor": return new CustomerActorModel(client, data.createdBy as any);
+      case "DeletedCustomerActor": return new DeletedCustomerActorModel(client, data.createdBy as any);
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "CustomerActor": return new CustomerActorModel(client, data.updatedBy as any);
+      case "DeletedCustomerActor": return new DeletedCustomerActorModel(client, data.updatedBy as any);
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+}
+
+export class ApprovedAgentModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: ApprovedAgentFieldsFragment;
+  public readonly __typename = "ApprovedAgent" as const;
+
+  public readonly approvedAt: ApprovedAgentFieldsFragment["approvedAt"];
+  public readonly hasCustomLabel: ApprovedAgentFieldsFragment["hasCustomLabel"];
+  public readonly id: ApprovedAgentFieldsFragment["id"];
+  public readonly label: ApprovedAgentFieldsFragment["label"];
+  public readonly lastUsedAt: ApprovedAgentFieldsFragment["lastUsedAt"];
+  public readonly revokedAt: ApprovedAgentFieldsFragment["revokedAt"];
+  public readonly status: ApprovedAgentFieldsFragment["status"];
+
+  constructor(client: PlainGraphQLClient, data: ApprovedAgentFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.approvedAt = data.approvedAt;
+    this.hasCustomLabel = data.hasCustomLabel;
+    this.id = data.id;
+    this.label = data.label;
+    this.lastUsedAt = data.lastUsedAt;
+    this.revokedAt = data.revokedAt;
+    this.status = data.status;
+  }
+
+  public get workspace(): Promise<WorkspaceModel | undefined> {
+    const id = this._data.workspace?.id;
+    if (!id) return Promise.resolve(undefined);
+    return this._client.request<WorkspaceQuery, WorkspaceQueryVariables>(
+      WorkspaceDocument,
+      { workspaceId: id } as WorkspaceQueryVariables
+    ).then(r => r.workspace ? new WorkspaceModel(this._client, r.workspace) : undefined);
   }
 }
 
@@ -2709,6 +3066,57 @@ export class AttachmentUploadUrlModel {
     this.expiresAt = data.expiresAt;
     this.uploadFormData = data.uploadFormData;
     this.uploadFormUrl = data.uploadFormUrl;
+  }
+}
+
+export class AuditLogDestinationModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: AuditLogDestinationFieldsFragment;
+  public readonly __typename = "AuditLogDestination" as const;
+
+  public readonly createdAt: AuditLogDestinationFieldsFragment["createdAt"];
+  public readonly id: AuditLogDestinationFieldsFragment["id"];
+  public readonly isReadsEnabled: AuditLogDestinationFieldsFragment["isReadsEnabled"];
+  public readonly lastDeliveredAt: AuditLogDestinationFieldsFragment["lastDeliveredAt"];
+  public readonly lastErrorCode: AuditLogDestinationFieldsFragment["lastErrorCode"];
+  public readonly status: AuditLogDestinationFieldsFragment["status"];
+  public readonly updatedAt: AuditLogDestinationFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly details: S3AuditLogDestinationDetailsModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: AuditLogDestinationFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.isReadsEnabled = data.isReadsEnabled;
+    this.lastDeliveredAt = data.lastDeliveredAt;
+    this.lastErrorCode = data.lastErrorCode;
+    this.status = data.status;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.details = (() => {
+    switch ((data.details as any).__typename) {
+      case "S3AuditLogDestinationDetails": return new S3AuditLogDestinationDetailsModel(client, data.details as any);
+      default: return data.details as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
   }
 }
 
@@ -3576,6 +3984,46 @@ export class BusinessHoursSlotModel {
   }
 }
 
+export class ByokModelProviderModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: ByokModelProviderFieldsFragment;
+  public readonly __typename = "ByokModelProvider" as const;
+
+  public readonly createdAt: ByokModelProviderFieldsFragment["createdAt"];
+  public readonly keyLastFour: ByokModelProviderFieldsFragment["keyLastFour"];
+  public readonly provider: ByokModelProviderFieldsFragment["provider"];
+  public readonly updatedAt: ByokModelProviderFieldsFragment["updatedAt"];
+  public readonly validatedAt: ByokModelProviderFieldsFragment["validatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: ByokModelProviderFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.keyLastFour = data.keyLastFour;
+    this.provider = data.provider;
+    this.updatedAt = data.updatedAt;
+    this.validatedAt = data.validatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+}
+
 export class ChatModel {
   protected _client: PlainGraphQLClient;
   protected _data: ChatFieldsFragment;
@@ -4048,6 +4496,28 @@ export class ComponentWorkflowButtonModel {
   }
 }
 
+export class ConnectedAgentTemplateModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: ConnectedAgentTemplateFieldsFragment;
+  public readonly __typename = "ConnectedAgentTemplate" as const;
+
+  public readonly description: ConnectedAgentTemplateFieldsFragment["description"];
+  public readonly eventSubscriptions: ConnectedAgentTemplateFieldsFragment["eventSubscriptions"];
+  public readonly key: ConnectedAgentTemplateFieldsFragment["key"];
+  public readonly name: ConnectedAgentTemplateFieldsFragment["name"];
+  public readonly permissions: ConnectedAgentTemplateFieldsFragment["permissions"];
+
+  constructor(client: PlainGraphQLClient, data: ConnectedAgentTemplateFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.description = data.description;
+    this.eventSubscriptions = data.eventSubscriptions;
+    this.key = data.key;
+    this.name = data.name;
+    this.permissions = data.permissions;
+  }
+}
+
 export class ConnectedDiscordChannelModel {
   protected _client: PlainGraphQLClient;
   protected _data: ConnectedDiscordChannelFieldsFragment;
@@ -4099,6 +4569,7 @@ export class ConnectedMSTeamsChannelModel {
 
   public readonly createdAt: ConnectedMsTeamsChannelFieldsFragment["createdAt"];
   public readonly id: ConnectedMsTeamsChannelFieldsFragment["id"];
+  public readonly inaccessibleSince: ConnectedMsTeamsChannelFieldsFragment["inaccessibleSince"];
   public readonly msTeamsChannelId: ConnectedMsTeamsChannelFieldsFragment["msTeamsChannelId"];
   public readonly msTeamsTeamId: ConnectedMsTeamsChannelFieldsFragment["msTeamsTeamId"];
   public readonly msTeamsTenantId: ConnectedMsTeamsChannelFieldsFragment["msTeamsTenantId"];
@@ -4114,6 +4585,7 @@ export class ConnectedMSTeamsChannelModel {
     this._data = data;
     this.createdAt = data.createdAt;
     this.id = data.id;
+    this.inaccessibleSince = data.inaccessibleSince;
     this.msTeamsChannelId = data.msTeamsChannelId;
     this.msTeamsTeamId = data.msTeamsTeamId;
     this.msTeamsTenantId = data.msTeamsTenantId;
@@ -4417,6 +4889,56 @@ export class CustomerActorModel {
       CustomerDocument,
       { customerId: id } as CustomerQueryVariables
     ).then(r => r.customer ? new CustomerModel(this._client, r.customer) : undefined);
+  }
+}
+
+export class CustomerAgentCustomToolModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: CustomerAgentCustomToolFieldsFragment;
+  public readonly __typename = "CustomerAgentCustomTool" as const;
+
+  public readonly createdAt: CustomerAgentCustomToolFieldsFragment["createdAt"];
+  public readonly endpointUrl: CustomerAgentCustomToolFieldsFragment["endpointUrl"];
+  public readonly id: CustomerAgentCustomToolFieldsFragment["id"];
+  public readonly isEnabled: CustomerAgentCustomToolFieldsFragment["isEnabled"];
+  public readonly kind: CustomerAgentCustomToolFieldsFragment["kind"];
+  public readonly name: CustomerAgentCustomToolFieldsFragment["name"];
+  public readonly slug: CustomerAgentCustomToolFieldsFragment["slug"];
+  public readonly type: CustomerAgentCustomToolFieldsFragment["type"];
+  public readonly updatedAt: CustomerAgentCustomToolFieldsFragment["updatedAt"];
+  public readonly whenToUse: CustomerAgentCustomToolFieldsFragment["whenToUse"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: CustomerAgentCustomToolFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.endpointUrl = data.endpointUrl;
+    this.id = data.id;
+    this.isEnabled = data.isEnabled;
+    this.kind = data.kind;
+    this.name = data.name;
+    this.slug = data.slug;
+    this.type = data.type;
+    this.updatedAt = data.updatedAt;
+    this.whenToUse = data.whenToUse;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
   }
 }
 
@@ -5151,9 +5673,12 @@ export class CustomRoleModel {
   public readonly createdAt: CustomRoleFieldsFragment["createdAt"];
   public readonly description: CustomRoleFieldsFragment["description"];
   public readonly id: CustomRoleFieldsFragment["id"];
+  public readonly isAssignableToTask: CustomRoleFieldsFragment["isAssignableToTask"];
+  public readonly isAssignableToThread: CustomRoleFieldsFragment["isAssignableToThread"];
   public readonly name: CustomRoleFieldsFragment["name"];
   public readonly permissionsPreset: CustomRoleFieldsFragment["permissionsPreset"];
   public readonly priority: CustomRoleFieldsFragment["priority"];
+  public readonly requiresBillableSeat: CustomRoleFieldsFragment["requiresBillableSeat"];
   public readonly scopeDefinitions: CustomRoleFieldsFragment["scopeDefinitions"];
   public readonly updatedAt: CustomRoleFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -5165,9 +5690,12 @@ export class CustomRoleModel {
     this.createdAt = data.createdAt;
     this.description = data.description;
     this.id = data.id;
+    this.isAssignableToTask = data.isAssignableToTask;
+    this.isAssignableToThread = data.isAssignableToThread;
     this.name = data.name;
     this.permissionsPreset = data.permissionsPreset;
     this.priority = data.priority;
+    this.requiresBillableSeat = data.requiresBillableSeat;
     this.scopeDefinitions = data.scopeDefinitions;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
@@ -5324,6 +5852,22 @@ export class DefaultServiceIntegrationModel {
     this._data = data;
     this.key = data.key;
     this.name = data.name;
+  }
+}
+
+export class DeletedCustomerModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: DeletedCustomerFieldsFragment;
+  public readonly __typename = "DeletedCustomer" as const;
+
+  public readonly customerId: DeletedCustomerFieldsFragment["customerId"];
+  public readonly deletedAt: DeletedCustomerFieldsFragment["deletedAt"];
+
+  constructor(client: PlainGraphQLClient, data: DeletedCustomerFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.customerId = data.customerId;
+    this.deletedAt = data.deletedAt;
   }
 }
 
@@ -6005,6 +6549,7 @@ export class GenericThreadLinkModel {
   public readonly id: GenericThreadLinkFieldsFragment["id"];
   public readonly linkType: GenericThreadLinkFieldsFragment["linkType"];
   public readonly sourceId: GenericThreadLinkFieldsFragment["sourceId"];
+  public readonly sourceKey: GenericThreadLinkFieldsFragment["sourceKey"];
   public readonly sourceStatus: GenericThreadLinkFieldsFragment["sourceStatus"];
   public readonly sourceType: GenericThreadLinkFieldsFragment["sourceType"];
   public readonly status: GenericThreadLinkFieldsFragment["status"];
@@ -6023,6 +6568,7 @@ export class GenericThreadLinkModel {
     this.id = data.id;
     this.linkType = data.linkType;
     this.sourceId = data.sourceId;
+    this.sourceKey = data.sourceKey;
     this.sourceStatus = data.sourceStatus;
     this.sourceType = data.sourceType;
     this.status = data.status;
@@ -6087,26 +6633,14 @@ export class GithubUserAuthIntegrationModel {
   }
 }
 
-export class HeatmapMetricModel {
-  protected _client: PlainGraphQLClient;
-  protected _data: HeatmapMetricFieldsFragment;
-  public readonly __typename = "HeatmapMetric" as const;
-
-  public readonly days: HeatmapMetricFieldsFragment["days"];
-
-  constructor(client: PlainGraphQLClient, data: HeatmapMetricFieldsFragment) {
-    this._client = client;
-    this._data = data;
-    this.days = data.days;
-  }
-}
-
 export class HelpCenterModel {
   protected _client: PlainGraphQLClient;
   protected _data: HelpCenterFieldsFragment;
   public readonly __typename = "HelpCenter" as const;
 
   public readonly access: HelpCenterFieldsFragment["access"];
+  public readonly aiHumanHandoffButtonLabel: HelpCenterFieldsFragment["aiHumanHandoffButtonLabel"];
+  public readonly aiNoAnswerMessage: HelpCenterFieldsFragment["aiNoAnswerMessage"];
   public readonly articleCopyOptions: HelpCenterFieldsFragment["articleCopyOptions"];
   public readonly bodyCustomJs: HelpCenterFieldsFragment["bodyCustomJs"];
   public readonly color: HelpCenterFieldsFragment["color"];
@@ -6136,6 +6670,8 @@ export class HelpCenterModel {
     this._client = client;
     this._data = data;
     this.access = data.access;
+    this.aiHumanHandoffButtonLabel = data.aiHumanHandoffButtonLabel;
+    this.aiNoAnswerMessage = data.aiNoAnswerMessage;
     this.articleCopyOptions = data.articleCopyOptions;
     this.bodyCustomJs = data.bodyCustomJs;
     this.color = data.color;
@@ -6306,6 +6842,7 @@ export class HelpCenterArticleModel {
   public readonly contentHtml: HelpCenterArticleFieldsFragment["contentHtml"];
   public readonly createdAt: HelpCenterArticleFieldsFragment["createdAt"];
   public readonly description: HelpCenterArticleFieldsFragment["description"];
+  public readonly editorUrl: HelpCenterArticleFieldsFragment["editorUrl"];
   public readonly icon: HelpCenterArticleFieldsFragment["icon"];
   public readonly id: HelpCenterArticleFieldsFragment["id"];
   public readonly slug: HelpCenterArticleFieldsFragment["slug"];
@@ -6313,6 +6850,7 @@ export class HelpCenterArticleModel {
   public readonly statusChangedAt: HelpCenterArticleFieldsFragment["statusChangedAt"];
   public readonly title: HelpCenterArticleFieldsFragment["title"];
   public readonly updatedAt: HelpCenterArticleFieldsFragment["updatedAt"];
+  public readonly url: HelpCenterArticleFieldsFragment["url"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly statusChangedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -6323,6 +6861,7 @@ export class HelpCenterArticleModel {
     this.contentHtml = data.contentHtml;
     this.createdAt = data.createdAt;
     this.description = data.description;
+    this.editorUrl = data.editorUrl;
     this.icon = data.icon;
     this.id = data.id;
     this.slug = data.slug;
@@ -6330,6 +6869,7 @@ export class HelpCenterArticleModel {
     this.statusChangedAt = data.statusChangedAt;
     this.title = data.title;
     this.updatedAt = data.updatedAt;
+    this.url = data.url;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
       case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
@@ -6933,12 +7473,19 @@ export class IntegrationReauthRequiredNotificationDetailModel {
   protected _data: IntegrationReauthRequiredNotificationDetailFieldsFragment;
   public readonly __typename = "IntegrationReauthRequiredNotificationDetail" as const;
 
+  public readonly integrationKey: IntegrationReauthRequiredNotificationDetailFieldsFragment["integrationKey"];
+  public readonly integrationName: IntegrationReauthRequiredNotificationDetailFieldsFragment["integrationName"];
+  public readonly scope: IntegrationReauthRequiredNotificationDetailFieldsFragment["scope"];
   public readonly serviceAuthorizationId: IntegrationReauthRequiredNotificationDetailFieldsFragment["serviceAuthorizationId"];
+  /** @deprecated Use integrationKey. */
   public readonly serviceIntegrationKey: IntegrationReauthRequiredNotificationDetailFieldsFragment["serviceIntegrationKey"];
 
   constructor(client: PlainGraphQLClient, data: IntegrationReauthRequiredNotificationDetailFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.integrationKey = data.integrationKey;
+    this.integrationName = data.integrationName;
+    this.scope = data.scope;
     this.serviceAuthorizationId = data.serviceAuthorizationId;
     this.serviceIntegrationKey = data.serviceIntegrationKey;
   }
@@ -7012,6 +7559,34 @@ export class InternalNotificationModel {
       default: return data.updatedBy as any;
     }
   })();
+  }
+}
+
+export class InterpolationVariableModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: InterpolationVariableFieldsFragment;
+  public readonly __typename = "InterpolationVariable" as const;
+
+  public readonly description: InterpolationVariableFieldsFragment["description"];
+  public readonly group: InterpolationVariableFieldsFragment["group"];
+  public readonly isCustomerFacing: InterpolationVariableFieldsFragment["isCustomerFacing"];
+  public readonly isNullable: InterpolationVariableFieldsFragment["isNullable"];
+  public readonly key: InterpolationVariableFieldsFragment["key"];
+  public readonly label: InterpolationVariableFieldsFragment["label"];
+  public readonly operators: InterpolationVariableFieldsFragment["operators"];
+  public readonly type: InterpolationVariableFieldsFragment["type"];
+
+  constructor(client: PlainGraphQLClient, data: InterpolationVariableFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.description = data.description;
+    this.group = data.group;
+    this.isCustomerFacing = data.isCustomerFacing;
+    this.isNullable = data.isNullable;
+    this.key = data.key;
+    this.label = data.label;
+    this.operators = data.operators;
+    this.type = data.type;
   }
 }
 
@@ -7133,6 +7708,90 @@ export class JiraSiteIntegrationModel {
   }
 }
 
+export class KnowledgeCollectionItemModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: KnowledgeCollectionItemFieldsFragment;
+  public readonly __typename = "KnowledgeCollectionItem" as const;
+
+  public readonly approvedAt: KnowledgeCollectionItemFieldsFragment["approvedAt"];
+  public readonly collection: KnowledgeCollectionItemFieldsFragment["collection"];
+  public readonly createdAt: KnowledgeCollectionItemFieldsFragment["createdAt"];
+  public readonly id: KnowledgeCollectionItemFieldsFragment["id"];
+  public readonly markdown: KnowledgeCollectionItemFieldsFragment["markdown"];
+  public readonly rejectedAt: KnowledgeCollectionItemFieldsFragment["rejectedAt"];
+  public readonly reviewStatus: KnowledgeCollectionItemFieldsFragment["reviewStatus"];
+  public readonly suggestion: KnowledgeCollectionItemFieldsFragment["suggestion"];
+  public readonly title: KnowledgeCollectionItemFieldsFragment["title"];
+  public readonly updatedAt: KnowledgeCollectionItemFieldsFragment["updatedAt"];
+  public readonly approvedBy: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly rejectedBy: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: KnowledgeCollectionItemFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.approvedAt = data.approvedAt;
+    this.collection = data.collection;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.markdown = data.markdown;
+    this.rejectedAt = data.rejectedAt;
+    this.reviewStatus = data.reviewStatus;
+    this.suggestion = data.suggestion;
+    this.title = data.title;
+    this.updatedAt = data.updatedAt;
+    this.approvedBy = data.approvedBy ? (() => {
+    switch ((data.approvedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.approvedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.approvedBy as any);
+      case "UserActor": return new UserActorModel(client, data.approvedBy as any);
+      default: return data.approvedBy as any;
+    }
+  })() : null;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.rejectedBy = data.rejectedBy ? (() => {
+    switch ((data.rejectedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.rejectedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.rejectedBy as any);
+      case "UserActor": return new UserActorModel(client, data.rejectedBy as any);
+      default: return data.rejectedBy as any;
+    }
+  })() : null;
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+
+  async knowledgeGaps(variables?: Omit<KnowledgeCollectionItemKnowledgeGapsQueryVariables, "knowledgeCollectionItemId">): Promise<PlainConnection<KnowledgeGapModel>> {
+    const allVars = { ...variables, knowledgeCollectionItemId: this.id } as KnowledgeCollectionItemKnowledgeGapsQueryVariables;
+    const response = await this._client.request<KnowledgeCollectionItemKnowledgeGapsQuery, KnowledgeCollectionItemKnowledgeGapsQueryVariables>(
+      KnowledgeCollectionItemKnowledgeGapsDocument, allVars
+    );
+    const parent = response.knowledgeCollectionItem;
+    if (!parent) throw new Error("knowledgeCollectionItem not found");
+    const conn = parent.knowledgeGaps;
+    return new PlainConnection<KnowledgeGapModel>({
+      nodes: conn.edges.map(e => new KnowledgeGapModel(this._client, e.node)),
+      pageInfo: conn.pageInfo,
+      totalCount: conn.totalCount,
+      fetch: (cursor) => this.knowledgeGaps(paginationVariables(variables, cursor)),
+    });
+  }
+}
+
 export class KnowledgeGapModel {
   protected _client: PlainGraphQLClient;
   protected _data: KnowledgeGapFieldsFragment;
@@ -7232,7 +7891,7 @@ export class KnowledgeSourceCitationModel {
   public readonly timelineEntryId: KnowledgeSourceCitationFieldsFragment["timelineEntryId"];
   public readonly title: KnowledgeSourceCitationFieldsFragment["title"];
   public readonly url: KnowledgeSourceCitationFieldsFragment["url"];
-  public readonly document: (HelpCenterArticleDocumentModel | IndexedDocumentModel) | null;
+  public readonly document: (HelpCenterArticleDocumentModel | IndexedDocumentModel | KnowledgeCollectionItemModel) | null;
 
   constructor(client: PlainGraphQLClient, data: KnowledgeSourceCitationFieldsFragment) {
     this._client = client;
@@ -7246,6 +7905,7 @@ export class KnowledgeSourceCitationModel {
     switch ((data.document as any).__typename) {
       case "HelpCenterArticleDocument": return new HelpCenterArticleDocumentModel(client, data.document as any);
       case "IndexedDocument": return new IndexedDocumentModel(client, data.document as any);
+      case "KnowledgeCollectionItem": return new KnowledgeCollectionItemModel(client, data.document as any);
       default: return data.document as any;
     }
   })() : null;
@@ -7681,6 +8341,26 @@ export class McpFeedbackDetailsModel {
   }
 }
 
+export class McpSubscriptionModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: McpSubscriptionFieldsFragment;
+  public readonly __typename = "McpSubscription" as const;
+
+  public readonly createdAt: McpSubscriptionFieldsFragment["createdAt"];
+  public readonly eventName: McpSubscriptionFieldsFragment["eventName"];
+  public readonly expiresAt: McpSubscriptionFieldsFragment["expiresAt"];
+  public readonly filters: McpSubscriptionFieldsFragment["filters"];
+
+  constructor(client: PlainGraphQLClient, data: McpSubscriptionFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.eventName = data.eventName;
+    this.expiresAt = data.expiresAt;
+    this.filters = data.filters;
+  }
+}
+
 export class MergedThreadMessageEntryModel {
   protected _client: PlainGraphQLClient;
   protected _data: MergedThreadMessageEntryFieldsFragment;
@@ -7851,6 +8531,104 @@ export class MSTeamsThreadChannelDetailsModel {
     this.msTeamsMessageType = data.msTeamsMessageType;
     this.msTeamsTeamId = data.msTeamsTeamId;
     this.msTeamsTeamName = data.msTeamsTeamName;
+  }
+}
+
+export class MyWrappedStatsModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: MyWrappedStatsFieldsFragment;
+  public readonly __typename = "MyWrappedStats" as const;
+
+  public readonly activityGrid: MyWrappedStatsFieldsFragment["activityGrid"];
+  public readonly busiestTime: MyWrappedStatsFieldsFragment["busiestTime"];
+  public readonly comparisons: MyWrappedStatsFieldsFragment["comparisons"];
+  public readonly csatAverageRating: MyWrappedStatsFieldsFragment["csatAverageRating"];
+  public readonly csatPositiveRate: MyWrappedStatsFieldsFragment["csatPositiveRate"];
+  public readonly csatResponseCount: MyWrappedStatsFieldsFragment["csatResponseCount"];
+  public readonly firstResponseFastestSeconds: MyWrappedStatsFieldsFragment["firstResponseFastestSeconds"];
+  public readonly firstResponseP10Seconds: MyWrappedStatsFieldsFragment["firstResponseP10Seconds"];
+  public readonly firstResponseP50Seconds: MyWrappedStatsFieldsFragment["firstResponseP50Seconds"];
+  public readonly firstResponseP90Seconds: MyWrappedStatsFieldsFragment["firstResponseP90Seconds"];
+  public readonly largestWorkflow: MyWrappedStatsFieldsFragment["largestWorkflow"];
+  public readonly monthlyReplies: MyWrappedStatsFieldsFragment["monthlyReplies"];
+  public readonly monthlyResolutions: MyWrappedStatsFieldsFragment["monthlyResolutions"];
+  public readonly monthlySidekickSessions: MyWrappedStatsFieldsFragment["monthlySidekickSessions"];
+  public readonly organisationType: MyWrappedStatsFieldsFragment["organisationType"];
+  public readonly periodEnd: MyWrappedStatsFieldsFragment["periodEnd"];
+  public readonly periodStart: MyWrappedStatsFieldsFragment["periodStart"];
+  public readonly repliesSent: MyWrappedStatsFieldsFragment["repliesSent"];
+  public readonly repliesSentPlainTopPercent: MyWrappedStatsFieldsFragment["repliesSentPlainTopPercent"];
+  public readonly resolutionFastestSeconds: MyWrappedStatsFieldsFragment["resolutionFastestSeconds"];
+  public readonly resolutionP10Seconds: MyWrappedStatsFieldsFragment["resolutionP10Seconds"];
+  public readonly resolutionP50Seconds: MyWrappedStatsFieldsFragment["resolutionP50Seconds"];
+  public readonly resolutionP90Seconds: MyWrappedStatsFieldsFragment["resolutionP90Seconds"];
+  public readonly sidekickBusiestDay: MyWrappedStatsFieldsFragment["sidekickBusiestDay"];
+  public readonly sidekickLongestSession: MyWrappedStatsFieldsFragment["sidekickLongestSession"];
+  public readonly sidekickLongestStreakDays: MyWrappedStatsFieldsFragment["sidekickLongestStreakDays"];
+  public readonly sidekickSessions: MyWrappedStatsFieldsFragment["sidekickSessions"];
+  public readonly sidekickThreadsAssisted: MyWrappedStatsFieldsFragment["sidekickThreadsAssisted"];
+  public readonly sidekickToolCalls: MyWrappedStatsFieldsFragment["sidekickToolCalls"];
+  public readonly teamSize: MyWrappedStatsFieldsFragment["teamSize"];
+  public readonly threadsFirstResponded: MyWrappedStatsFieldsFragment["threadsFirstResponded"];
+  public readonly threadsMarkedDone: MyWrappedStatsFieldsFragment["threadsMarkedDone"];
+  public readonly threadsRepliedTo: MyWrappedStatsFieldsFragment["threadsRepliedTo"];
+  public readonly threadsResolved: MyWrappedStatsFieldsFragment["threadsResolved"];
+  public readonly timeZone: MyWrappedStatsFieldsFragment["timeZone"];
+  public readonly title: MyWrappedStatsFieldsFragment["title"];
+  public readonly topOrganisation: MyWrappedStatsFieldsFragment["topOrganisation"];
+  public readonly topOrganisationRunnerUp: MyWrappedStatsFieldsFragment["topOrganisationRunnerUp"];
+  public readonly uniqueCustomers: MyWrappedStatsFieldsFragment["uniqueCustomers"];
+  public readonly uniqueOrganisations: MyWrappedStatsFieldsFragment["uniqueOrganisations"];
+  public readonly workflowAgentStepRuns: MyWrappedStatsFieldsFragment["workflowAgentStepRuns"];
+  public readonly workflowRunsCreated: MyWrappedStatsFieldsFragment["workflowRunsCreated"];
+  public readonly workflowsCreated: MyWrappedStatsFieldsFragment["workflowsCreated"];
+
+  constructor(client: PlainGraphQLClient, data: MyWrappedStatsFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.activityGrid = data.activityGrid;
+    this.busiestTime = data.busiestTime;
+    this.comparisons = data.comparisons;
+    this.csatAverageRating = data.csatAverageRating;
+    this.csatPositiveRate = data.csatPositiveRate;
+    this.csatResponseCount = data.csatResponseCount;
+    this.firstResponseFastestSeconds = data.firstResponseFastestSeconds;
+    this.firstResponseP10Seconds = data.firstResponseP10Seconds;
+    this.firstResponseP50Seconds = data.firstResponseP50Seconds;
+    this.firstResponseP90Seconds = data.firstResponseP90Seconds;
+    this.largestWorkflow = data.largestWorkflow;
+    this.monthlyReplies = data.monthlyReplies;
+    this.monthlyResolutions = data.monthlyResolutions;
+    this.monthlySidekickSessions = data.monthlySidekickSessions;
+    this.organisationType = data.organisationType;
+    this.periodEnd = data.periodEnd;
+    this.periodStart = data.periodStart;
+    this.repliesSent = data.repliesSent;
+    this.repliesSentPlainTopPercent = data.repliesSentPlainTopPercent;
+    this.resolutionFastestSeconds = data.resolutionFastestSeconds;
+    this.resolutionP10Seconds = data.resolutionP10Seconds;
+    this.resolutionP50Seconds = data.resolutionP50Seconds;
+    this.resolutionP90Seconds = data.resolutionP90Seconds;
+    this.sidekickBusiestDay = data.sidekickBusiestDay;
+    this.sidekickLongestSession = data.sidekickLongestSession;
+    this.sidekickLongestStreakDays = data.sidekickLongestStreakDays;
+    this.sidekickSessions = data.sidekickSessions;
+    this.sidekickThreadsAssisted = data.sidekickThreadsAssisted;
+    this.sidekickToolCalls = data.sidekickToolCalls;
+    this.teamSize = data.teamSize;
+    this.threadsFirstResponded = data.threadsFirstResponded;
+    this.threadsMarkedDone = data.threadsMarkedDone;
+    this.threadsRepliedTo = data.threadsRepliedTo;
+    this.threadsResolved = data.threadsResolved;
+    this.timeZone = data.timeZone;
+    this.title = data.title;
+    this.topOrganisation = data.topOrganisation;
+    this.topOrganisationRunnerUp = data.topOrganisationRunnerUp;
+    this.uniqueCustomers = data.uniqueCustomers;
+    this.uniqueOrganisations = data.uniqueOrganisations;
+    this.workflowAgentStepRuns = data.workflowAgentStepRuns;
+    this.workflowRunsCreated = data.workflowRunsCreated;
+    this.workflowsCreated = data.workflowsCreated;
   }
 }
 
@@ -8299,7 +9077,6 @@ export class RoleModel {
   public readonly name: RoleFieldsFragment["name"];
   public readonly permissions: RoleFieldsFragment["permissions"];
   public readonly priority: RoleFieldsFragment["priority"];
-  /** @deprecated Don't use. Will be removed soon. */
   public readonly requiresBillableSeat: RoleFieldsFragment["requiresBillableSeat"];
 
   constructor(client: PlainGraphQLClient, data: RoleFieldsFragment) {
@@ -8356,6 +9133,28 @@ export class RoleChangeCostModel {
     this.quantity = data.quantity;
     this.removingSeatType = data.removingSeatType;
     this.totalPrice = data.totalPrice;
+  }
+}
+
+export class S3AuditLogDestinationDetailsModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: S3AuditLogDestinationDetailsFieldsFragment;
+  public readonly __typename = "S3AuditLogDestinationDetails" as const;
+
+  public readonly bucketName: S3AuditLogDestinationDetailsFieldsFragment["bucketName"];
+  public readonly bucketRegion: S3AuditLogDestinationDetailsFieldsFragment["bucketRegion"];
+  public readonly externalId: S3AuditLogDestinationDetailsFieldsFragment["externalId"];
+  public readonly keyPrefix: S3AuditLogDestinationDetailsFieldsFragment["keyPrefix"];
+  public readonly roleArn: S3AuditLogDestinationDetailsFieldsFragment["roleArn"];
+
+  constructor(client: PlainGraphQLClient, data: S3AuditLogDestinationDetailsFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.bucketName = data.bucketName;
+    this.bucketRegion = data.bucketRegion;
+    this.externalId = data.externalId;
+    this.keyPrefix = data.keyPrefix;
+    this.roleArn = data.roleArn;
   }
 }
 
@@ -9607,6 +10406,7 @@ export class ThreadModel {
   public readonly channel: ThreadFieldsFragment["channel"];
   public readonly createdAt: ThreadFieldsFragment["createdAt"];
   public readonly description: ThreadFieldsFragment["description"];
+  public readonly discussionAgentStatus: ThreadFieldsFragment["discussionAgentStatus"];
   public readonly externalId: ThreadFieldsFragment["externalId"];
   public readonly firstInboundMessageInfo: ThreadFieldsFragment["firstInboundMessageInfo"];
   public readonly firstOutboundMessageInfo: ThreadFieldsFragment["firstOutboundMessageInfo"];
@@ -9626,6 +10426,8 @@ export class ThreadModel {
   public readonly surveyResponse: ThreadFieldsFragment["surveyResponse"];
   public readonly title: ThreadFieldsFragment["title"];
   public readonly updatedAt: ThreadFieldsFragment["updatedAt"];
+  public readonly url: ThreadFieldsFragment["url"];
+  public readonly viewerStateUpdatedAt: ThreadFieldsFragment["viewerStateUpdatedAt"];
   public readonly additionalAssignees: (MachineUserModel | SystemModel | UserModel)[];
   public readonly agentStatusDetail: (AgentStatusDetailHandedOffModel | AgentStatusDetailHandledModel | AgentStatusDetailInProgressModel) | null;
   public readonly agentStatusUpdatedBy: (CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel) | null;
@@ -9649,6 +10451,7 @@ export class ThreadModel {
     this.channel = data.channel;
     this.createdAt = data.createdAt;
     this.description = data.description;
+    this.discussionAgentStatus = data.discussionAgentStatus;
     this.externalId = data.externalId;
     this.firstInboundMessageInfo = data.firstInboundMessageInfo;
     this.firstOutboundMessageInfo = data.firstOutboundMessageInfo;
@@ -9668,6 +10471,8 @@ export class ThreadModel {
     this.surveyResponse = data.surveyResponse;
     this.title = data.title;
     this.updatedAt = data.updatedAt;
+    this.url = data.url;
+    this.viewerStateUpdatedAt = data.viewerStateUpdatedAt;
     this.additionalAssignees = ((data.additionalAssignees as any[]) ?? []).map((item: any) => (() => {
     switch ((item as any).__typename) {
       case "MachineUser": return new MachineUserModel(client, item as any);
@@ -9975,6 +10780,7 @@ export class ThreadDiscussionModel {
 
   public readonly agentSessionId: ThreadDiscussionFieldsFragment["agentSessionId"];
   public readonly agentStatus: ThreadDiscussionFieldsFragment["agentStatus"];
+  public readonly agentStatusText: ThreadDiscussionFieldsFragment["agentStatusText"];
   public readonly createdAt: ThreadDiscussionFieldsFragment["createdAt"];
   /** @deprecated Use channelDetails.emailRecipients instead */
   public readonly emailRecipients: ThreadDiscussionFieldsFragment["emailRecipients"];
@@ -10012,6 +10818,7 @@ export class ThreadDiscussionModel {
     this._data = data;
     this.agentSessionId = data.agentSessionId;
     this.agentStatus = data.agentStatus;
+    this.agentStatusText = data.agentStatusText;
     this.createdAt = data.createdAt;
     this.emailRecipients = data.emailRecipients;
     this.id = data.id;
@@ -11352,9 +12159,12 @@ export class TimelineEntryModel {
 
   public readonly customerId: TimelineEntryFieldsFragment["customerId"];
   public readonly id: TimelineEntryFieldsFragment["id"];
+  /** @deprecated Use via.kind instead */
+  public readonly isViaExternalAgent: TimelineEntryFieldsFragment["isViaExternalAgent"];
   public readonly llmText: TimelineEntryFieldsFragment["llmText"];
   public readonly threadId: TimelineEntryFieldsFragment["threadId"];
   public readonly timestamp: TimelineEntryFieldsFragment["timestamp"];
+  public readonly via: TimelineEntryFieldsFragment["via"];
   public readonly actor: CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly createdBy: (CustomerActorModel | DeletedCustomerActorModel | MachineUserActorModel | SystemActorModel | UserActorModel) | null;
   public readonly entry: ChatEntryModel | CustomEntryModel | CustomerEventEntryModel | CustomerSurveyRequestedEntryModel | DiscordMessageEntryModel | EmailEntryModel | HelpCenterAiConversationMessageEntryModel | LinearIssueThreadLinkStateTransitionedEntryModel | MSTeamsMessageEntryModel | MergedThreadMessageEntryModel | NoteEntryModel | ServiceLevelAgreementStatusTransitionedEntryModel | SlackMessageEntryModel | SlackReplyEntryModel | { __typename: "ThreadAdditionalAssigneesTransitionedEntry" } | { __typename: "ThreadAssignmentTransitionedEntry" } | ThreadDiscussionEntryModel | ThreadDiscussionMessageEntryModel | ThreadDiscussionResolvedEntryModel | ThreadEventEntryModel | { __typename: "ThreadLabelsChangedEntry" } | { __typename: "ThreadLinkCreatedEntry" } | { __typename: "ThreadLinkDeletedEntry" } | ThreadLinkTargetCreatedEntryModel | ThreadLinkTargetDeletedEntryModel | { __typename: "ThreadLinkUpdatedEntry" } | ThreadPriorityChangedEntryModel | ThreadServiceLevelAgreementPolicyChangedEntryModel | ThreadStatusTransitionedEntryModel;
@@ -11364,9 +12174,11 @@ export class TimelineEntryModel {
     this._data = data;
     this.customerId = data.customerId;
     this.id = data.id;
+    this.isViaExternalAgent = data.isViaExternalAgent;
     this.llmText = data.llmText;
     this.threadId = data.threadId;
     this.timestamp = data.timestamp;
+    this.via = data.via;
     this.actor = (() => {
     switch ((data.actor as any).__typename) {
       case "CustomerActor": return new CustomerActorModel(client, data.actor as any);
@@ -11421,22 +12233,6 @@ export class TimelineEntryModel {
       default: return data.entry as any;
     }
   })();
-  }
-}
-
-export class TimeSeriesMetricModel {
-  protected _client: PlainGraphQLClient;
-  protected _data: TimeSeriesMetricFieldsFragment;
-  public readonly __typename = "TimeSeriesMetric" as const;
-
-  public readonly series: TimeSeriesMetricFieldsFragment["series"];
-  public readonly timestamps: TimeSeriesMetricFieldsFragment["timestamps"];
-
-  constructor(client: PlainGraphQLClient, data: TimeSeriesMetricFieldsFragment) {
-    this._client = client;
-    this._data = data;
-    this.series = data.series;
-    this.timestamps = data.timestamps;
   }
 }
 
@@ -12024,6 +12820,7 @@ export class WebhookTargetModel {
   public readonly headers: WebhookTargetFieldsFragment["headers"];
   public readonly id: WebhookTargetFieldsFragment["id"];
   public readonly isEnabled: WebhookTargetFieldsFragment["isEnabled"];
+  public readonly machineUserId: WebhookTargetFieldsFragment["machineUserId"];
   public readonly updatedAt: WebhookTargetFieldsFragment["updatedAt"];
   public readonly url: WebhookTargetFieldsFragment["url"];
   public readonly version: WebhookTargetFieldsFragment["version"];
@@ -12039,6 +12836,7 @@ export class WebhookTargetModel {
     this.headers = data.headers;
     this.id = data.id;
     this.isEnabled = data.isEnabled;
+    this.machineUserId = data.machineUserId;
     this.updatedAt = data.updatedAt;
     this.url = data.url;
     this.version = data.version;
@@ -12081,30 +12879,41 @@ export class WorkflowModel {
   public readonly __typename = "Workflow" as const;
 
   public readonly createdAt: WorkflowFieldsFragment["createdAt"];
+  public readonly currentDraftRevision: WorkflowFieldsFragment["currentDraftRevision"];
+  public readonly editStateVersion: WorkflowFieldsFragment["editStateVersion"];
+  public readonly hasUnpublishedChanges: WorkflowFieldsFragment["hasUnpublishedChanges"];
   public readonly id: WorkflowFieldsFragment["id"];
   public readonly lastTriggeredAt: WorkflowFieldsFragment["lastTriggeredAt"];
   public readonly name: WorkflowFieldsFragment["name"];
   public readonly order: WorkflowFieldsFragment["order"];
   public readonly position: WorkflowFieldsFragment["position"];
   public readonly publishedAt: WorkflowFieldsFragment["publishedAt"];
+  public readonly publishedRevision: WorkflowFieldsFragment["publishedRevision"];
+  public readonly publishedTrigger: WorkflowFieldsFragment["publishedTrigger"];
   public readonly references: WorkflowFieldsFragment["references"];
   public readonly sourceTemplateId: WorkflowFieldsFragment["sourceTemplateId"];
   public readonly startStepId: WorkflowFieldsFragment["startStepId"];
   public readonly trigger: WorkflowFieldsFragment["trigger"];
   public readonly updatedAt: WorkflowFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly publishedBy: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
 
   constructor(client: PlainGraphQLClient, data: WorkflowFieldsFragment) {
     this._client = client;
     this._data = data;
     this.createdAt = data.createdAt;
+    this.currentDraftRevision = data.currentDraftRevision;
+    this.editStateVersion = data.editStateVersion;
+    this.hasUnpublishedChanges = data.hasUnpublishedChanges;
     this.id = data.id;
     this.lastTriggeredAt = data.lastTriggeredAt;
     this.name = data.name;
     this.order = data.order;
     this.position = data.position;
     this.publishedAt = data.publishedAt;
+    this.publishedRevision = data.publishedRevision;
+    this.publishedTrigger = data.publishedTrigger;
     this.references = data.references;
     this.sourceTemplateId = data.sourceTemplateId;
     this.startStepId = data.startStepId;
@@ -12118,6 +12927,14 @@ export class WorkflowModel {
       default: return data.createdBy as any;
     }
   })();
+    this.publishedBy = data.publishedBy ? (() => {
+    switch ((data.publishedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.publishedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.publishedBy as any);
+      case "UserActor": return new UserActorModel(client, data.publishedBy as any);
+      default: return data.publishedBy as any;
+    }
+  })() : null;
     this.updatedBy = (() => {
     switch ((data.updatedBy as any).__typename) {
       case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
@@ -12126,6 +12943,21 @@ export class WorkflowModel {
       default: return data.updatedBy as any;
     }
   })();
+  }
+
+  async history(variables?: Omit<WorkflowHistoryConnectionQueryVariables, "workflowId">): Promise<PlainConnection<WorkflowHistoryEntryModel>> {
+    const allVars = { ...variables, workflowId: this.id } as WorkflowHistoryConnectionQueryVariables;
+    const response = await this._client.request<WorkflowHistoryConnectionQuery, WorkflowHistoryConnectionQueryVariables>(
+      WorkflowHistoryConnectionDocument, allVars
+    );
+    const parent = response.workflow;
+    if (!parent) throw new Error("workflow not found");
+    const conn = parent.history;
+    return new PlainConnection<WorkflowHistoryEntryModel>({
+      nodes: conn.edges.map(e => new WorkflowHistoryEntryModel(this._client, e.node)),
+      pageInfo: conn.pageInfo,
+      fetch: (cursor) => this.history(paginationVariables(variables, cursor)),
+    });
   }
 }
 
@@ -12139,6 +12971,7 @@ export class WorkflowExecutionModel {
   public readonly entityId: WorkflowExecutionFieldsFragment["entityId"];
   public readonly entityType: WorkflowExecutionFieldsFragment["entityType"];
   public readonly errorMessage: WorkflowExecutionFieldsFragment["errorMessage"];
+  public readonly executedDefinition: WorkflowExecutionFieldsFragment["executedDefinition"];
   public readonly executionDurationMs: WorkflowExecutionFieldsFragment["executionDurationMs"];
   public readonly executionStatus: WorkflowExecutionFieldsFragment["executionStatus"];
   public readonly id: WorkflowExecutionFieldsFragment["id"];
@@ -12146,6 +12979,7 @@ export class WorkflowExecutionModel {
   public readonly stepExecutions: WorkflowExecutionFieldsFragment["stepExecutions"];
   public readonly triggeredBy: WorkflowExecutionFieldsFragment["triggeredBy"];
   public readonly workflowId: WorkflowExecutionFieldsFragment["workflowId"];
+  public readonly workflowRevision: WorkflowExecutionFieldsFragment["workflowRevision"];
   public readonly manuallyTriggeredBy: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
 
   constructor(client: PlainGraphQLClient, data: WorkflowExecutionFieldsFragment) {
@@ -12156,6 +12990,7 @@ export class WorkflowExecutionModel {
     this.entityId = data.entityId;
     this.entityType = data.entityType;
     this.errorMessage = data.errorMessage;
+    this.executedDefinition = data.executedDefinition;
     this.executionDurationMs = data.executionDurationMs;
     this.executionStatus = data.executionStatus;
     this.id = data.id;
@@ -12163,6 +12998,7 @@ export class WorkflowExecutionModel {
     this.stepExecutions = data.stepExecutions;
     this.triggeredBy = data.triggeredBy;
     this.workflowId = data.workflowId;
+    this.workflowRevision = data.workflowRevision;
     this.manuallyTriggeredBy = data.manuallyTriggeredBy ? (() => {
     switch ((data.manuallyTriggeredBy as any).__typename) {
       case "MachineUserActor": return new MachineUserActorModel(client, data.manuallyTriggeredBy as any);
@@ -12180,6 +13016,78 @@ export class WorkflowExecutionModel {
       WorkflowDocument,
       { workflowId: id } as WorkflowQueryVariables
     ).then(r => r.workflow ? new WorkflowModel(this._client, r.workflow) : undefined);
+  }
+}
+
+export class WorkflowHistoryEntryModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkflowHistoryEntryFieldsFragment;
+  public readonly __typename = "WorkflowHistoryEntry" as const;
+
+  public readonly changeSummary: WorkflowHistoryEntryFieldsFragment["changeSummary"];
+  public readonly createdAt: WorkflowHistoryEntryFieldsFragment["createdAt"];
+  public readonly id: WorkflowHistoryEntryFieldsFragment["id"];
+  public readonly origin: WorkflowHistoryEntryFieldsFragment["origin"];
+  public readonly restoredFromRevision: WorkflowHistoryEntryFieldsFragment["restoredFromRevision"];
+  public readonly revision: WorkflowHistoryEntryFieldsFragment["revision"];
+  public readonly actor: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
+
+  constructor(client: PlainGraphQLClient, data: WorkflowHistoryEntryFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.changeSummary = data.changeSummary;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.origin = data.origin;
+    this.restoredFromRevision = data.restoredFromRevision;
+    this.revision = data.revision;
+    this.actor = data.actor ? (() => {
+    switch ((data.actor as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.actor as any);
+      case "SystemActor": return new SystemActorModel(client, data.actor as any);
+      case "UserActor": return new UserActorModel(client, data.actor as any);
+      default: return data.actor as any;
+    }
+  })() : null;
+  }
+}
+
+export class WorkflowRevisionModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkflowRevisionFieldsFragment;
+  public readonly __typename = "WorkflowRevision" as const;
+
+  public readonly changeSummary: WorkflowRevisionFieldsFragment["changeSummary"];
+  public readonly createdAt: WorkflowRevisionFieldsFragment["createdAt"];
+  public readonly definition: WorkflowRevisionFieldsFragment["definition"];
+  public readonly id: WorkflowRevisionFieldsFragment["id"];
+  public readonly origin: WorkflowRevisionFieldsFragment["origin"];
+  public readonly referenceDiagnostics: WorkflowRevisionFieldsFragment["referenceDiagnostics"];
+  public readonly restoredFromRevision: WorkflowRevisionFieldsFragment["restoredFromRevision"];
+  public readonly revision: WorkflowRevisionFieldsFragment["revision"];
+  public readonly workflowId: WorkflowRevisionFieldsFragment["workflowId"];
+  public readonly actor: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
+
+  constructor(client: PlainGraphQLClient, data: WorkflowRevisionFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.changeSummary = data.changeSummary;
+    this.createdAt = data.createdAt;
+    this.definition = data.definition;
+    this.id = data.id;
+    this.origin = data.origin;
+    this.referenceDiagnostics = data.referenceDiagnostics;
+    this.restoredFromRevision = data.restoredFromRevision;
+    this.revision = data.revision;
+    this.workflowId = data.workflowId;
+    this.actor = data.actor ? (() => {
+    switch ((data.actor as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.actor as any);
+      case "SystemActor": return new SystemActorModel(client, data.actor as any);
+      case "UserActor": return new UserActorModel(client, data.actor as any);
+      default: return data.actor as any;
+    }
+  })() : null;
   }
 }
 
@@ -12210,6 +13118,7 @@ export class WorkflowStepModel {
 
   public readonly createdAt: WorkflowStepFieldsFragment["createdAt"];
   public readonly id: WorkflowStepFieldsFragment["id"];
+  public readonly key: WorkflowStepFieldsFragment["key"];
   public readonly name: WorkflowStepFieldsFragment["name"];
   public readonly payload: WorkflowStepFieldsFragment["payload"];
   public readonly positionX: WorkflowStepFieldsFragment["positionX"];
@@ -12226,6 +13135,7 @@ export class WorkflowStepModel {
     this._data = data;
     this.createdAt = data.createdAt;
     this.id = data.id;
+    this.key = data.key;
     this.name = data.name;
     this.payload = data.payload;
     this.positionX = data.positionX;
@@ -12311,6 +13221,84 @@ export class WorkflowTemplateGalleryItemModel {
   }
 }
 
+export class WorkOSHubConnectStatusConnectedModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubConnectStatusConnectedFieldsFragment;
+  public readonly __typename = "WorkOSHubConnectStatusConnected" as const;
+
+  public readonly candidatesEmptyReason: WorkOsHubConnectStatusConnectedFieldsFragment["candidatesEmptyReason"];
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubConnectStatusConnectedFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.candidatesEmptyReason = data.candidatesEmptyReason;
+  }
+}
+
+export class WorkOSHubConnectStatusConnectingModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubConnectStatusConnectingFieldsFragment;
+  public readonly __typename = "WorkOSHubConnectStatusConnecting" as const;
+
+  public readonly connectStartedAt: WorkOsHubConnectStatusConnectingFieldsFragment["connectStartedAt"];
+  public readonly preview: WorkOsHubConnectStatusConnectingFieldsFragment["preview"];
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubConnectStatusConnectingFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.connectStartedAt = data.connectStartedAt;
+    this.preview = data.preview;
+  }
+}
+
+export class WorkOSHubConnectStatusFailedModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubConnectStatusFailedFieldsFragment;
+  public readonly __typename = "WorkOSHubConnectStatusFailed" as const;
+
+  public readonly failureMessage: WorkOsHubConnectStatusFailedFieldsFragment["failureMessage"];
+  public readonly failureReason: WorkOsHubConnectStatusFailedFieldsFragment["failureReason"];
+  public readonly isCancelable: WorkOsHubConnectStatusFailedFieldsFragment["isCancelable"];
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubConnectStatusFailedFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.failureMessage = data.failureMessage;
+    this.failureReason = data.failureReason;
+    this.isCancelable = data.isCancelable;
+  }
+}
+
+export class WorkOSHubConnectStatusNotConnectedModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubConnectStatusNotConnectedFieldsFragment;
+  public readonly __typename = "WorkOSHubConnectStatusNotConnected" as const;
+
+  public readonly candidatesEmptyReason: WorkOsHubConnectStatusNotConnectedFieldsFragment["candidatesEmptyReason"];
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubConnectStatusNotConnectedFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.candidatesEmptyReason = data.candidatesEmptyReason;
+  }
+}
+
+export class WorkOSHubMembershipModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubMembershipFieldsFragment;
+  public readonly __typename = "WorkOSHubMembership" as const;
+
+  public readonly members: WorkOsHubMembershipFieldsFragment["members"];
+  public readonly owner: WorkOsHubMembershipFieldsFragment["owner"];
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubMembershipFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.members = data.members;
+    this.owner = data.owner;
+  }
+}
+
 export class WorkspaceModel {
   protected _client: PlainGraphQLClient;
   protected _data: WorkspaceFieldsFragment;
@@ -12328,6 +13316,7 @@ export class WorkspaceModel {
   public readonly name: WorkspaceFieldsFragment["name"];
   public readonly publicName: WorkspaceFieldsFragment["publicName"];
   public readonly updatedAt: WorkspaceFieldsFragment["updatedAt"];
+  public readonly url: WorkspaceFieldsFragment["url"];
   public readonly workOSHubOrganizationId: WorkspaceFieldsFragment["workOSHubOrganizationId"];
   public readonly workOSOrganizationId: WorkspaceFieldsFragment["workOSOrganizationId"];
   public readonly workspaceChatSettings: WorkspaceFieldsFragment["workspaceChatSettings"];
@@ -12349,6 +13338,7 @@ export class WorkspaceModel {
     this.name = data.name;
     this.publicName = data.publicName;
     this.updatedAt = data.updatedAt;
+    this.url = data.url;
     this.workOSHubOrganizationId = data.workOSHubOrganizationId;
     this.workOSOrganizationId = data.workOSOrganizationId;
     this.workspaceChatSettings = data.workspaceChatSettings;
@@ -12681,6 +13671,7 @@ export class WorkspaceLinearIntegrationModel {
   public readonly integrationId: WorkspaceLinearIntegrationFieldsFragment["integrationId"];
   public readonly linearOrganisationId: WorkspaceLinearIntegrationFieldsFragment["linearOrganisationId"];
   public readonly linearOrganisationName: WorkspaceLinearIntegrationFieldsFragment["linearOrganisationName"];
+  public readonly reauthRequiredAt: WorkspaceLinearIntegrationFieldsFragment["reauthRequiredAt"];
   public readonly updatedAt: WorkspaceLinearIntegrationFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -12692,6 +13683,7 @@ export class WorkspaceLinearIntegrationModel {
     this.integrationId = data.integrationId;
     this.linearOrganisationId = data.linearOrganisationId;
     this.linearOrganisationName = data.linearOrganisationName;
+    this.reauthRequiredAt = data.reauthRequiredAt;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -12928,12 +13920,16 @@ export class WorkspaceSlackSidekickIntegrationModel {
 
 export interface PlainSdkQueries {
   account(variables: AccountQueryVariables): Promise<AccountModel>;
+  accountCustomerMemberships(variables: AccountCustomerMembershipsQueryVariables): Promise<PlainConnection<AccountCustomerMembershipModel>>;
   accountFieldSchemas(variables: AccountFieldSchemasQueryVariables): Promise<PlainConnection<AccountFieldSchemaModel>>;
+  accountOverview(variables: AccountOverviewQueryVariables): Promise<PlainConnection<AccountOverviewModel>>;
   accounts(variables: AccountsQueryVariables): Promise<PlainConnection<AccountModel>>;
   activeThreadCluster(variables: ActiveThreadClusterQueryVariables): Promise<ThreadClusterModel>;
   agentSandboxToolPolicies(variables: AgentSandboxToolPoliciesQueryVariables): Promise<AgentSandboxToolPoliciesQuery["agentSandboxToolPolicies"]>;
   aiFeedback(variables: AiFeedbackQueryVariables): Promise<PlainConnection<AiFeedbackModel>>;
   aiToneRules(variables: AiToneRulesQueryVariables): Promise<PlainConnection<AiToneRuleModel>>;
+  auditLogDestination(variables: AuditLogDestinationQueryVariables): Promise<AuditLogDestinationModel>;
+  auditLogDestinations(variables: AuditLogDestinationsQueryVariables): Promise<PlainConnection<AuditLogDestinationModel>>;
   autoresponder(variables: AutoresponderQueryVariables): Promise<AutoresponderModel>;
   autoresponders(variables: AutorespondersQueryVariables): Promise<PlainConnection<AutoresponderModel>>;
   billingPlans(variables: BillingPlansQueryVariables): Promise<PlainConnection<BillingPlanModel>>;
@@ -12951,6 +13947,7 @@ export interface PlainSdkQueries {
   businessHoursSchedules(variables: BusinessHoursSchedulesQueryVariables): Promise<PlainConnection<BusinessHoursScheduleModel>>;
   /** @deprecated Use businessHoursSchedules instead. */
   businessHoursSlots(): Promise<BusinessHoursSlotModel[]>;
+  byokModelProviders(): Promise<ByokModelProviderModel[]>;
   chatApp(variables: ChatAppQueryVariables): Promise<ChatAppModel>;
   chatAppSecret(variables: ChatAppSecretQueryVariables): Promise<ChatAppHiddenSecretModel>;
   chatApps(variables: ChatAppsQueryVariables): Promise<PlainConnection<ChatAppModel>>;
@@ -12958,6 +13955,7 @@ export interface PlainSdkQueries {
   companies(variables: CompaniesQueryVariables): Promise<PlainConnection<CompanyModel>>;
   /** @deprecated Use account instead */
   company(variables: CompanyQueryVariables): Promise<CompanyModel>;
+  connectedAgentTemplates(): Promise<ConnectedAgentTemplateModel[]>;
   connectedDiscordChannels(variables: ConnectedDiscordChannelsQueryVariables): Promise<PlainConnection<ConnectedDiscordChannelModel>>;
   connectedMSTeamsChannels(variables: ConnectedMsTeamsChannelsQueryVariables): Promise<PlainConnection<ConnectedMSTeamsChannelModel>>;
   connectedSlackChannel(variables: ConnectedSlackChannelQueryVariables): Promise<ConnectedSlackChannelModel>;
@@ -12968,6 +13966,9 @@ export interface PlainSdkQueries {
   customRole(variables: CustomRoleQueryVariables): Promise<CustomRoleModel>;
   customRoles(variables: CustomRolesQueryVariables): Promise<PlainConnection<CustomRoleModel>>;
   customer(variables: CustomerQueryVariables): Promise<CustomerModel>;
+  customerAgentCustomTool(variables: CustomerAgentCustomToolQueryVariables): Promise<CustomerAgentCustomToolModel>;
+  customerAgentCustomTools(variables: CustomerAgentCustomToolsQueryVariables): Promise<PlainConnection<CustomerAgentCustomToolModel>>;
+  customerAgentResolutionSummary(variables: CustomerAgentResolutionSummaryQueryVariables): Promise<CustomerAgentResolutionSummaryQuery["customerAgentResolutionSummary"]>;
   customerByEmail(variables: CustomerByEmailQueryVariables): Promise<CustomerModel>;
   customerByExternalId(variables: CustomerByExternalIdQueryVariables): Promise<CustomerModel>;
   customerCardConfig(variables: CustomerCardConfigQueryVariables): Promise<CustomerCardConfigModel>;
@@ -12980,6 +13981,7 @@ export interface PlainSdkQueries {
   customers(variables: CustomersQueryVariables): Promise<PlainConnection<CustomerModel>>;
   dashboard(variables: DashboardQueryVariables): Promise<DashboardModel>;
   dashboards(variables: DashboardsQueryVariables): Promise<PlainConnection<DashboardModel>>;
+  deletedCustomers(variables: DeletedCustomersQueryVariables): Promise<PlainConnection<DeletedCustomerModel>>;
   deletedThreads(variables: DeletedThreadsQueryVariables): Promise<PlainConnection<DeletedThreadModel>>;
   discussion(variables: DiscussionQueryVariables): Promise<ThreadDiscussionModel>;
   discussions(variables: DiscussionsQueryVariables): Promise<PlainConnection<ThreadDiscussionModel>>;
@@ -12991,8 +13993,6 @@ export interface PlainSdkQueries {
   generatedReplyState(variables: GeneratedReplyStateQueryVariables): Promise<NonNullable<GeneratedReplyStateQuery["generatedReplyState"]>>;
   getMSTeamsMembersForChannel(variables: GetMsTeamsMembersForChannelQueryVariables): Promise<MSTeamsChannelMembersModel>;
   githubUserAuthIntegration(): Promise<GithubUserAuthIntegrationModel>;
-  /** @deprecated Use `threadHeatmapMetric` instead — it supports filtering and group-by. */
-  heatmapMetric(variables: HeatmapMetricQueryVariables): Promise<HeatmapMetricModel>;
   helpCenter(variables: HelpCenterQueryVariables): Promise<HelpCenterModel>;
   helpCenterAiConversation(variables: HelpCenterAiConversationQueryVariables): Promise<HelpCenterAiConversationModel>;
   helpCenterAiConversations(variables: HelpCenterAiConversationsQueryVariables): Promise<PlainConnection<HelpCenterAiConversationModel>>;
@@ -13008,8 +14008,10 @@ export interface PlainSdkQueries {
   /** @deprecated Use importerAccountLists instead */
   importerTenantLists(variables: ImporterTenantListsQueryVariables): Promise<ImporterTenantListsQuery["importerTenantLists"]>;
   indexedDocuments(variables: IndexedDocumentsQueryVariables): Promise<PlainConnection<IndexedDocumentModel>>;
-  interpolationVariables(): Promise<InterpolationVariablesQuery["interpolationVariables"]>;
+  interpolationVariables(): Promise<InterpolationVariableModel[]>;
   issueTrackerFields(variables: IssueTrackerFieldsQueryVariables): Promise<IssueTrackerFieldModel[]>;
+  knowledgeCollectionItem(variables: KnowledgeCollectionItemQueryVariables): Promise<KnowledgeCollectionItemModel>;
+  knowledgeCollectionItems(variables: KnowledgeCollectionItemsQueryVariables): Promise<PlainConnection<KnowledgeCollectionItemModel>>;
   knowledgeGap(variables: KnowledgeGapQueryVariables): Promise<KnowledgeGapModel>;
   knowledgeGaps(variables: KnowledgeGapsQueryVariables): Promise<PlainConnection<KnowledgeGapModel>>;
   knowledgeSource(variables: KnowledgeSourceQueryVariables): Promise<NonNullable<KnowledgeSourceQuery["knowledgeSource"]>>;
@@ -13019,8 +14021,12 @@ export interface PlainSdkQueries {
   labelTypeByExternalId(variables: LabelTypeByExternalIdQueryVariables): Promise<LabelTypeModel>;
   labelTypes(variables: LabelTypesQueryVariables): Promise<PlainConnection<LabelTypeModel>>;
   linearAppIntegration(): Promise<WorkspaceLinearIntegrationModel>;
+  listWatches(): Promise<McpSubscriptionModel[]>;
   machineUser(variables: MachineUserQueryVariables): Promise<MachineUserModel>;
   machineUsers(variables: MachineUsersQueryVariables): Promise<PlainConnection<MachineUserModel>>;
+  mcpCallbackHosts(): Promise<McpCallbackHostsQuery["mcpCallbackHosts"]>;
+  mcpEventCatalog(): Promise<McpEventCatalogQuery["mcpEventCatalog"]>;
+  myApprovedAgents(variables: MyApprovedAgentsQueryVariables): Promise<PlainConnection<ApprovedAgentModel>>;
   myBillingRota(): Promise<NonNullable<MyBillingRotaQuery["myBillingRota"]>>;
   myBillingSubscription(): Promise<BillingSubscriptionModel>;
   myEmailSignature(): Promise<EmailSignatureModel>;
@@ -13034,6 +14040,7 @@ export interface PlainSdkQueries {
   myMSTeamsIntegration(): Promise<UserMSTeamsIntegrationModel>;
   myMachineUser(): Promise<MachineUserModel>;
   myPermissions(): Promise<MyPermissionsQuery["myPermissions"]>;
+  myRole(): Promise<RoleModel>;
   mySlackInstallationInfo(variables: MySlackInstallationInfoQueryVariables): Promise<MySlackInstallationInfoQuery["mySlackInstallationInfo"]>;
   mySlackIntegration(): Promise<UserSlackIntegrationModel>;
   myUser(): Promise<UserModel>;
@@ -13041,11 +14048,14 @@ export interface PlainSdkQueries {
   myWorkspace(): Promise<WorkspaceModel>;
   myWorkspaceInvites(variables: MyWorkspaceInvitesQueryVariables): Promise<PlainConnection<WorkspaceInviteModel>>;
   myWorkspaces(variables: MyWorkspacesQueryVariables): Promise<PlainConnection<WorkspaceModel>>;
+  myWrappedStats(variables: MyWrappedStatsQueryVariables): Promise<MyWrappedStatsModel>;
   oauthApp(variables: OauthAppQueryVariables): Promise<OAuthAppModel>;
   oauthApps(variables: OauthAppsQueryVariables): Promise<PlainConnection<OAuthAppModel>>;
+  permissionDefinitions(): Promise<PermissionDefinitionsQuery["permissionDefinitions"]>;
   permissions(): Promise<PermissionsQuery["permissions"]>;
   publicEventRequestBody(variables: PublicEventRequestBodyQueryVariables): Promise<NonNullable<PublicEventRequestBodyQuery["publicEventRequestBody"]>>;
   relatedThreads(variables: RelatedThreadsQueryVariables): Promise<ThreadWithDistanceModel[]>;
+  role(variables: RoleQueryVariables): Promise<RoleModel>;
   roles(variables: RolesQueryVariables): Promise<PlainConnection<RoleModel>>;
   savedThreadsView(variables: SavedThreadsViewQueryVariables): Promise<SavedThreadsViewModel>;
   savedThreadsViews(variables: SavedThreadsViewsQueryVariables): Promise<PlainConnection<SavedThreadsViewModel>>;
@@ -13080,8 +14090,6 @@ export interface PlainSdkQueries {
   sidekickSettings(): Promise<SidekickSettingsQuery["sidekickSettings"]>;
   sidekickSkills(): Promise<SidekickSkillsQuery["sidekickSkills"]>;
   sidekickToolArgOptions(variables: SidekickToolArgOptionsQueryVariables): Promise<SidekickToolArgOptionsPageModel>;
-  /** @deprecated Use `threadSingleValueMetric` instead — it supports filtering and group-by. */
-  singleValueMetric(variables: SingleValueMetricQueryVariables): Promise<NonNullable<SingleValueMetricQuery["singleValueMetric"]>>;
   slackAutoJoinRules(variables: SlackAutoJoinRulesQueryVariables): Promise<SlackAutoJoinRuleModel[]>;
   slackUser(variables: SlackUserQueryVariables): Promise<SlackUserModel>;
   slackUserGroups(variables: SlackUserGroupsQueryVariables): Promise<SlackUserGroupListModel>;
@@ -13125,8 +14133,6 @@ export interface PlainSdkQueries {
   threadsByExternalId(variables: ThreadsByExternalIdQueryVariables): Promise<PlainConnection<ThreadModel>>;
   tier(variables: TierQueryVariables): Promise<TierModel>;
   tiers(variables: TiersQueryVariables): Promise<PlainConnection<TierModel>>;
-  /** @deprecated Use `threadTimeSeriesMetric` instead — it supports filtering and group-by. */
-  timeSeriesMetric(variables: TimeSeriesMetricQueryVariables): Promise<TimeSeriesMetricModel>;
   timelineEntries(variables: TimelineEntriesQueryVariables): Promise<PlainConnection<TimelineEntryModel>>;
   timelineEntry(variables: TimelineEntryQueryVariables): Promise<TimelineEntryModel>;
   user(variables: UserQueryVariables): Promise<UserModel>;
@@ -13144,6 +14150,9 @@ export interface PlainSdkQueries {
   webhookTargets(variables: WebhookTargetsQueryVariables): Promise<PlainConnection<WebhookTargetModel>>;
   webhookVersions(variables: WebhookVersionsQueryVariables): Promise<WebhookVersionsQuery["webhookVersions"]>;
   workOSConfiguration(): Promise<NonNullable<WorkOsConfigurationQuery["workOSConfiguration"]>>;
+  workOSHubConnect(): Promise<WorkOsHubConnectQuery["workOSHubConnect"]>;
+  workOSHubConnectIncoming(): Promise<NonNullable<WorkOsHubConnectIncomingQuery["workOSHubConnectIncoming"]>>;
+  workOSHubMembership(): Promise<WorkOSHubMembershipModel>;
   workflow(variables: WorkflowQueryVariables): Promise<WorkflowModel>;
   workflowBuilderGuide(): Promise<WorkflowBuilderGuideQuery["workflowBuilderGuide"]>;
   workflowCapabilities(variables: WorkflowCapabilitiesQueryVariables): Promise<WorkflowCapabilitiesQuery["workflowCapabilities"]>;
@@ -13151,9 +14160,12 @@ export interface PlainSdkQueries {
   workflowExecutions(variables: WorkflowExecutionsQueryVariables): Promise<PlainConnection<WorkflowExecutionModel>>;
   workflowExecutionsByEntity(variables: WorkflowExecutionsByEntityQueryVariables): Promise<PlainConnection<WorkflowExecutionModel>>;
   workflowExecutionsForWorkspace(variables: WorkflowExecutionsForWorkspaceQueryVariables): Promise<PlainConnection<WorkflowExecutionModel>>;
+  workflowHistory(variables: WorkflowHistoryQueryVariables): Promise<PlainConnection<WorkflowHistoryEntryModel>>;
+  workflowRevision(variables: WorkflowRevisionQueryVariables): Promise<WorkflowRevisionModel>;
   workflowShareLink(variables: WorkflowShareLinkQueryVariables): Promise<WorkflowShareLinkModel>;
   workflowTemplate(variables: WorkflowTemplateQueryVariables): Promise<WorkflowTemplateModel>;
   workflowTemplateGallery(): Promise<WorkflowTemplateGalleryItemModel[]>;
+  workflowVariables(): Promise<WorkflowVariablesQuery["workflowVariables"]>;
   workflows(variables: WorkflowsQueryVariables): Promise<PlainConnection<WorkflowModel>>;
   workspace(variables: WorkspaceQueryVariables): Promise<WorkspaceModel>;
   workspaceChatSettings(): Promise<WorkspaceChatSettingsQuery["workspaceChatSettings"]>;
@@ -13195,8 +14207,10 @@ export interface PlainSdkMutations {
   addUserToActiveBillingRota(variables: AddUserToActiveBillingRotaMutationVariables): Promise<AddUserToActiveBillingRotaMutation["addUserToActiveBillingRota"]>;
   addWorkspaceAlternateSupportEmailAddress(variables: AddWorkspaceAlternateSupportEmailAddressMutationVariables): Promise<AddWorkspaceAlternateSupportEmailAddressMutation["addWorkspaceAlternateSupportEmailAddress"]>;
   answerSidekickQuestion(variables: AnswerSidekickQuestionMutationVariables): Promise<AnswerSidekickQuestionMutation["answerSidekickQuestion"]>;
+  approveKnowledgeCollectionItem(variables: ApproveKnowledgeCollectionItemMutationVariables): Promise<ApproveKnowledgeCollectionItemMutation["approveKnowledgeCollectionItem"]>;
   archiveLabelType(variables: ArchiveLabelTypeMutationVariables): Promise<ArchiveLabelTypeMutation["archiveLabelType"]>;
   archiveServiceLevelAgreementPolicy(variables: ArchiveServiceLevelAgreementPolicyMutationVariables): Promise<ArchiveServiceLevelAgreementPolicyMutation["archiveServiceLevelAgreementPolicy"]>;
+  assignRoleToUsers(variables: AssignRoleToUsersMutationVariables): Promise<AssignRoleToUsersMutation["assignRoleToUsers"]>;
   assignRolesToUser(variables: AssignRolesToUserMutationVariables): Promise<AssignRolesToUserMutation["assignRolesToUser"]>;
   assignThread(variables: AssignThreadMutationVariables): Promise<AssignThreadMutation["assignThread"]>;
   bulkCreateThreadLinks(variables: BulkCreateThreadLinksMutationVariables): Promise<BulkCreateThreadLinksMutation["bulkCreateThreadLinks"]>;
@@ -13209,6 +14223,7 @@ export interface PlainSdkMutations {
   calculateRoleChangeCost(variables: CalculateRoleChangeCostMutationVariables): Promise<CalculateRoleChangeCostMutation["calculateRoleChangeCost"]>;
   cancelHyperlineSubscription(): Promise<CancelHyperlineSubscriptionMutation["cancelHyperlineSubscription"]>;
   cancelPendingWorkflowExecutions(variables: CancelPendingWorkflowExecutionsMutationVariables): Promise<CancelPendingWorkflowExecutionsMutation["cancelPendingWorkflowExecutions"]>;
+  cancelWorkOSHubConnect(): Promise<CancelWorkOsHubConnectMutation["cancelWorkOSHubConnect"]>;
   cancelWorkflowExecution(variables: CancelWorkflowExecutionMutationVariables): Promise<CancelWorkflowExecutionMutation["cancelWorkflowExecution"]>;
   changeBillingPlan(variables: ChangeBillingPlanMutationVariables): Promise<ChangeBillingPlanMutation["changeBillingPlan"]>;
   changeThreadCustomer(variables: ChangeThreadCustomerMutationVariables): Promise<ChangeThreadCustomerMutation["changeThreadCustomer"]>;
@@ -13217,6 +14232,7 @@ export interface PlainSdkMutations {
   changeUserStatus(variables: ChangeUserStatusMutationVariables): Promise<ChangeUserStatusMutation["changeUserStatus"]>;
   completeServiceAuthorization(variables: CompleteServiceAuthorizationMutationVariables): Promise<CompleteServiceAuthorizationMutation["completeServiceAuthorization"]>;
   completeSidekickMcpServerConnection(variables: CompleteSidekickMcpServerConnectionMutationVariables): Promise<CompleteSidekickMcpServerConnectionMutation["completeSidekickMcpServerConnection"]>;
+  connectWorkspacesToWorkOSHub(variables: ConnectWorkspacesToWorkOsHubMutationVariables): Promise<ConnectWorkspacesToWorkOsHubMutation["connectWorkspacesToWorkOSHub"]>;
   createAccount(variables: CreateAccountMutationVariables): Promise<CreateAccountMutation["createAccount"]>;
   /** @deprecated Use createAiFeedback instead */
   createAiFeatureFeedback(variables: CreateAiFeatureFeedbackMutationVariables): Promise<CreateAiFeatureFeedbackMutation["createAiFeatureFeedback"]>;
@@ -13226,6 +14242,7 @@ export interface PlainSdkMutations {
   createApiKey(variables: CreateApiKeyMutationVariables): Promise<CreateApiKeyMutation["createApiKey"]>;
   createAttachmentDownloadUrl(variables: CreateAttachmentDownloadUrlMutationVariables): Promise<CreateAttachmentDownloadUrlMutation["createAttachmentDownloadUrl"]>;
   createAttachmentUploadUrl(variables: CreateAttachmentUploadUrlMutationVariables): Promise<CreateAttachmentUploadUrlMutation["createAttachmentUploadUrl"]>;
+  createAuditLogDestination(variables: CreateAuditLogDestinationMutationVariables): Promise<CreateAuditLogDestinationMutation["createAuditLogDestination"]>;
   createAutoresponder(variables: CreateAutoresponderMutationVariables): Promise<CreateAutoresponderMutation["createAutoresponder"]>;
   createBroadcast(variables: CreateBroadcastMutationVariables): Promise<CreateBroadcastMutation["createBroadcast"]>;
   createBroadcastAudience(variables: CreateBroadcastAudienceMutationVariables): Promise<CreateBroadcastAudienceMutation["createBroadcastAudience"]>;
@@ -13234,6 +14251,7 @@ export interface PlainSdkMutations {
   createChatApp(variables: CreateChatAppMutationVariables): Promise<CreateChatAppMutation["createChatApp"]>;
   createChatAppSecret(variables: CreateChatAppSecretMutationVariables): Promise<CreateChatAppSecretMutation["createChatAppSecret"]>;
   createCustomRole(variables: CreateCustomRoleMutationVariables): Promise<CreateCustomRoleMutation["createCustomRole"]>;
+  createCustomerAgentCustomTool(variables: CreateCustomerAgentCustomToolMutationVariables): Promise<CreateCustomerAgentCustomToolMutation["createCustomerAgentCustomTool"]>;
   createCustomerCardConfig(variables: CreateCustomerCardConfigMutationVariables): Promise<CreateCustomerCardConfigMutation["createCustomerCardConfig"]>;
   createCustomerEvent(variables: CreateCustomerEventMutationVariables): Promise<CreateCustomerEventMutation["createCustomerEvent"]>;
   createCustomerGroup(variables: CreateCustomerGroupMutationVariables): Promise<CreateCustomerGroupMutation["createCustomerGroup"]>;
@@ -13251,6 +14269,8 @@ export interface PlainSdkMutations {
   createImportSync(variables: CreateImportSyncMutationVariables): Promise<CreateImportSyncMutation["createImportSync"]>;
   createIndexedDocument(variables: CreateIndexedDocumentMutationVariables): Promise<CreateIndexedDocumentMutation["createIndexedDocument"]>;
   createIssueTrackerIssue(variables: CreateIssueTrackerIssueMutationVariables): Promise<CreateIssueTrackerIssueMutation["createIssueTrackerIssue"]>;
+  createKnowledgeCollectionItem(variables: CreateKnowledgeCollectionItemMutationVariables): Promise<CreateKnowledgeCollectionItemMutation["createKnowledgeCollectionItem"]>;
+  createKnowledgeGapSignal(variables: CreateKnowledgeGapSignalMutationVariables): Promise<CreateKnowledgeGapSignalMutation["createKnowledgeGapSignal"]>;
   createKnowledgeSource(variables: CreateKnowledgeSourceMutationVariables): Promise<CreateKnowledgeSourceMutation["createKnowledgeSource"]>;
   createLabelType(variables: CreateLabelTypeMutationVariables): Promise<CreateLabelTypeMutation["createLabelType"]>;
   createLinearAppIntegration(variables: CreateLinearAppIntegrationMutationVariables): Promise<CreateLinearAppIntegrationMutation["createLinearAppIntegration"]>;
@@ -13263,6 +14283,7 @@ export interface PlainSdkMutations {
   createNote(variables: CreateNoteMutationVariables): Promise<CreateNoteMutation["createNote"]>;
   createOAuthApp(variables: CreateOAuthAppMutationVariables): Promise<CreateOAuthAppMutation["createOAuthApp"]>;
   createSavedThreadsView(variables: CreateSavedThreadsViewMutationVariables): Promise<CreateSavedThreadsViewMutation["createSavedThreadsView"]>;
+  /** @deprecated Use createServiceLevelAgreementPolicy instead. */
   createServiceLevelAgreement(variables: CreateServiceLevelAgreementMutationVariables): Promise<CreateServiceLevelAgreementMutation["createServiceLevelAgreement"]>;
   createServiceLevelAgreementPolicy(variables: CreateServiceLevelAgreementPolicyMutationVariables): Promise<CreateServiceLevelAgreementPolicyMutation["createServiceLevelAgreementPolicy"]>;
   createSidekickCustomSkill(variables: CreateSidekickCustomSkillMutationVariables): Promise<CreateSidekickCustomSkillMutation["createSidekickCustomSkill"]>;
@@ -13306,6 +14327,7 @@ export interface PlainSdkMutations {
   deleteAiToneRules(variables: DeleteAiToneRulesMutationVariables): Promise<DeleteAiToneRulesMutation["deleteAiToneRules"]>;
   deleteAllTestThreads(): Promise<DeleteAllTestThreadsMutation["deleteAllTestThreads"]>;
   deleteApiKey(variables: DeleteApiKeyMutationVariables): Promise<DeleteApiKeyMutation["deleteApiKey"]>;
+  deleteAuditLogDestination(variables: DeleteAuditLogDestinationMutationVariables): Promise<DeleteAuditLogDestinationMutation["deleteAuditLogDestination"]>;
   deleteAutoresponder(variables: DeleteAutoresponderMutationVariables): Promise<DeleteAutoresponderMutation["deleteAutoresponder"]>;
   deleteBroadcast(variables: DeleteBroadcastMutationVariables): Promise<DeleteBroadcastMutation["deleteBroadcast"]>;
   deleteBroadcastAudience(variables: DeleteBroadcastAudienceMutationVariables): Promise<DeleteBroadcastAudienceMutation["deleteBroadcastAudience"]>;
@@ -13313,12 +14335,14 @@ export interface PlainSdkMutations {
   deleteBusinessHours(): Promise<DeleteBusinessHoursMutation["deleteBusinessHours"]>;
   deleteBusinessHoursOverride(variables: DeleteBusinessHoursOverrideMutationVariables): Promise<DeleteBusinessHoursOverrideMutation["deleteBusinessHoursOverride"]>;
   deleteBusinessHoursSchedule(variables: DeleteBusinessHoursScheduleMutationVariables): Promise<DeleteBusinessHoursScheduleMutation["deleteBusinessHoursSchedule"]>;
+  deleteByokModelProvider(variables: DeleteByokModelProviderMutationVariables): Promise<DeleteByokModelProviderMutation["deleteByokModelProvider"]>;
   deleteChatApp(variables: DeleteChatAppMutationVariables): Promise<DeleteChatAppMutation["deleteChatApp"]>;
   deleteChatAppSecret(variables: DeleteChatAppSecretMutationVariables): Promise<DeleteChatAppSecretMutation["deleteChatAppSecret"]>;
   /** @deprecated Use deleteAccount instead */
   deleteCompany(variables: DeleteCompanyMutationVariables): Promise<DeleteCompanyMutation["deleteCompany"]>;
   deleteCustomRole(variables: DeleteCustomRoleMutationVariables): Promise<DeleteCustomRoleMutation["deleteCustomRole"]>;
   deleteCustomer(variables: DeleteCustomerMutationVariables): Promise<DeleteCustomerMutation["deleteCustomer"]>;
+  deleteCustomerAgentCustomTool(variables: DeleteCustomerAgentCustomToolMutationVariables): Promise<DeleteCustomerAgentCustomToolMutation["deleteCustomerAgentCustomTool"]>;
   deleteCustomerCardConfig(variables: DeleteCustomerCardConfigMutationVariables): Promise<DeleteCustomerCardConfigMutation["deleteCustomerCardConfig"]>;
   deleteCustomerGroup(variables: DeleteCustomerGroupMutationVariables): Promise<DeleteCustomerGroupMutation["deleteCustomerGroup"]>;
   deleteCustomerSurvey(variables: DeleteCustomerSurveyMutationVariables): Promise<DeleteCustomerSurveyMutation["deleteCustomerSurvey"]>;
@@ -13329,9 +14353,11 @@ export interface PlainSdkMutations {
   deleteHelpCenter(variables: DeleteHelpCenterMutationVariables): Promise<DeleteHelpCenterMutation["deleteHelpCenter"]>;
   deleteHelpCenterArticle(variables: DeleteHelpCenterArticleMutationVariables): Promise<DeleteHelpCenterArticleMutation["deleteHelpCenterArticle"]>;
   deleteHelpCenterArticleGroup(variables: DeleteHelpCenterArticleGroupMutationVariables): Promise<DeleteHelpCenterArticleGroupMutation["deleteHelpCenterArticleGroup"]>;
+  deleteKnowledgeCollectionItem(variables: DeleteKnowledgeCollectionItemMutationVariables): Promise<DeleteKnowledgeCollectionItemMutation["deleteKnowledgeCollectionItem"]>;
   deleteKnowledgeSource(variables: DeleteKnowledgeSourceMutationVariables): Promise<DeleteKnowledgeSourceMutation["deleteKnowledgeSource"]>;
   deleteLinearAppIntegration(): Promise<DeleteLinearAppIntegrationMutation["deleteLinearAppIntegration"]>;
   deleteMachineUser(variables: DeleteMachineUserMutationVariables): Promise<DeleteMachineUserMutation["deleteMachineUser"]>;
+  deleteMcpSubscription(variables: DeleteMcpSubscriptionMutationVariables): Promise<DeleteMcpSubscriptionMutation["deleteMcpSubscription"]>;
   deleteMyFavoritePage(variables: DeleteMyFavoritePageMutationVariables): Promise<DeleteMyFavoritePageMutation["deleteMyFavoritePage"]>;
   deleteMyLinearIntegration(): Promise<DeleteMyLinearIntegrationMutation["deleteMyLinearIntegration"]>;
   deleteMyMSTeamsIntegration(): Promise<DeleteMyMsTeamsIntegrationMutation["deleteMyMSTeamsIntegration"]>;
@@ -13407,6 +14433,7 @@ export interface PlainSdkMutations {
   importThreadDiscussion(variables: ImportThreadDiscussionMutationVariables): Promise<ImportThreadDiscussionMutation["importThreadDiscussion"]>;
   importThreadMessages(variables: ImportThreadMessagesMutationVariables): Promise<ImportThreadMessagesMutation["importThreadMessages"]>;
   inviteUserToWorkspace(variables: InviteUserToWorkspaceMutationVariables): Promise<InviteUserToWorkspaceMutation["inviteUserToWorkspace"]>;
+  joinSlackChannel(variables: JoinSlackChannelMutationVariables): Promise<JoinSlackChannelMutation["joinSlackChannel"]>;
   lockThread(variables: LockThreadMutationVariables): Promise<LockThreadMutation["lockThread"]>;
   markCustomerAsSpam(variables: MarkCustomerAsSpamMutationVariables): Promise<MarkCustomerAsSpamMutation["markCustomerAsSpam"]>;
   markThreadAsDone(variables: MarkThreadAsDoneMutationVariables): Promise<MarkThreadAsDoneMutation["markThreadAsDone"]>;
@@ -13416,6 +14443,8 @@ export interface PlainSdkMutations {
   moveLabelType(variables: MoveLabelTypeMutationVariables): Promise<MoveLabelTypeMutation["moveLabelType"]>;
   moveWorkflow(variables: MoveWorkflowMutationVariables): Promise<MoveWorkflowMutation["moveWorkflow"]>;
   previewBillingPlanChange(variables: PreviewBillingPlanChangeMutationVariables): Promise<PreviewBillingPlanChangeMutation["previewBillingPlanChange"]>;
+  previewWorkOSHubConnect(variables: PreviewWorkOsHubConnectMutationVariables): Promise<PreviewWorkOsHubConnectMutation["previewWorkOSHubConnect"]>;
+  publishWorkflowRevision(variables: PublishWorkflowRevisionMutationVariables): Promise<PublishWorkflowRevisionMutation["publishWorkflowRevision"]>;
   purchaseCredits(variables: PurchaseCreditsMutationVariables): Promise<PurchaseCreditsMutation["purchaseCredits"]>;
   rearrangeLabelTypes(variables: RearrangeLabelTypesMutationVariables): Promise<RearrangeLabelTypesMutation["rearrangeLabelTypes"]>;
   refreshConnectedDiscordChannels(variables: RefreshConnectedDiscordChannelsMutationVariables): Promise<RefreshConnectedDiscordChannelsMutation["refreshConnectedDiscordChannels"]>;
@@ -13424,6 +14453,7 @@ export interface PlainSdkMutations {
   refreshWorkspaceSlackSidekickIntegration(variables: RefreshWorkspaceSlackSidekickIntegrationMutationVariables): Promise<RefreshWorkspaceSlackSidekickIntegrationMutation["refreshWorkspaceSlackSidekickIntegration"]>;
   regenerateWorkspaceHmac(): Promise<RegenerateWorkspaceHmacMutation["regenerateWorkspaceHmac"]>;
   reindexKnowledgeSource(variables: ReindexKnowledgeSourceMutationVariables): Promise<ReindexKnowledgeSourceMutation["reindexKnowledgeSource"]>;
+  rejectKnowledgeCollectionItem(variables: RejectKnowledgeCollectionItemMutationVariables): Promise<RejectKnowledgeCollectionItemMutation["rejectKnowledgeCollectionItem"]>;
   reloadCustomerCardInstance(variables: ReloadCustomerCardInstanceMutationVariables): Promise<ReloadCustomerCardInstanceMutation["reloadCustomerCardInstance"]>;
   removeAccountFieldSchemaMapping(variables: RemoveAccountFieldSchemaMappingMutationVariables): Promise<RemoveAccountFieldSchemaMappingMutation["removeAccountFieldSchemaMapping"]>;
   removeAdditionalAssignees(variables: RemoveAdditionalAssigneesMutationVariables): Promise<RemoveAdditionalAssigneesMutation["removeAdditionalAssignees"]>;
@@ -13438,12 +14468,14 @@ export interface PlainSdkMutations {
   removeTenantFieldSchemaMapping(variables: RemoveTenantFieldSchemaMappingMutationVariables): Promise<RemoveTenantFieldSchemaMappingMutation["removeTenantFieldSchemaMapping"]>;
   removeUserFromActiveBillingRota(variables: RemoveUserFromActiveBillingRotaMutationVariables): Promise<RemoveUserFromActiveBillingRotaMutation["removeUserFromActiveBillingRota"]>;
   removeWorkspaceAlternateSupportEmailAddress(variables: RemoveWorkspaceAlternateSupportEmailAddressMutationVariables): Promise<RemoveWorkspaceAlternateSupportEmailAddressMutation["removeWorkspaceAlternateSupportEmailAddress"]>;
+  renameApprovedAgent(variables: RenameApprovedAgentMutationVariables): Promise<RenameApprovedAgentMutation["renameApprovedAgent"]>;
   reorderAutoresponders(variables: ReorderAutorespondersMutationVariables): Promise<ReorderAutorespondersMutation["reorderAutoresponders"]>;
   reorderCustomerCardConfigs(variables: ReorderCustomerCardConfigsMutationVariables): Promise<ReorderCustomerCardConfigsMutation["reorderCustomerCardConfigs"]>;
   reorderCustomerSurveys(variables: ReorderCustomerSurveysMutationVariables): Promise<ReorderCustomerSurveysMutation["reorderCustomerSurveys"]>;
   reorderThreadFieldSchemas(variables: ReorderThreadFieldSchemasMutationVariables): Promise<ReorderThreadFieldSchemasMutation["reorderThreadFieldSchemas"]>;
   replyToEmail(variables: ReplyToEmailMutationVariables): Promise<ReplyToEmailMutation["replyToEmail"]>;
   replyToThread(variables: ReplyToThreadMutationVariables): Promise<ReplyToThreadMutation["replyToThread"]>;
+  requestAuditLogDestinationConnectionTest(variables: RequestAuditLogDestinationConnectionTestMutationVariables): Promise<RequestAuditLogDestinationConnectionTestMutation["requestAuditLogDestinationConnectionTest"]>;
   requestDiscussionQuestion(variables: RequestDiscussionQuestionMutationVariables): Promise<RequestDiscussionQuestionMutation["requestDiscussionQuestion"]>;
   requestDiscussionToolCallApproval(variables: RequestDiscussionToolCallApprovalMutationVariables): Promise<RequestDiscussionToolCallApprovalMutation["requestDiscussionToolCallApproval"]>;
   requestGeneratedReply(variables: RequestGeneratedReplyMutationVariables): Promise<RequestGeneratedReplyMutation["requestGeneratedReply"]>;
@@ -13451,7 +14483,11 @@ export interface PlainSdkMutations {
   resolveCustomerForMSTeamsChannel(variables: ResolveCustomerForMsTeamsChannelMutationVariables): Promise<ResolveCustomerForMsTeamsChannelMutation["resolveCustomerForMSTeamsChannel"]>;
   resolveCustomerForSlackChannel(variables: ResolveCustomerForSlackChannelMutationVariables): Promise<ResolveCustomerForSlackChannelMutation["resolveCustomerForSlackChannel"]>;
   resolveDiscussionApproval(variables: ResolveDiscussionApprovalMutationVariables): Promise<ResolveDiscussionApprovalMutation["resolveDiscussionApproval"]>;
+  restoreWorkflowRevisionAsDraft(variables: RestoreWorkflowRevisionAsDraftMutationVariables): Promise<RestoreWorkflowRevisionAsDraftMutation["restoreWorkflowRevisionAsDraft"]>;
   resubscribeBroadcastRecipient(variables: ResubscribeBroadcastRecipientMutationVariables): Promise<ResubscribeBroadcastRecipientMutation["resubscribeBroadcastRecipient"]>;
+  revokeApprovedAgent(variables: RevokeApprovedAgentMutationVariables): Promise<RevokeApprovedAgentMutation["revokeApprovedAgent"]>;
+  saveByokModelProvider(variables: SaveByokModelProviderMutationVariables): Promise<SaveByokModelProviderMutation["saveByokModelProvider"]>;
+  saveWorkflow(variables: SaveWorkflowMutationVariables): Promise<SaveWorkflowMutation["saveWorkflow"]>;
   scheduleBroadcast(variables: ScheduleBroadcastMutationVariables): Promise<ScheduleBroadcastMutation["scheduleBroadcast"]>;
   sendBulkEmail(variables: SendBulkEmailMutationVariables): Promise<SendBulkEmailMutation["sendBulkEmail"]>;
   sendChat(variables: SendChatMutationVariables): Promise<SendChatMutation["sendChat"]>;
@@ -13466,6 +14502,7 @@ export interface PlainSdkMutations {
   setCustomerAccounts(variables: SetCustomerAccountsMutationVariables): Promise<SetCustomerAccountsMutation["setCustomerAccounts"]>;
   /** @deprecated Use setCustomerAccounts instead */
   setCustomerTenants(variables: SetCustomerTenantsMutationVariables): Promise<SetCustomerTenantsMutation["setCustomerTenants"]>;
+  setDiscussionTitle(variables: SetDiscussionTitleMutationVariables): Promise<SetDiscussionTitleMutation["setDiscussionTitle"]>;
   setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]>;
   setupAccountFieldSchemaMapping(variables: SetupAccountFieldSchemaMappingMutationVariables): Promise<SetupAccountFieldSchemaMappingMutation["setupAccountFieldSchemaMapping"]>;
   /** @deprecated Use setupAccountFieldSchemaMapping instead */
@@ -13478,12 +14515,14 @@ export interface PlainSdkMutations {
   /** @deprecated Use createBusinessHoursSchedule or updateBusinessHoursSchedule instead. */
   syncBusinessHoursSlots(variables: SyncBusinessHoursSlotsMutationVariables): Promise<SyncBusinessHoursSlotsMutation["syncBusinessHoursSlots"]>;
   syncUserWorkingHours(variables: SyncUserWorkingHoursMutationVariables): Promise<SyncUserWorkingHoursMutation["syncUserWorkingHours"]>;
+  testCustomerAgentCustomTool(variables: TestCustomerAgentCustomToolMutationVariables): Promise<TestCustomerAgentCustomToolMutation["testCustomerAgentCustomTool"]>;
   toggleSlackMessageReaction(variables: ToggleSlackMessageReactionMutationVariables): Promise<ToggleSlackMessageReactionMutation["toggleSlackMessageReaction"]>;
   triggerWorkflow(variables: TriggerWorkflowMutationVariables): Promise<TriggerWorkflowMutation["triggerWorkflow"]>;
   unarchiveLabelType(variables: UnarchiveLabelTypeMutationVariables): Promise<UnarchiveLabelTypeMutation["unarchiveLabelType"]>;
   unarchiveServiceLevelAgreementPolicy(variables: UnarchiveServiceLevelAgreementPolicyMutationVariables): Promise<UnarchiveServiceLevelAgreementPolicyMutation["unarchiveServiceLevelAgreementPolicy"]>;
   unassignThread(variables: UnassignThreadMutationVariables): Promise<UnassignThreadMutation["unassignThread"]>;
   unmarkCustomerAsSpam(variables: UnmarkCustomerAsSpamMutationVariables): Promise<UnmarkCustomerAsSpamMutation["unmarkCustomerAsSpam"]>;
+  unpublishWorkflow(variables: UnpublishWorkflowMutationVariables): Promise<UnpublishWorkflowMutation["unpublishWorkflow"]>;
   unsubscribeBroadcastRecipient(variables: UnsubscribeBroadcastRecipientMutationVariables): Promise<UnsubscribeBroadcastRecipientMutation["unsubscribeBroadcastRecipient"]>;
   updateAccountTier(variables: UpdateAccountTierMutationVariables): Promise<UpdateAccountTierMutation["updateAccountTier"]>;
   updateActiveBillingRota(variables: UpdateActiveBillingRotaMutationVariables): Promise<UpdateActiveBillingRotaMutation["updateActiveBillingRota"]>;
@@ -13491,6 +14530,8 @@ export interface PlainSdkMutations {
   updateAiToneRules(variables: UpdateAiToneRulesMutationVariables): Promise<UpdateAiToneRulesMutation["updateAiToneRules"]>;
   updateAllMyInternalNotifications(variables: UpdateAllMyInternalNotificationsMutationVariables): Promise<UpdateAllMyInternalNotificationsMutation["updateAllMyInternalNotifications"]>;
   updateApiKey(variables: UpdateApiKeyMutationVariables): Promise<UpdateApiKeyMutation["updateApiKey"]>;
+  updateAuditLogDestination(variables: UpdateAuditLogDestinationMutationVariables): Promise<UpdateAuditLogDestinationMutation["updateAuditLogDestination"]>;
+  updateAuditLogDestinationReadsEnabled(variables: UpdateAuditLogDestinationReadsEnabledMutationVariables): Promise<UpdateAuditLogDestinationReadsEnabledMutation["updateAuditLogDestinationReadsEnabled"]>;
   updateAutoresponder(variables: UpdateAutoresponderMutationVariables): Promise<UpdateAutoresponderMutation["updateAutoresponder"]>;
   updateBroadcast(variables: UpdateBroadcastMutationVariables): Promise<UpdateBroadcastMutation["updateBroadcast"]>;
   updateBroadcastAudience(variables: UpdateBroadcastAudienceMutationVariables): Promise<UpdateBroadcastAudienceMutation["updateBroadcastAudience"]>;
@@ -13502,6 +14543,9 @@ export interface PlainSdkMutations {
   updateConnectedDiscordChannel(variables: UpdateConnectedDiscordChannelMutationVariables): Promise<UpdateConnectedDiscordChannelMutation["updateConnectedDiscordChannel"]>;
   updateConnectedSlackChannel(variables: UpdateConnectedSlackChannelMutationVariables): Promise<UpdateConnectedSlackChannelMutation["updateConnectedSlackChannel"]>;
   updateCustomRole(variables: UpdateCustomRoleMutationVariables): Promise<UpdateCustomRoleMutation["updateCustomRole"]>;
+  updateCustomerAgentCustomTool(variables: UpdateCustomerAgentCustomToolMutationVariables): Promise<UpdateCustomerAgentCustomToolMutation["updateCustomerAgentCustomTool"]>;
+  updateCustomerAgentCustomToolEndpointUrl(variables: UpdateCustomerAgentCustomToolEndpointUrlMutationVariables): Promise<UpdateCustomerAgentCustomToolEndpointUrlMutation["updateCustomerAgentCustomToolEndpointUrl"]>;
+  updateCustomerAgentCustomToolKind(variables: UpdateCustomerAgentCustomToolKindMutationVariables): Promise<UpdateCustomerAgentCustomToolKindMutation["updateCustomerAgentCustomToolKind"]>;
   updateCustomerCardConfig(variables: UpdateCustomerCardConfigMutationVariables): Promise<UpdateCustomerCardConfigMutation["updateCustomerCardConfig"]>;
   /** @deprecated Use setCustomerAccounts instead */
   updateCustomerCompany(variables: UpdateCustomerCompanyMutationVariables): Promise<UpdateCustomerCompanyMutation["updateCustomerCompany"]>;
@@ -13517,8 +14561,10 @@ export interface PlainSdkMutations {
   updateHelpCenterIndex(variables: UpdateHelpCenterIndexMutationVariables): Promise<UpdateHelpCenterIndexMutation["updateHelpCenterIndex"]>;
   updateImportJobDefinition(variables: UpdateImportJobDefinitionMutationVariables): Promise<UpdateImportJobDefinitionMutation["updateImportJobDefinition"]>;
   updateInternalNotifications(variables: UpdateInternalNotificationsMutationVariables): Promise<UpdateInternalNotificationsMutation["updateInternalNotifications"]>;
+  updateKnowledgeCollectionItem(variables: UpdateKnowledgeCollectionItemMutationVariables): Promise<UpdateKnowledgeCollectionItemMutation["updateKnowledgeCollectionItem"]>;
   updateLabelType(variables: UpdateLabelTypeMutationVariables): Promise<UpdateLabelTypeMutation["updateLabelType"]>;
   updateMachineUser(variables: UpdateMachineUserMutationVariables): Promise<UpdateMachineUserMutation["updateMachineUser"]>;
+  updateMcpCallbackHosts(variables: UpdateMcpCallbackHostsMutationVariables): Promise<UpdateMcpCallbackHostsMutation["updateMcpCallbackHosts"]>;
   updateMyUser(variables: UpdateMyUserMutationVariables): Promise<UpdateMyUserMutation["updateMyUser"]>;
   updateNote(variables: UpdateNoteMutationVariables): Promise<UpdateNoteMutation["updateNote"]>;
   updateOAuthApp(variables: UpdateOAuthAppMutationVariables): Promise<UpdateOAuthAppMutation["updateOAuthApp"]>;
@@ -13570,6 +14616,7 @@ export interface PlainSdkMutations {
   upsertCustomerGroup(variables: UpsertCustomerGroupMutationVariables): Promise<UpsertCustomerGroupMutation["upsertCustomerGroup"]>;
   upsertDiscussionToolCall(variables: UpsertDiscussionToolCallMutationVariables): Promise<UpsertDiscussionToolCallMutation["upsertDiscussionToolCall"]>;
   upsertHelpCenterArticle(variables: UpsertHelpCenterArticleMutationVariables): Promise<UpsertHelpCenterArticleMutation["upsertHelpCenterArticle"]>;
+  upsertMcpSubscription(variables: UpsertMcpSubscriptionMutationVariables): Promise<UpsertMcpSubscriptionMutation["upsertMcpSubscription"]>;
   upsertMyEmailSignature(variables: UpsertMyEmailSignatureMutationVariables): Promise<UpsertMyEmailSignatureMutation["upsertMyEmailSignature"]>;
   upsertRoleScopes(variables: UpsertRoleScopesMutationVariables): Promise<UpsertRoleScopesMutation["upsertRoleScopes"]>;
   upsertTeamSettings(variables: UpsertTeamSettingsMutationVariables): Promise<UpsertTeamSettingsMutation["upsertTeamSettings"]>;
@@ -13603,6 +14650,18 @@ export class PlainSdk {
       return new AccountModel(_client, response.account);
     },
 
+    async accountCustomerMemberships(variables: AccountCustomerMembershipsQueryVariables): Promise<PlainConnection<AccountCustomerMembershipModel>> {
+      const response = await _client.request<AccountCustomerMembershipsQuery, AccountCustomerMembershipsQueryVariables>(
+        AccountCustomerMembershipsDocument, variables
+      );
+      const conn = response.accountCustomerMemberships;
+      return new PlainConnection<AccountCustomerMembershipModel>({
+        nodes: conn.edges.map(e => new AccountCustomerMembershipModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.accountCustomerMemberships(paginationVariables(variables, cursor) as AccountCustomerMembershipsQueryVariables),
+      });
+    },
+
     async accountFieldSchemas(variables: AccountFieldSchemasQueryVariables): Promise<PlainConnection<AccountFieldSchemaModel>> {
       const response = await _client.request<AccountFieldSchemasQuery, AccountFieldSchemasQueryVariables>(
         AccountFieldSchemasDocument, variables
@@ -13612,6 +14671,18 @@ export class PlainSdk {
         nodes: conn.edges.map(e => new AccountFieldSchemaModel(_client, e.node)),
         pageInfo: conn.pageInfo,
         fetch: (cursor) => query.accountFieldSchemas(paginationVariables(variables, cursor) as AccountFieldSchemasQueryVariables),
+      });
+    },
+
+    async accountOverview(variables: AccountOverviewQueryVariables): Promise<PlainConnection<AccountOverviewModel>> {
+      const response = await _client.request<AccountOverviewQuery, AccountOverviewQueryVariables>(
+        AccountOverviewDocument, variables
+      );
+      const conn = response.accountOverview;
+      return new PlainConnection<AccountOverviewModel>({
+        nodes: conn.edges.map(e => new AccountOverviewModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.accountOverview(paginationVariables(variables, cursor) as AccountOverviewQueryVariables),
       });
     },
 
@@ -13666,6 +14737,28 @@ export class PlainSdk {
         nodes: conn.edges.map(e => new AiToneRuleModel(_client, e.node)),
         pageInfo: conn.pageInfo,
         fetch: (cursor) => query.aiToneRules(paginationVariables(variables, cursor) as AiToneRulesQueryVariables),
+      });
+    },
+
+    async auditLogDestination(variables: AuditLogDestinationQueryVariables): Promise<AuditLogDestinationModel> {
+      const response = await _client.request<AuditLogDestinationQuery, AuditLogDestinationQueryVariables>(
+        AuditLogDestinationDocument, variables
+      );
+      if (!response.auditLogDestination) {
+        throw new Error("auditLogDestination not found");
+      }
+      return new AuditLogDestinationModel(_client, response.auditLogDestination);
+    },
+
+    async auditLogDestinations(variables: AuditLogDestinationsQueryVariables): Promise<PlainConnection<AuditLogDestinationModel>> {
+      const response = await _client.request<AuditLogDestinationsQuery, AuditLogDestinationsQueryVariables>(
+        AuditLogDestinationsDocument, variables
+      );
+      const conn = response.auditLogDestinations;
+      return new PlainConnection<AuditLogDestinationModel>({
+        nodes: conn.edges.map(e => new AuditLogDestinationModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.auditLogDestinations(paginationVariables(variables, cursor) as AuditLogDestinationsQueryVariables),
       });
     },
 
@@ -13830,6 +14923,13 @@ export class PlainSdk {
       return (response.businessHoursSlots ?? []).map(d => new BusinessHoursSlotModel(_client, d));
     },
 
+    async byokModelProviders(): Promise<ByokModelProviderModel[]> {
+      const response = await _client.request<ByokModelProvidersQuery, Record<string, never>>(
+        ByokModelProvidersDocument
+      );
+      return (response.byokModelProviders ?? []).map(d => new ByokModelProviderModel(_client, d));
+    },
+
     async chatApp(variables: ChatAppQueryVariables): Promise<ChatAppModel> {
       const response = await _client.request<ChatAppQuery, ChatAppQueryVariables>(
         ChatAppDocument, variables
@@ -13884,6 +14984,13 @@ export class PlainSdk {
         throw new Error("company not found");
       }
       return new CompanyModel(_client, response.company);
+    },
+
+    async connectedAgentTemplates(): Promise<ConnectedAgentTemplateModel[]> {
+      const response = await _client.request<ConnectedAgentTemplatesQuery, Record<string, never>>(
+        ConnectedAgentTemplatesDocument
+      );
+      return (response.connectedAgentTemplates ?? []).map(d => new ConnectedAgentTemplateModel(_client, d));
     },
 
     async connectedDiscordChannels(variables: ConnectedDiscordChannelsQueryVariables): Promise<PlainConnection<ConnectedDiscordChannelModel>> {
@@ -13993,6 +15100,35 @@ export class PlainSdk {
         throw new Error("customer not found");
       }
       return new CustomerModel(_client, response.customer);
+    },
+
+    async customerAgentCustomTool(variables: CustomerAgentCustomToolQueryVariables): Promise<CustomerAgentCustomToolModel> {
+      const response = await _client.request<CustomerAgentCustomToolQuery, CustomerAgentCustomToolQueryVariables>(
+        CustomerAgentCustomToolDocument, variables
+      );
+      if (!response.customerAgentCustomTool) {
+        throw new Error("customerAgentCustomTool not found");
+      }
+      return new CustomerAgentCustomToolModel(_client, response.customerAgentCustomTool);
+    },
+
+    async customerAgentCustomTools(variables: CustomerAgentCustomToolsQueryVariables): Promise<PlainConnection<CustomerAgentCustomToolModel>> {
+      const response = await _client.request<CustomerAgentCustomToolsQuery, CustomerAgentCustomToolsQueryVariables>(
+        CustomerAgentCustomToolsDocument, variables
+      );
+      const conn = response.customerAgentCustomTools;
+      return new PlainConnection<CustomerAgentCustomToolModel>({
+        nodes: conn.edges.map(e => new CustomerAgentCustomToolModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.customerAgentCustomTools(paginationVariables(variables, cursor) as CustomerAgentCustomToolsQueryVariables),
+      });
+    },
+
+    async customerAgentResolutionSummary(variables: CustomerAgentResolutionSummaryQueryVariables): Promise<CustomerAgentResolutionSummaryQuery["customerAgentResolutionSummary"]> {
+      const response = await _client.request<CustomerAgentResolutionSummaryQuery, CustomerAgentResolutionSummaryQueryVariables>(
+        CustomerAgentResolutionSummaryDocument, variables
+      );
+      return response.customerAgentResolutionSummary;
     },
 
     async customerByEmail(variables: CustomerByEmailQueryVariables): Promise<CustomerModel> {
@@ -14118,6 +15254,18 @@ export class PlainSdk {
       });
     },
 
+    async deletedCustomers(variables: DeletedCustomersQueryVariables): Promise<PlainConnection<DeletedCustomerModel>> {
+      const response = await _client.request<DeletedCustomersQuery, DeletedCustomersQueryVariables>(
+        DeletedCustomersDocument, variables
+      );
+      const conn = response.deletedCustomers;
+      return new PlainConnection<DeletedCustomerModel>({
+        nodes: conn.edges.map(e => new DeletedCustomerModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.deletedCustomers(paginationVariables(variables, cursor) as DeletedCustomersQueryVariables),
+      });
+    },
+
     async deletedThreads(variables: DeletedThreadsQueryVariables): Promise<PlainConnection<DeletedThreadModel>> {
       const response = await _client.request<DeletedThreadsQuery, DeletedThreadsQueryVariables>(
         DeletedThreadsDocument, variables
@@ -14226,17 +15374,6 @@ export class PlainSdk {
         throw new Error("githubUserAuthIntegration not found");
       }
       return new GithubUserAuthIntegrationModel(_client, response.githubUserAuthIntegration);
-    },
-
-    /** @deprecated Use `threadHeatmapMetric` instead — it supports filtering and group-by. */
-    async heatmapMetric(variables: HeatmapMetricQueryVariables): Promise<HeatmapMetricModel> {
-      const response = await _client.request<HeatmapMetricQuery, HeatmapMetricQueryVariables>(
-        HeatmapMetricDocument, variables
-      );
-      if (!response.heatmapMetric) {
-        throw new Error("heatmapMetric not found");
-      }
-      return new HeatmapMetricModel(_client, response.heatmapMetric);
     },
 
     async helpCenter(variables: HelpCenterQueryVariables): Promise<HelpCenterModel> {
@@ -14382,11 +15519,11 @@ export class PlainSdk {
       });
     },
 
-    async interpolationVariables(): Promise<InterpolationVariablesQuery["interpolationVariables"]> {
+    async interpolationVariables(): Promise<InterpolationVariableModel[]> {
       const response = await _client.request<InterpolationVariablesQuery, Record<string, never>>(
         InterpolationVariablesDocument
       );
-      return response.interpolationVariables;
+      return (response.interpolationVariables ?? []).map(d => new InterpolationVariableModel(_client, d));
     },
 
     async issueTrackerFields(variables: IssueTrackerFieldsQueryVariables): Promise<IssueTrackerFieldModel[]> {
@@ -14394,6 +15531,29 @@ export class PlainSdk {
         IssueTrackerFieldsDocument, variables
       );
       return (response.issueTrackerFields ?? []).map(d => new IssueTrackerFieldModel(_client, d));
+    },
+
+    async knowledgeCollectionItem(variables: KnowledgeCollectionItemQueryVariables): Promise<KnowledgeCollectionItemModel> {
+      const response = await _client.request<KnowledgeCollectionItemQuery, KnowledgeCollectionItemQueryVariables>(
+        KnowledgeCollectionItemDocument, variables
+      );
+      if (!response.knowledgeCollectionItem) {
+        throw new Error("knowledgeCollectionItem not found");
+      }
+      return new KnowledgeCollectionItemModel(_client, response.knowledgeCollectionItem);
+    },
+
+    async knowledgeCollectionItems(variables: KnowledgeCollectionItemsQueryVariables): Promise<PlainConnection<KnowledgeCollectionItemModel>> {
+      const response = await _client.request<KnowledgeCollectionItemsQuery, KnowledgeCollectionItemsQueryVariables>(
+        KnowledgeCollectionItemsDocument, variables
+      );
+      const conn = response.knowledgeCollectionItems;
+      return new PlainConnection<KnowledgeCollectionItemModel>({
+        nodes: conn.edges.map(e => new KnowledgeCollectionItemModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        totalCount: conn.totalCount,
+        fetch: (cursor) => query.knowledgeCollectionItems(paginationVariables(variables, cursor) as KnowledgeCollectionItemsQueryVariables),
+      });
     },
 
     async knowledgeGap(variables: KnowledgeGapQueryVariables): Promise<KnowledgeGapModel> {
@@ -14485,6 +15645,13 @@ export class PlainSdk {
       return new WorkspaceLinearIntegrationModel(_client, response.linearAppIntegration);
     },
 
+    async listWatches(): Promise<McpSubscriptionModel[]> {
+      const response = await _client.request<ListWatchesQuery, Record<string, never>>(
+        ListWatchesDocument
+      );
+      return (response.listWatches ?? []).map(d => new McpSubscriptionModel(_client, d));
+    },
+
     async machineUser(variables: MachineUserQueryVariables): Promise<MachineUserModel> {
       const response = await _client.request<MachineUserQuery, MachineUserQueryVariables>(
         MachineUserDocument, variables
@@ -14504,6 +15671,32 @@ export class PlainSdk {
         nodes: conn.edges.map(e => new MachineUserModel(_client, e.node)),
         pageInfo: conn.pageInfo,
         fetch: (cursor) => query.machineUsers(paginationVariables(variables, cursor) as MachineUsersQueryVariables),
+      });
+    },
+
+    async mcpCallbackHosts(): Promise<McpCallbackHostsQuery["mcpCallbackHosts"]> {
+      const response = await _client.request<McpCallbackHostsQuery, Record<string, never>>(
+        McpCallbackHostsDocument
+      );
+      return response.mcpCallbackHosts;
+    },
+
+    async mcpEventCatalog(): Promise<McpEventCatalogQuery["mcpEventCatalog"]> {
+      const response = await _client.request<McpEventCatalogQuery, Record<string, never>>(
+        McpEventCatalogDocument
+      );
+      return response.mcpEventCatalog;
+    },
+
+    async myApprovedAgents(variables: MyApprovedAgentsQueryVariables): Promise<PlainConnection<ApprovedAgentModel>> {
+      const response = await _client.request<MyApprovedAgentsQuery, MyApprovedAgentsQueryVariables>(
+        MyApprovedAgentsDocument, variables
+      );
+      const conn = response.myApprovedAgents;
+      return new PlainConnection<ApprovedAgentModel>({
+        nodes: conn.edges.map(e => new ApprovedAgentModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.myApprovedAgents(paginationVariables(variables, cursor) as MyApprovedAgentsQueryVariables),
       });
     },
 
@@ -14633,6 +15826,16 @@ export class PlainSdk {
       return response.myPermissions;
     },
 
+    async myRole(): Promise<RoleModel> {
+      const response = await _client.request<MyRoleQuery, Record<string, never>>(
+        MyRoleDocument
+      );
+      if (!response.myRole) {
+        throw new Error("myRole not found");
+      }
+      return new RoleModel(_client, response.myRole);
+    },
+
     async mySlackInstallationInfo(variables: MySlackInstallationInfoQueryVariables): Promise<MySlackInstallationInfoQuery["mySlackInstallationInfo"]> {
       const response = await _client.request<MySlackInstallationInfoQuery, MySlackInstallationInfoQueryVariables>(
         MySlackInstallationInfoDocument, variables
@@ -14704,6 +15907,16 @@ export class PlainSdk {
       });
     },
 
+    async myWrappedStats(variables: MyWrappedStatsQueryVariables): Promise<MyWrappedStatsModel> {
+      const response = await _client.request<MyWrappedStatsQuery, MyWrappedStatsQueryVariables>(
+        MyWrappedStatsDocument, variables
+      );
+      if (!response.myWrappedStats) {
+        throw new Error("myWrappedStats not found");
+      }
+      return new MyWrappedStatsModel(_client, response.myWrappedStats);
+    },
+
     async oauthApp(variables: OauthAppQueryVariables): Promise<OAuthAppModel> {
       const response = await _client.request<OauthAppQuery, OauthAppQueryVariables>(
         OauthAppDocument, variables
@@ -14724,6 +15937,13 @@ export class PlainSdk {
         pageInfo: conn.pageInfo,
         fetch: (cursor) => query.oauthApps(paginationVariables(variables, cursor) as OauthAppsQueryVariables),
       });
+    },
+
+    async permissionDefinitions(): Promise<PermissionDefinitionsQuery["permissionDefinitions"]> {
+      const response = await _client.request<PermissionDefinitionsQuery, Record<string, never>>(
+        PermissionDefinitionsDocument
+      );
+      return response.permissionDefinitions;
     },
 
     async permissions(): Promise<PermissionsQuery["permissions"]> {
@@ -14748,6 +15968,13 @@ export class PlainSdk {
         RelatedThreadsDocument, variables
       );
       return (response.relatedThreads ?? []).map(d => new ThreadWithDistanceModel(_client, d));
+    },
+
+    async role(variables: RoleQueryVariables): Promise<RoleModel> {
+      const response = await _client.request<RoleQuery, RoleQueryVariables>(
+        RoleDocument, variables
+      );
+      return new RoleModel(_client, response.role);
     },
 
     async roles(variables: RolesQueryVariables): Promise<PlainConnection<RoleModel>> {
@@ -15047,17 +16274,6 @@ export class PlainSdk {
         SidekickToolArgOptionsDocument, variables
       );
       return new SidekickToolArgOptionsPageModel(_client, response.sidekickToolArgOptions);
-    },
-
-    /** @deprecated Use `threadSingleValueMetric` instead — it supports filtering and group-by. */
-    async singleValueMetric(variables: SingleValueMetricQueryVariables): Promise<NonNullable<SingleValueMetricQuery["singleValueMetric"]>> {
-      const response = await _client.request<SingleValueMetricQuery, SingleValueMetricQueryVariables>(
-        SingleValueMetricDocument, variables
-      );
-      if (!response.singleValueMetric) {
-        throw new Error("singleValueMetric not found");
-      }
-      return response.singleValueMetric;
     },
 
     async slackAutoJoinRules(variables: SlackAutoJoinRulesQueryVariables): Promise<SlackAutoJoinRuleModel[]> {
@@ -15452,17 +16668,6 @@ export class PlainSdk {
       });
     },
 
-    /** @deprecated Use `threadTimeSeriesMetric` instead — it supports filtering and group-by. */
-    async timeSeriesMetric(variables: TimeSeriesMetricQueryVariables): Promise<TimeSeriesMetricModel> {
-      const response = await _client.request<TimeSeriesMetricQuery, TimeSeriesMetricQueryVariables>(
-        TimeSeriesMetricDocument, variables
-      );
-      if (!response.timeSeriesMetric) {
-        throw new Error("timeSeriesMetric not found");
-      }
-      return new TimeSeriesMetricModel(_client, response.timeSeriesMetric);
-    },
-
     async timelineEntries(variables: TimelineEntriesQueryVariables): Promise<PlainConnection<TimelineEntryModel>> {
       const response = await _client.request<TimelineEntriesQuery, TimelineEntriesQueryVariables>(
         TimelineEntriesDocument, variables
@@ -15631,6 +16836,33 @@ export class PlainSdk {
       return response.workOSConfiguration;
     },
 
+    async workOSHubConnect(): Promise<WorkOsHubConnectQuery["workOSHubConnect"]> {
+      const response = await _client.request<WorkOsHubConnectQuery, Record<string, never>>(
+        WorkOsHubConnectDocument
+      );
+      return response.workOSHubConnect;
+    },
+
+    async workOSHubConnectIncoming(): Promise<NonNullable<WorkOsHubConnectIncomingQuery["workOSHubConnectIncoming"]>> {
+      const response = await _client.request<WorkOsHubConnectIncomingQuery, Record<string, never>>(
+        WorkOsHubConnectIncomingDocument
+      );
+      if (!response.workOSHubConnectIncoming) {
+        throw new Error("workOSHubConnectIncoming not found");
+      }
+      return response.workOSHubConnectIncoming;
+    },
+
+    async workOSHubMembership(): Promise<WorkOSHubMembershipModel> {
+      const response = await _client.request<WorkOsHubMembershipQuery, Record<string, never>>(
+        WorkOsHubMembershipDocument
+      );
+      if (!response.workOSHubMembership) {
+        throw new Error("workOSHubMembership not found");
+      }
+      return new WorkOSHubMembershipModel(_client, response.workOSHubMembership);
+    },
+
     async workflow(variables: WorkflowQueryVariables): Promise<WorkflowModel> {
       const response = await _client.request<WorkflowQuery, WorkflowQueryVariables>(
         WorkflowDocument, variables
@@ -15701,6 +16933,28 @@ export class PlainSdk {
       });
     },
 
+    async workflowHistory(variables: WorkflowHistoryQueryVariables): Promise<PlainConnection<WorkflowHistoryEntryModel>> {
+      const response = await _client.request<WorkflowHistoryQuery, WorkflowHistoryQueryVariables>(
+        WorkflowHistoryDocument, variables
+      );
+      const conn = response.workflowHistory;
+      return new PlainConnection<WorkflowHistoryEntryModel>({
+        nodes: conn.edges.map(e => new WorkflowHistoryEntryModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.workflowHistory(paginationVariables(variables, cursor) as WorkflowHistoryQueryVariables),
+      });
+    },
+
+    async workflowRevision(variables: WorkflowRevisionQueryVariables): Promise<WorkflowRevisionModel> {
+      const response = await _client.request<WorkflowRevisionQuery, WorkflowRevisionQueryVariables>(
+        WorkflowRevisionDocument, variables
+      );
+      if (!response.workflowRevision) {
+        throw new Error("workflowRevision not found");
+      }
+      return new WorkflowRevisionModel(_client, response.workflowRevision);
+    },
+
     async workflowShareLink(variables: WorkflowShareLinkQueryVariables): Promise<WorkflowShareLinkModel> {
       const response = await _client.request<WorkflowShareLinkQuery, WorkflowShareLinkQueryVariables>(
         WorkflowShareLinkDocument, variables
@@ -15726,6 +16980,13 @@ export class PlainSdk {
         WorkflowTemplateGalleryDocument
       );
       return (response.workflowTemplateGallery ?? []).map(d => new WorkflowTemplateGalleryItemModel(_client, d));
+    },
+
+    async workflowVariables(): Promise<WorkflowVariablesQuery["workflowVariables"]> {
+      const response = await _client.request<WorkflowVariablesQuery, Record<string, never>>(
+        WorkflowVariablesDocument
+      );
+      return response.workflowVariables;
     },
 
     async workflows(variables: WorkflowsQueryVariables): Promise<PlainConnection<WorkflowModel>> {
@@ -16048,6 +17309,13 @@ export class PlainSdk {
       return response.answerSidekickQuestion;
     },
 
+    async approveKnowledgeCollectionItem(variables: ApproveKnowledgeCollectionItemMutationVariables): Promise<ApproveKnowledgeCollectionItemMutation["approveKnowledgeCollectionItem"]> {
+      const response = await _client.request<ApproveKnowledgeCollectionItemMutation, ApproveKnowledgeCollectionItemMutationVariables>(
+        ApproveKnowledgeCollectionItemDocument, variables
+      );
+      return response.approveKnowledgeCollectionItem;
+    },
+
     async archiveLabelType(variables: ArchiveLabelTypeMutationVariables): Promise<ArchiveLabelTypeMutation["archiveLabelType"]> {
       const response = await _client.request<ArchiveLabelTypeMutation, ArchiveLabelTypeMutationVariables>(
         ArchiveLabelTypeDocument, variables
@@ -16060,6 +17328,13 @@ export class PlainSdk {
         ArchiveServiceLevelAgreementPolicyDocument, variables
       );
       return response.archiveServiceLevelAgreementPolicy;
+    },
+
+    async assignRoleToUsers(variables: AssignRoleToUsersMutationVariables): Promise<AssignRoleToUsersMutation["assignRoleToUsers"]> {
+      const response = await _client.request<AssignRoleToUsersMutation, AssignRoleToUsersMutationVariables>(
+        AssignRoleToUsersDocument, variables
+      );
+      return response.assignRoleToUsers;
     },
 
     async assignRolesToUser(variables: AssignRolesToUserMutationVariables): Promise<AssignRolesToUserMutation["assignRolesToUser"]> {
@@ -16146,6 +17421,13 @@ export class PlainSdk {
       return response.cancelPendingWorkflowExecutions;
     },
 
+    async cancelWorkOSHubConnect(): Promise<CancelWorkOsHubConnectMutation["cancelWorkOSHubConnect"]> {
+      const response = await _client.request<CancelWorkOsHubConnectMutation, Record<string, never>>(
+        CancelWorkOsHubConnectDocument
+      );
+      return response.cancelWorkOSHubConnect;
+    },
+
     async cancelWorkflowExecution(variables: CancelWorkflowExecutionMutationVariables): Promise<CancelWorkflowExecutionMutation["cancelWorkflowExecution"]> {
       const response = await _client.request<CancelWorkflowExecutionMutation, CancelWorkflowExecutionMutationVariables>(
         CancelWorkflowExecutionDocument, variables
@@ -16200,6 +17482,13 @@ export class PlainSdk {
         CompleteSidekickMcpServerConnectionDocument, variables
       );
       return response.completeSidekickMcpServerConnection;
+    },
+
+    async connectWorkspacesToWorkOSHub(variables: ConnectWorkspacesToWorkOsHubMutationVariables): Promise<ConnectWorkspacesToWorkOsHubMutation["connectWorkspacesToWorkOSHub"]> {
+      const response = await _client.request<ConnectWorkspacesToWorkOsHubMutation, ConnectWorkspacesToWorkOsHubMutationVariables>(
+        ConnectWorkspacesToWorkOsHubDocument, variables
+      );
+      return response.connectWorkspacesToWorkOSHub;
     },
 
     async createAccount(variables: CreateAccountMutationVariables): Promise<CreateAccountMutation["createAccount"]> {
@@ -16259,6 +17548,13 @@ export class PlainSdk {
       return response.createAttachmentUploadUrl;
     },
 
+    async createAuditLogDestination(variables: CreateAuditLogDestinationMutationVariables): Promise<CreateAuditLogDestinationMutation["createAuditLogDestination"]> {
+      const response = await _client.request<CreateAuditLogDestinationMutation, CreateAuditLogDestinationMutationVariables>(
+        CreateAuditLogDestinationDocument, variables
+      );
+      return response.createAuditLogDestination;
+    },
+
     async createAutoresponder(variables: CreateAutoresponderMutationVariables): Promise<CreateAutoresponderMutation["createAutoresponder"]> {
       const response = await _client.request<CreateAutoresponderMutation, CreateAutoresponderMutationVariables>(
         CreateAutoresponderDocument, variables
@@ -16313,6 +17609,13 @@ export class PlainSdk {
         CreateCustomRoleDocument, variables
       );
       return response.createCustomRole;
+    },
+
+    async createCustomerAgentCustomTool(variables: CreateCustomerAgentCustomToolMutationVariables): Promise<CreateCustomerAgentCustomToolMutation["createCustomerAgentCustomTool"]> {
+      const response = await _client.request<CreateCustomerAgentCustomToolMutation, CreateCustomerAgentCustomToolMutationVariables>(
+        CreateCustomerAgentCustomToolDocument, variables
+      );
+      return response.createCustomerAgentCustomTool;
     },
 
     async createCustomerCardConfig(variables: CreateCustomerCardConfigMutationVariables): Promise<CreateCustomerCardConfigMutation["createCustomerCardConfig"]> {
@@ -16434,6 +17737,20 @@ export class PlainSdk {
       return response.createIssueTrackerIssue;
     },
 
+    async createKnowledgeCollectionItem(variables: CreateKnowledgeCollectionItemMutationVariables): Promise<CreateKnowledgeCollectionItemMutation["createKnowledgeCollectionItem"]> {
+      const response = await _client.request<CreateKnowledgeCollectionItemMutation, CreateKnowledgeCollectionItemMutationVariables>(
+        CreateKnowledgeCollectionItemDocument, variables
+      );
+      return response.createKnowledgeCollectionItem;
+    },
+
+    async createKnowledgeGapSignal(variables: CreateKnowledgeGapSignalMutationVariables): Promise<CreateKnowledgeGapSignalMutation["createKnowledgeGapSignal"]> {
+      const response = await _client.request<CreateKnowledgeGapSignalMutation, CreateKnowledgeGapSignalMutationVariables>(
+        CreateKnowledgeGapSignalDocument, variables
+      );
+      return response.createKnowledgeGapSignal;
+    },
+
     async createKnowledgeSource(variables: CreateKnowledgeSourceMutationVariables): Promise<CreateKnowledgeSourceMutation["createKnowledgeSource"]> {
       const response = await _client.request<CreateKnowledgeSourceMutation, CreateKnowledgeSourceMutationVariables>(
         CreateKnowledgeSourceDocument, variables
@@ -16518,6 +17835,7 @@ export class PlainSdk {
       return response.createSavedThreadsView;
     },
 
+    /** @deprecated Use createServiceLevelAgreementPolicy instead. */
     async createServiceLevelAgreement(variables: CreateServiceLevelAgreementMutationVariables): Promise<CreateServiceLevelAgreementMutation["createServiceLevelAgreement"]> {
       const response = await _client.request<CreateServiceLevelAgreementMutation, CreateServiceLevelAgreementMutationVariables>(
         CreateServiceLevelAgreementDocument, variables
@@ -16813,6 +18131,13 @@ export class PlainSdk {
       return response.deleteApiKey;
     },
 
+    async deleteAuditLogDestination(variables: DeleteAuditLogDestinationMutationVariables): Promise<DeleteAuditLogDestinationMutation["deleteAuditLogDestination"]> {
+      const response = await _client.request<DeleteAuditLogDestinationMutation, DeleteAuditLogDestinationMutationVariables>(
+        DeleteAuditLogDestinationDocument, variables
+      );
+      return response.deleteAuditLogDestination;
+    },
+
     async deleteAutoresponder(variables: DeleteAutoresponderMutationVariables): Promise<DeleteAutoresponderMutation["deleteAutoresponder"]> {
       const response = await _client.request<DeleteAutoresponderMutation, DeleteAutoresponderMutationVariables>(
         DeleteAutoresponderDocument, variables
@@ -16856,6 +18181,13 @@ export class PlainSdk {
       return response.deleteBusinessHoursSchedule;
     },
 
+    async deleteByokModelProvider(variables: DeleteByokModelProviderMutationVariables): Promise<DeleteByokModelProviderMutation["deleteByokModelProvider"]> {
+      const response = await _client.request<DeleteByokModelProviderMutation, DeleteByokModelProviderMutationVariables>(
+        DeleteByokModelProviderDocument, variables
+      );
+      return response.deleteByokModelProvider;
+    },
+
     async deleteChatApp(variables: DeleteChatAppMutationVariables): Promise<DeleteChatAppMutation["deleteChatApp"]> {
       const response = await _client.request<DeleteChatAppMutation, DeleteChatAppMutationVariables>(
         DeleteChatAppDocument, variables
@@ -16890,6 +18222,13 @@ export class PlainSdk {
         DeleteCustomerDocument, variables
       );
       return response.deleteCustomer;
+    },
+
+    async deleteCustomerAgentCustomTool(variables: DeleteCustomerAgentCustomToolMutationVariables): Promise<DeleteCustomerAgentCustomToolMutation["deleteCustomerAgentCustomTool"]> {
+      const response = await _client.request<DeleteCustomerAgentCustomToolMutation, DeleteCustomerAgentCustomToolMutationVariables>(
+        DeleteCustomerAgentCustomToolDocument, variables
+      );
+      return response.deleteCustomerAgentCustomTool;
     },
 
     async deleteCustomerCardConfig(variables: DeleteCustomerCardConfigMutationVariables): Promise<DeleteCustomerCardConfigMutation["deleteCustomerCardConfig"]> {
@@ -16962,6 +18301,13 @@ export class PlainSdk {
       return response.deleteHelpCenterArticleGroup;
     },
 
+    async deleteKnowledgeCollectionItem(variables: DeleteKnowledgeCollectionItemMutationVariables): Promise<DeleteKnowledgeCollectionItemMutation["deleteKnowledgeCollectionItem"]> {
+      const response = await _client.request<DeleteKnowledgeCollectionItemMutation, DeleteKnowledgeCollectionItemMutationVariables>(
+        DeleteKnowledgeCollectionItemDocument, variables
+      );
+      return response.deleteKnowledgeCollectionItem;
+    },
+
     async deleteKnowledgeSource(variables: DeleteKnowledgeSourceMutationVariables): Promise<DeleteKnowledgeSourceMutation["deleteKnowledgeSource"]> {
       const response = await _client.request<DeleteKnowledgeSourceMutation, DeleteKnowledgeSourceMutationVariables>(
         DeleteKnowledgeSourceDocument, variables
@@ -16981,6 +18327,13 @@ export class PlainSdk {
         DeleteMachineUserDocument, variables
       );
       return response.deleteMachineUser;
+    },
+
+    async deleteMcpSubscription(variables: DeleteMcpSubscriptionMutationVariables): Promise<DeleteMcpSubscriptionMutation["deleteMcpSubscription"]> {
+      const response = await _client.request<DeleteMcpSubscriptionMutation, DeleteMcpSubscriptionMutationVariables>(
+        DeleteMcpSubscriptionDocument, variables
+      );
+      return response.deleteMcpSubscription;
     },
 
     async deleteMyFavoritePage(variables: DeleteMyFavoritePageMutationVariables): Promise<DeleteMyFavoritePageMutation["deleteMyFavoritePage"]> {
@@ -17472,6 +18825,13 @@ export class PlainSdk {
       return response.inviteUserToWorkspace;
     },
 
+    async joinSlackChannel(variables: JoinSlackChannelMutationVariables): Promise<JoinSlackChannelMutation["joinSlackChannel"]> {
+      const response = await _client.request<JoinSlackChannelMutation, JoinSlackChannelMutationVariables>(
+        JoinSlackChannelDocument, variables
+      );
+      return response.joinSlackChannel;
+    },
+
     async lockThread(variables: LockThreadMutationVariables): Promise<LockThreadMutation["lockThread"]> {
       const response = await _client.request<LockThreadMutation, LockThreadMutationVariables>(
         LockThreadDocument, variables
@@ -17535,6 +18895,20 @@ export class PlainSdk {
       return response.previewBillingPlanChange;
     },
 
+    async previewWorkOSHubConnect(variables: PreviewWorkOsHubConnectMutationVariables): Promise<PreviewWorkOsHubConnectMutation["previewWorkOSHubConnect"]> {
+      const response = await _client.request<PreviewWorkOsHubConnectMutation, PreviewWorkOsHubConnectMutationVariables>(
+        PreviewWorkOsHubConnectDocument, variables
+      );
+      return response.previewWorkOSHubConnect;
+    },
+
+    async publishWorkflowRevision(variables: PublishWorkflowRevisionMutationVariables): Promise<PublishWorkflowRevisionMutation["publishWorkflowRevision"]> {
+      const response = await _client.request<PublishWorkflowRevisionMutation, PublishWorkflowRevisionMutationVariables>(
+        PublishWorkflowRevisionDocument, variables
+      );
+      return response.publishWorkflowRevision;
+    },
+
     async purchaseCredits(variables: PurchaseCreditsMutationVariables): Promise<PurchaseCreditsMutation["purchaseCredits"]> {
       const response = await _client.request<PurchaseCreditsMutation, PurchaseCreditsMutationVariables>(
         PurchaseCreditsDocument, variables
@@ -17589,6 +18963,13 @@ export class PlainSdk {
         ReindexKnowledgeSourceDocument, variables
       );
       return response.reindexKnowledgeSource;
+    },
+
+    async rejectKnowledgeCollectionItem(variables: RejectKnowledgeCollectionItemMutationVariables): Promise<RejectKnowledgeCollectionItemMutation["rejectKnowledgeCollectionItem"]> {
+      const response = await _client.request<RejectKnowledgeCollectionItemMutation, RejectKnowledgeCollectionItemMutationVariables>(
+        RejectKnowledgeCollectionItemDocument, variables
+      );
+      return response.rejectKnowledgeCollectionItem;
     },
 
     async reloadCustomerCardInstance(variables: ReloadCustomerCardInstanceMutationVariables): Promise<ReloadCustomerCardInstanceMutation["reloadCustomerCardInstance"]> {
@@ -17677,6 +19058,13 @@ export class PlainSdk {
       return response.removeWorkspaceAlternateSupportEmailAddress;
     },
 
+    async renameApprovedAgent(variables: RenameApprovedAgentMutationVariables): Promise<RenameApprovedAgentMutation["renameApprovedAgent"]> {
+      const response = await _client.request<RenameApprovedAgentMutation, RenameApprovedAgentMutationVariables>(
+        RenameApprovedAgentDocument, variables
+      );
+      return response.renameApprovedAgent;
+    },
+
     async reorderAutoresponders(variables: ReorderAutorespondersMutationVariables): Promise<ReorderAutorespondersMutation["reorderAutoresponders"]> {
       const response = await _client.request<ReorderAutorespondersMutation, ReorderAutorespondersMutationVariables>(
         ReorderAutorespondersDocument, variables
@@ -17717,6 +19105,13 @@ export class PlainSdk {
         ReplyToThreadDocument, variables
       );
       return response.replyToThread;
+    },
+
+    async requestAuditLogDestinationConnectionTest(variables: RequestAuditLogDestinationConnectionTestMutationVariables): Promise<RequestAuditLogDestinationConnectionTestMutation["requestAuditLogDestinationConnectionTest"]> {
+      const response = await _client.request<RequestAuditLogDestinationConnectionTestMutation, RequestAuditLogDestinationConnectionTestMutationVariables>(
+        RequestAuditLogDestinationConnectionTestDocument, variables
+      );
+      return response.requestAuditLogDestinationConnectionTest;
     },
 
     async requestDiscussionQuestion(variables: RequestDiscussionQuestionMutationVariables): Promise<RequestDiscussionQuestionMutation["requestDiscussionQuestion"]> {
@@ -17768,11 +19163,39 @@ export class PlainSdk {
       return response.resolveDiscussionApproval;
     },
 
+    async restoreWorkflowRevisionAsDraft(variables: RestoreWorkflowRevisionAsDraftMutationVariables): Promise<RestoreWorkflowRevisionAsDraftMutation["restoreWorkflowRevisionAsDraft"]> {
+      const response = await _client.request<RestoreWorkflowRevisionAsDraftMutation, RestoreWorkflowRevisionAsDraftMutationVariables>(
+        RestoreWorkflowRevisionAsDraftDocument, variables
+      );
+      return response.restoreWorkflowRevisionAsDraft;
+    },
+
     async resubscribeBroadcastRecipient(variables: ResubscribeBroadcastRecipientMutationVariables): Promise<ResubscribeBroadcastRecipientMutation["resubscribeBroadcastRecipient"]> {
       const response = await _client.request<ResubscribeBroadcastRecipientMutation, ResubscribeBroadcastRecipientMutationVariables>(
         ResubscribeBroadcastRecipientDocument, variables
       );
       return response.resubscribeBroadcastRecipient;
+    },
+
+    async revokeApprovedAgent(variables: RevokeApprovedAgentMutationVariables): Promise<RevokeApprovedAgentMutation["revokeApprovedAgent"]> {
+      const response = await _client.request<RevokeApprovedAgentMutation, RevokeApprovedAgentMutationVariables>(
+        RevokeApprovedAgentDocument, variables
+      );
+      return response.revokeApprovedAgent;
+    },
+
+    async saveByokModelProvider(variables: SaveByokModelProviderMutationVariables): Promise<SaveByokModelProviderMutation["saveByokModelProvider"]> {
+      const response = await _client.request<SaveByokModelProviderMutation, SaveByokModelProviderMutationVariables>(
+        SaveByokModelProviderDocument, variables
+      );
+      return response.saveByokModelProvider;
+    },
+
+    async saveWorkflow(variables: SaveWorkflowMutationVariables): Promise<SaveWorkflowMutation["saveWorkflow"]> {
+      const response = await _client.request<SaveWorkflowMutation, SaveWorkflowMutationVariables>(
+        SaveWorkflowDocument, variables
+      );
+      return response.saveWorkflow;
     },
 
     async scheduleBroadcast(variables: ScheduleBroadcastMutationVariables): Promise<ScheduleBroadcastMutation["scheduleBroadcast"]> {
@@ -17867,6 +19290,13 @@ export class PlainSdk {
       return response.setCustomerTenants;
     },
 
+    async setDiscussionTitle(variables: SetDiscussionTitleMutationVariables): Promise<SetDiscussionTitleMutation["setDiscussionTitle"]> {
+      const response = await _client.request<SetDiscussionTitleMutation, SetDiscussionTitleMutationVariables>(
+        SetDiscussionTitleDocument, variables
+      );
+      return response.setDiscussionTitle;
+    },
+
     async setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]> {
       const response = await _client.request<SetSlackAutoJoinRulesMutation, SetSlackAutoJoinRulesMutationVariables>(
         SetSlackAutoJoinRulesDocument, variables
@@ -17939,6 +19369,13 @@ export class PlainSdk {
       return response.syncUserWorkingHours;
     },
 
+    async testCustomerAgentCustomTool(variables: TestCustomerAgentCustomToolMutationVariables): Promise<TestCustomerAgentCustomToolMutation["testCustomerAgentCustomTool"]> {
+      const response = await _client.request<TestCustomerAgentCustomToolMutation, TestCustomerAgentCustomToolMutationVariables>(
+        TestCustomerAgentCustomToolDocument, variables
+      );
+      return response.testCustomerAgentCustomTool;
+    },
+
     async toggleSlackMessageReaction(variables: ToggleSlackMessageReactionMutationVariables): Promise<ToggleSlackMessageReactionMutation["toggleSlackMessageReaction"]> {
       const response = await _client.request<ToggleSlackMessageReactionMutation, ToggleSlackMessageReactionMutationVariables>(
         ToggleSlackMessageReactionDocument, variables
@@ -17979,6 +19416,13 @@ export class PlainSdk {
         UnmarkCustomerAsSpamDocument, variables
       );
       return response.unmarkCustomerAsSpam;
+    },
+
+    async unpublishWorkflow(variables: UnpublishWorkflowMutationVariables): Promise<UnpublishWorkflowMutation["unpublishWorkflow"]> {
+      const response = await _client.request<UnpublishWorkflowMutation, UnpublishWorkflowMutationVariables>(
+        UnpublishWorkflowDocument, variables
+      );
+      return response.unpublishWorkflow;
     },
 
     async unsubscribeBroadcastRecipient(variables: UnsubscribeBroadcastRecipientMutationVariables): Promise<UnsubscribeBroadcastRecipientMutation["unsubscribeBroadcastRecipient"]> {
@@ -18028,6 +19472,20 @@ export class PlainSdk {
         UpdateApiKeyDocument, variables
       );
       return response.updateApiKey;
+    },
+
+    async updateAuditLogDestination(variables: UpdateAuditLogDestinationMutationVariables): Promise<UpdateAuditLogDestinationMutation["updateAuditLogDestination"]> {
+      const response = await _client.request<UpdateAuditLogDestinationMutation, UpdateAuditLogDestinationMutationVariables>(
+        UpdateAuditLogDestinationDocument, variables
+      );
+      return response.updateAuditLogDestination;
+    },
+
+    async updateAuditLogDestinationReadsEnabled(variables: UpdateAuditLogDestinationReadsEnabledMutationVariables): Promise<UpdateAuditLogDestinationReadsEnabledMutation["updateAuditLogDestinationReadsEnabled"]> {
+      const response = await _client.request<UpdateAuditLogDestinationReadsEnabledMutation, UpdateAuditLogDestinationReadsEnabledMutationVariables>(
+        UpdateAuditLogDestinationReadsEnabledDocument, variables
+      );
+      return response.updateAuditLogDestinationReadsEnabled;
     },
 
     async updateAutoresponder(variables: UpdateAutoresponderMutationVariables): Promise<UpdateAutoresponderMutation["updateAutoresponder"]> {
@@ -18099,6 +19557,27 @@ export class PlainSdk {
         UpdateCustomRoleDocument, variables
       );
       return response.updateCustomRole;
+    },
+
+    async updateCustomerAgentCustomTool(variables: UpdateCustomerAgentCustomToolMutationVariables): Promise<UpdateCustomerAgentCustomToolMutation["updateCustomerAgentCustomTool"]> {
+      const response = await _client.request<UpdateCustomerAgentCustomToolMutation, UpdateCustomerAgentCustomToolMutationVariables>(
+        UpdateCustomerAgentCustomToolDocument, variables
+      );
+      return response.updateCustomerAgentCustomTool;
+    },
+
+    async updateCustomerAgentCustomToolEndpointUrl(variables: UpdateCustomerAgentCustomToolEndpointUrlMutationVariables): Promise<UpdateCustomerAgentCustomToolEndpointUrlMutation["updateCustomerAgentCustomToolEndpointUrl"]> {
+      const response = await _client.request<UpdateCustomerAgentCustomToolEndpointUrlMutation, UpdateCustomerAgentCustomToolEndpointUrlMutationVariables>(
+        UpdateCustomerAgentCustomToolEndpointUrlDocument, variables
+      );
+      return response.updateCustomerAgentCustomToolEndpointUrl;
+    },
+
+    async updateCustomerAgentCustomToolKind(variables: UpdateCustomerAgentCustomToolKindMutationVariables): Promise<UpdateCustomerAgentCustomToolKindMutation["updateCustomerAgentCustomToolKind"]> {
+      const response = await _client.request<UpdateCustomerAgentCustomToolKindMutation, UpdateCustomerAgentCustomToolKindMutationVariables>(
+        UpdateCustomerAgentCustomToolKindDocument, variables
+      );
+      return response.updateCustomerAgentCustomToolKind;
     },
 
     async updateCustomerCardConfig(variables: UpdateCustomerCardConfigMutationVariables): Promise<UpdateCustomerCardConfigMutation["updateCustomerCardConfig"]> {
@@ -18200,6 +19679,13 @@ export class PlainSdk {
       return response.updateInternalNotifications;
     },
 
+    async updateKnowledgeCollectionItem(variables: UpdateKnowledgeCollectionItemMutationVariables): Promise<UpdateKnowledgeCollectionItemMutation["updateKnowledgeCollectionItem"]> {
+      const response = await _client.request<UpdateKnowledgeCollectionItemMutation, UpdateKnowledgeCollectionItemMutationVariables>(
+        UpdateKnowledgeCollectionItemDocument, variables
+      );
+      return response.updateKnowledgeCollectionItem;
+    },
+
     async updateLabelType(variables: UpdateLabelTypeMutationVariables): Promise<UpdateLabelTypeMutation["updateLabelType"]> {
       const response = await _client.request<UpdateLabelTypeMutation, UpdateLabelTypeMutationVariables>(
         UpdateLabelTypeDocument, variables
@@ -18212,6 +19698,13 @@ export class PlainSdk {
         UpdateMachineUserDocument, variables
       );
       return response.updateMachineUser;
+    },
+
+    async updateMcpCallbackHosts(variables: UpdateMcpCallbackHostsMutationVariables): Promise<UpdateMcpCallbackHostsMutation["updateMcpCallbackHosts"]> {
+      const response = await _client.request<UpdateMcpCallbackHostsMutation, UpdateMcpCallbackHostsMutationVariables>(
+        UpdateMcpCallbackHostsDocument, variables
+      );
+      return response.updateMcpCallbackHosts;
     },
 
     async updateMyUser(variables: UpdateMyUserMutationVariables): Promise<UpdateMyUserMutation["updateMyUser"]> {
@@ -18539,6 +20032,13 @@ export class PlainSdk {
         UpsertHelpCenterArticleDocument, variables
       );
       return response.upsertHelpCenterArticle;
+    },
+
+    async upsertMcpSubscription(variables: UpsertMcpSubscriptionMutationVariables): Promise<UpsertMcpSubscriptionMutation["upsertMcpSubscription"]> {
+      const response = await _client.request<UpsertMcpSubscriptionMutation, UpsertMcpSubscriptionMutationVariables>(
+        UpsertMcpSubscriptionDocument, variables
+      );
+      return response.upsertMcpSubscription;
     },
 
     async upsertMyEmailSignature(variables: UpsertMyEmailSignatureMutationVariables): Promise<UpsertMyEmailSignatureMutation["upsertMyEmailSignature"]> {
