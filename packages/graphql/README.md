@@ -18,6 +18,21 @@ import { PlainClient } from "@team-plain/graphql";
 const client = new PlainClient({ apiKey: "plainApiKey_xxx" });
 ```
 
+### Regions
+
+The SDK defaults to Plain's UK region (`https://core-api.uk.plain.com/graphql/v1`). For US workspaces, pass `region: "us"` to target `https://core-api.us.plain.com/graphql/v1`:
+
+```ts
+import { PlainClient } from "@team-plain/graphql";
+
+const client = new PlainClient({
+  apiKey: "plainApiKey_xxx",
+  region: "us",
+});
+```
+
+To point the client at a custom endpoint, pass `apiUrl` directly (it takes precedence over `region`).
+
 ### Query
 
 Queries are accessed via `client.query`:
