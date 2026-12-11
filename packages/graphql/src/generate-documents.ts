@@ -61,6 +61,14 @@ function isList(type: GraphQLOutputType): boolean {
 }
 
 /**
+ * Fields that need a permission beyond their type's own read permission, and return an error
+ * without it. The client throws on any error, so selecting one by default would break every read
+ * of the type for callers without that permission. Each has its own root query to read it with,
+ * such as `connectedSlackChannelIngestionSettings`. The codegen plugin leaves out the same fields.
+ */
+const fieldsNeedingExtraPermission = new Set(["ConnectedSlackChannel.ingestionSettings"]);
+
+/**
  * Check if a type is a "value object" — an object type whose fields are all
  * scalars/enums (no id, no nested objects, no connections). These get inlined
  * in selections rather than treated as relations. Examples: DateTime, PageInfo.
@@ -432,6 +440,7 @@ function generateFragment(type: GraphQLObjectType): string {
   const selections: string[] = [];
 
   for (const [fieldName, field] of Object.entries(fields)) {
+    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
     const namedType = unwrapType(field.type);
     const hasRequiredArgs = field.args.some((a) => isNonNullType(a.type));
     if (hasRequiredArgs) continue;

@@ -129,6 +129,12 @@ function isValueObjectType(type: GraphQLNamedType, _schema: GraphQLSchema): bool
   });
 }
 
+/**
+ * Fields generate-documents.ts leaves out of the fragments because they need a permission beyond
+ * their type's own read permission, and return an error without it.
+ */
+const fieldsNeedingExtraPermission = new Set(["ConnectedSlackChannel.ingestionSettings"]);
+
 function deprecationDoc(reason: string): string {
   return `/** @deprecated ${reason.replace(/\s+/g, " ").replace(/\*\//g, "*\\/")} */`;
 }
@@ -290,6 +296,13 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
     });
   }
 
+  function hasSimpleField(type: GraphQLObjectType): boolean {
+    return Object.values(type.getFields()).some((f) => {
+      const named = getNamedType(f.type);
+      return isScalarType(named) || isEnumType(named) || isValueObjectType(named, schema);
+    });
+  }
+
   function analyzeField(field: GraphQLField<unknown, unknown>): FieldInfo {
     const { namedType, isList } = unwrapType(field.type);
     const hasRequiredArgs = field.args.some((a) => isNonNullType(a.type));
@@ -340,8 +353,13 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
           hasRequiredArgs,
         };
       }
-      // Non-queryable object relation — expose as inlined property if it has a fragment or is a model
-      if (modelTypes.has(namedType.name) || fragmentsByTypeName.has(namedType.name)) {
+      // Non-queryable object relation: generate-documents.ts selects its fragment, or failing
+      // that inlines its scalar fields, so expose whichever it selected.
+      if (
+        modelTypes.has(namedType.name) ||
+        fragmentsByTypeName.has(namedType.name) ||
+        hasSimpleField(namedType)
+      ) {
         return { name, kind: "inlinedObject", relatedTypeName: namedType.name, hasRequiredArgs };
       }
     }
@@ -463,7 +481,9 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
     const fragTsName = fragmentTsName(typeName);
     allImportedTypes.add(fragTsName);
 
-    const fields = Object.values(gqlType.getFields());
+    const fields = Object.values(gqlType.getFields()).filter(
+      (f) => !fieldsNeedingExtraPermission.has(`${typeName}.${f.name}`),
+    );
     const fieldInfos = fields.map(analyzeField);
 
     // Scalar/enum/valueObject/inlinedObject properties (all exposed directly on the model)

@@ -560,4 +560,65 @@ describe("SDK generation", () => {
     expect(code).toContain("S3DestinationFieldsFragment");
     expect(code).not.toContain("S3destination");
   });
+
+  // generate-documents.ts inlines the scalar fields of a nested object that has no fragment.
+  it("exposes a nested object the fragment inlines", () => {
+    const schema = buildSchema(`
+      type Query {
+        workflowRevision(revisionId: ID!): WorkflowRevision
+      }
+      type WorkflowRevision {
+        id: ID!
+        definition: WorkflowDefinition!
+      }
+      type WorkflowDefinition {
+        name: String!
+        steps: [WorkflowDefinitionStep!]!
+      }
+      type WorkflowDefinitionStep {
+        stepId: ID!
+        next: WorkflowDefinitionStep
+      }
+    `);
+    const docs = createDocuments(`
+      fragment WorkflowRevisionFields on WorkflowRevision { id, definition { name } }
+      query WorkflowRevision($revisionId: ID!) {
+        workflowRevision(revisionId: $revisionId) { ...WorkflowRevisionFields }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain(
+      'public readonly definition: WorkflowRevisionFieldsFragment["definition"];',
+    );
+  });
+
+  it("leaves out a field that needs a permission beyond its type's", () => {
+    const schema = buildSchema(`
+      type Query {
+        connectedSlackChannel(connectedSlackChannelId: ID!): ConnectedSlackChannel
+      }
+      type ConnectedSlackChannel {
+        id: ID!
+        name: String!
+        ingestionSettings: SlackChannelIngestionSettings
+      }
+      type SlackChannelIngestionSettings {
+        mode: String!
+      }
+    `);
+    const docs = createDocuments(`
+      fragment ConnectedSlackChannelFields on ConnectedSlackChannel { id, name }
+      query ConnectedSlackChannel($connectedSlackChannelId: ID!) {
+        connectedSlackChannel(connectedSlackChannelId: $connectedSlackChannelId) {
+          ...ConnectedSlackChannelFields
+        }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).not.toContain("ingestionSettings");
+  });
 });
