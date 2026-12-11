@@ -136,6 +136,66 @@ fragment AccountFields on Account {
   }
 }
 
+fragment AccountCustomerMembershipFields on AccountCustomerMembership {
+  customer {
+    id
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+}
+
 fragment AccountFieldFields on AccountField {
   id
   source
@@ -318,6 +378,13 @@ fragment AccountFieldStringValueFields on AccountFieldStringValue {
 
 fragment AccountFieldUserReferenceValueFields on AccountFieldUserReferenceValue {
   userReferenceValues
+}
+
+fragment AccountOverviewFields on AccountOverview {
+  account {
+    id
+  }
+  openThreadCount
 }
 
 fragment AccountTierMembershipFields on AccountTierMembership {
@@ -614,12 +681,18 @@ fragment ApiKeyFields on ApiKey {
   id
   description
   permissions
+  permissionModel
   impersonationAllowList {
     userIds
     roleIds
     customRoleIds
   }
   allowedCidrs
+  secretLastFour
+  lastUsedAt {
+    unixTimestamp
+    iso8601
+  }
   createdBy {
     __typename
     ... on UserActor {
@@ -713,6 +786,111 @@ fragment ApiKeyFields on ApiKey {
   }
 }
 
+fragment ApiKnowledgeGapSignalFields on ApiKnowledgeGapSignal {
+  id
+  type
+  threadId
+  searchQueries
+  referencedDocuments {
+    helpCenterArticleId
+    indexedDocumentId
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on CustomerActor {
+      customerId
+      customer {
+        id
+      }
+    }
+    ... on DeletedCustomerActor {
+      customerId
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on CustomerActor {
+      customerId
+      customer {
+        id
+      }
+    }
+    ... on DeletedCustomerActor {
+      customerId
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+}
+
+fragment ApprovedAgentFields on ApprovedAgent {
+  id
+  label
+  hasCustomLabel
+  workspace {
+    id
+  }
+  status
+  approvedAt {
+    unixTimestamp
+    iso8601
+  }
+  lastUsedAt {
+    unixTimestamp
+    iso8601
+  }
+  revokedAt {
+    unixTimestamp
+    iso8601
+  }
+}
+
 fragment AttachmentDownloadUrlFields on AttachmentDownloadUrl {
   attachment {
     id
@@ -770,6 +948,81 @@ fragment AttachmentUploadUrlFields on AttachmentUploadUrl {
   expiresAt {
     unixTimestamp
     iso8601
+  }
+}
+
+fragment AuditLogDestinationFields on AuditLogDestination {
+  id
+  details {
+    __typename
+    ... on S3AuditLogDestinationDetails {
+      bucketName
+      bucketRegion
+      keyPrefix
+      roleArn
+      externalId
+    }
+  }
+  status
+  isReadsEnabled
+  lastDeliveredAt {
+    unixTimestamp
+    iso8601
+  }
+  lastErrorCode
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
   }
 }
 
@@ -1748,6 +2001,7 @@ fragment BulkCreateThreadLinkResultFields on BulkCreateThreadLinkResult {
       threadId
       sourceId
       sourceType
+      sourceKey
       sourceStatus {
         key
         label
@@ -1820,6 +2074,15 @@ fragment BulkCreateThreadLinkResultFields on BulkCreateThreadLinkResult {
       message
       type
     }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
+    }
   }
 }
 
@@ -1833,6 +2096,15 @@ fragment BulkDeleteThreadLinkResultFields on BulkDeleteThreadLinkResult {
       field
       message
       type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
     }
   }
 }
@@ -1850,6 +2122,15 @@ fragment BulkUpdateConnectedSlackChannelResultFields on BulkUpdateConnectedSlack
       field
       message
       type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
     }
   }
   slackChannelMembershipError {
@@ -1904,6 +2185,15 @@ fragment BulkUpdateSlackChannelSettingResultFields on BulkUpdateSlackChannelSett
       field
       message
       type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
     }
   }
 }
@@ -2123,6 +2413,69 @@ fragment BusinessHoursSlotFields on BusinessHoursSlot {
   weekday
   opensAt
   closesAt
+}
+
+fragment ByokModelProviderFields on ByokModelProvider {
+  provider
+  keyLastFour
+  validatedAt {
+    unixTimestamp
+    iso8601
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
 }
 
 fragment ChatFields on Chat {
@@ -2696,6 +3049,16 @@ fragment ComponentWorkflowButtonFields on ComponentWorkflowButton {
   workflowButtonLabel
 }
 
+fragment ConnectedAgentTemplateFields on ConnectedAgentTemplate {
+  key
+  name
+  description
+  permissions
+  eventSubscriptions {
+    eventType
+  }
+}
+
 fragment ConnectedDiscordChannelFields on ConnectedDiscordChannel {
   id
   discordGuildId
@@ -2820,6 +3183,10 @@ fragment ConnectedMSTeamsChannelFields on ConnectedMSTeamsChannel {
     }
   }
   teamName
+  inaccessibleSince {
+    unixTimestamp
+    iso8601
+  }
 }
 
 fragment ConnectedSlackChannelFields on ConnectedSlackChannel {
@@ -3452,6 +3819,71 @@ fragment CustomerActorFields on CustomerActor {
   customerId
   customer {
     id
+  }
+}
+
+fragment CustomerAgentCustomToolFields on CustomerAgentCustomTool {
+  id
+  name
+  slug
+  endpointUrl
+  kind
+  whenToUse
+  isEnabled
+  type
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
   }
 }
 
@@ -5256,6 +5688,8 @@ fragment CustomRoleFields on CustomRole {
       values
     }
   }
+  isAssignableToThread
+  isAssignableToTask
   createdAt {
     unixTimestamp
     iso8601
@@ -5311,6 +5745,7 @@ fragment CustomRoleFields on CustomRole {
     }
   }
   priority
+  requiresBillableSeat
 }
 
 fragment CustomSidekickSkillFields on CustomSidekickSkill {
@@ -5457,6 +5892,14 @@ fragment DashboardPresetRangeFields on DashboardPresetRange {
 fragment DefaultServiceIntegrationFields on DefaultServiceIntegration {
   name
   key
+}
+
+fragment DeletedCustomerFields on DeletedCustomer {
+  customerId
+  deletedAt {
+    unixTimestamp
+    iso8601
+  }
 }
 
 fragment DeletedCustomerActorFields on DeletedCustomerActor {
@@ -6277,6 +6720,7 @@ fragment GenericThreadLinkFields on GenericThreadLink {
   threadId
   sourceId
   sourceType
+  sourceKey
   sourceStatus {
     key
     label
@@ -6399,15 +6843,6 @@ fragment GithubUserAuthIntegrationFields on GithubUserAuthIntegration {
   }
 }
 
-fragment HeatmapMetricFields on HeatmapMetric {
-  days {
-    percentage
-    total
-    threadIds
-    messageCount
-  }
-}
-
 fragment HelpCenterFields on HelpCenter {
   id
   type
@@ -6418,6 +6853,10 @@ fragment HelpCenterFields on HelpCenter {
     domainName
     customDomainName
     customDomainNameVerificationTxtRecord {
+      name
+      value
+    }
+    customDomainNameOwnershipTxtRecord {
       name
       value
     }
@@ -6444,6 +6883,8 @@ fragment HelpCenterFields on HelpCenter {
     }
   }
   isCustomerFacingAiEnabled
+  aiNoAnswerMessage
+  aiHumanHandoffButtonLabel
   color
   socialPreviewImage {
     id
@@ -6636,6 +7077,8 @@ fragment HelpCenterArticleFields on HelpCenterArticle {
   icon
   contentHtml
   slug
+  url
+  editorUrl
   status
   statusChangedAt {
     unixTimestamp
@@ -10443,6 +10886,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -10804,6 +11248,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -11163,6 +11608,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -11524,6 +11970,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -11885,6 +12332,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -12251,6 +12699,7 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               threadId
               sourceId
               sourceType
+              sourceKey
               sourceStatus {
                 key
                 label
@@ -12409,6 +12858,11 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
           }
         }
       }
+      isViaExternalAgent
+      via {
+        kind
+        clientName
+      }
       llmText
     }
     ... on Note {
@@ -12540,6 +12994,15 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
       field
       message
       type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
     }
   }
 }
@@ -12747,6 +13210,9 @@ fragment IndexingStatusPendingFields on IndexingStatusPending {
 }
 
 fragment IntegrationReauthRequiredNotificationDetailFields on IntegrationReauthRequiredNotificationDetail {
+  integrationKey
+  integrationName
+  scope
   serviceIntegrationKey
   serviceAuthorizationId
 }
@@ -12820,6 +13286,9 @@ fragment InternalNotificationFields on InternalNotification {
       threadDiscussionId
     }
     ... on IntegrationReauthRequiredNotificationDetail {
+      integrationKey
+      integrationName
+      scope
       serviceIntegrationKey
       serviceAuthorizationId
     }
@@ -12918,6 +13387,24 @@ fragment InternalNotificationFields on InternalNotification {
       }
     }
   }
+}
+
+fragment InterpolationVariableFields on InterpolationVariable {
+  key
+  label
+  description
+  group
+  isCustomerFacing
+  type {
+    kind
+    enumValues {
+      value
+      label
+    }
+    referenceEntity
+  }
+  isNullable
+  operators
 }
 
 fragment IssueTrackerFieldFields on IssueTrackerField {
@@ -13023,6 +13510,143 @@ fragment JiraSiteIntegrationFields on JiraSiteIntegration {
     name
     url
     avatarUrl
+  }
+}
+
+fragment KnowledgeCollectionItemFields on KnowledgeCollectionItem {
+  id
+  title
+  markdown
+  reviewStatus
+  approvedAt {
+    unixTimestamp
+    iso8601
+  }
+  approvedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  rejectedAt {
+    unixTimestamp
+    iso8601
+  }
+  rejectedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  suggestion {
+    id
+    createdAt {
+      unixTimestamp
+      iso8601
+    }
+    updatedAt {
+      unixTimestamp
+      iso8601
+    }
+  }
+  collection {
+    id
+    createdAt {
+      unixTimestamp
+      iso8601
+    }
+    updatedAt {
+      unixTimestamp
+      iso8601
+    }
   }
 }
 
@@ -13238,6 +13862,142 @@ fragment KnowledgeSourceCitationFields on KnowledgeSourceCitation {
       id
       article {
         id
+      }
+    }
+    ... on KnowledgeCollectionItem {
+      id
+      title
+      markdown
+      reviewStatus
+      approvedAt {
+        unixTimestamp
+        iso8601
+      }
+      approvedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      rejectedAt {
+        unixTimestamp
+        iso8601
+      }
+      rejectedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      createdAt {
+        unixTimestamp
+        iso8601
+      }
+      createdBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      updatedAt {
+        unixTimestamp
+        iso8601
+      }
+      updatedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      suggestion {
+        id
+        createdAt {
+          unixTimestamp
+          iso8601
+        }
+        updatedAt {
+          unixTimestamp
+          iso8601
+        }
+      }
+      collection {
+        id
+        createdAt {
+          unixTimestamp
+          iso8601
+        }
+        updatedAt {
+          unixTimestamp
+          iso8601
+        }
       }
     }
   }
@@ -13858,6 +14618,29 @@ fragment McpFeedbackDetailsFields on McpFeedbackDetails {
   toolName
 }
 
+fragment McpSubscriptionFields on McpSubscription {
+  eventName
+  filters {
+    threadIds
+    customerIds
+    statuses
+    statusDetails
+    priorities
+    assignedToUser
+    isAssigned
+    labelTypeIds
+    tierIds
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  expiresAt {
+    unixTimestamp
+    iso8601
+  }
+}
+
 fragment MergedThreadMessageEntryFields on MergedThreadMessageEntry {
   threadLinkId
   childThreadDetails {
@@ -14006,6 +14789,101 @@ fragment MSTeamsThreadChannelDetailsFields on MSTeamsThreadChannelDetails {
   msTeamsChannelId
   msTeamsChannelName
   msTeamsMessageType
+}
+
+fragment MyWrappedStatsFields on MyWrappedStats {
+  title
+  teamSize
+  periodStart {
+    unixTimestamp
+    iso8601
+  }
+  periodEnd {
+    unixTimestamp
+    iso8601
+  }
+  repliesSent
+  repliesSentPlainTopPercent
+  threadsRepliedTo
+  uniqueCustomers
+  uniqueOrganisations
+  organisationType
+  topOrganisation {
+    id
+    name
+    replies
+    logoUrl
+    logoDomains
+  }
+  topOrganisationRunnerUp {
+    id
+    name
+    replies
+  }
+  threadsResolved
+  resolutionFastestSeconds
+  resolutionP10Seconds
+  resolutionP50Seconds
+  resolutionP90Seconds
+  threadsFirstResponded
+  firstResponseFastestSeconds
+  firstResponseP10Seconds
+  firstResponseP50Seconds
+  firstResponseP90Seconds
+  threadsMarkedDone
+  sidekickSessions
+  workflowsCreated
+  csatResponseCount
+  csatPositiveRate
+  csatAverageRating
+  workflowRunsCreated
+  workflowAgentStepRuns
+  largestWorkflow {
+    id
+    name
+    blockCount
+  }
+  monthlySidekickSessions {
+    month
+    sessions
+  }
+  sidekickLongestStreakDays
+  sidekickBusiestDay {
+    date
+    sessions
+  }
+  sidekickThreadsAssisted
+  sidekickToolCalls
+  sidekickLongestSession {
+    id
+    stepCount
+    title
+  }
+  comparisons {
+    stat
+    value
+    teamMedian
+    percentile
+    rank
+    rankedCount
+    isBetterThanTypical
+  }
+  monthlyReplies {
+    month
+    replies
+  }
+  monthlyResolutions {
+    month
+    threadsResolved
+    p50Seconds
+  }
+  timeZone
+  busiestTime {
+    dayOfWeek
+    hourOfDay
+    messageCount
+  }
+  activityGrid
 }
 
 fragment NextResponseTimeServiceLevelAgreementFields on NextResponseTimeServiceLevelAgreement {
@@ -14660,6 +15538,14 @@ fragment RoleChangeCostFields on RoleChangeCost {
   intervalCount
   addingSeatType
   removingSeatType
+}
+
+fragment S3AuditLogDestinationDetailsFields on S3AuditLogDestinationDetails {
+  bucketName
+  bucketRegion
+  keyPrefix
+  roleArn
+  externalId
 }
 
 fragment SavedThreadsViewFields on SavedThreadsView {
@@ -16825,6 +17711,7 @@ fragment TenantTierMembershipFields on TenantTierMembership {
 fragment ThreadFields on Thread {
   id
   ref
+  url
   customer {
     id
   }
@@ -17053,6 +17940,11 @@ fragment ThreadFields on Thread {
         id
       }
     }
+  }
+  discussionAgentStatus
+  viewerStateUpdatedAt {
+    unixTimestamp
+    iso8601
   }
   assignedTo {
     __typename
@@ -17967,6 +18859,7 @@ fragment ThreadDiscussionFields on ThreadDiscussion {
   title
   status
   agentStatus
+  agentStatusText
   agent {
     id
   }
@@ -19840,6 +20733,7 @@ fragment ThreadLinkTargetCreatedEntryFields on ThreadLinkTargetCreatedEntry {
       threadId
       sourceId
       sourceType
+      sourceKey
       sourceStatus {
         key
         label
@@ -20207,6 +21101,7 @@ fragment ThreadLinkTargetDeletedEntryFields on ThreadLinkTargetDeletedEntry {
       threadId
       sourceId
       sourceType
+      sourceKey
       sourceStatus {
         key
         label
@@ -24750,6 +25645,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -25111,6 +26007,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -25470,6 +26367,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -25831,6 +26729,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -26192,6 +27091,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -26558,6 +27458,7 @@ fragment TimelineEntryFields on TimelineEntry {
           threadId
           sourceId
           sourceType
+          sourceKey
           sourceStatus {
             key
             label
@@ -26716,23 +27617,12 @@ fragment TimelineEntryFields on TimelineEntry {
       }
     }
   }
+  isViaExternalAgent
+  via {
+    kind
+    clientName
+  }
   llmText
-}
-
-fragment TimeSeriesMetricFields on TimeSeriesMetric {
-  timestamps {
-    unixTimestamp
-    iso8601
-  }
-  series {
-    values
-    userId
-    dimension {
-      type
-      value
-    }
-    threadIds
-  }
 }
 
 fragment ToggleFeatureEntitlementFields on ToggleFeatureEntitlement {
@@ -27473,6 +28363,7 @@ fragment WebhookTargetFields on WebhookTarget {
   headers {
     name
   }
+  machineUserId
   createdAt {
     unixTimestamp
     iso8601
@@ -27542,6 +28433,40 @@ fragment WorkflowFields on Workflow {
     unixTimestamp
     iso8601
   }
+  publishedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  currentDraftRevision {
+    id
+    revisionNumber
+  }
+  publishedRevision {
+    id
+    revisionNumber
+  }
+  publishedTrigger
+  editStateVersion
+  hasUnpublishedChanges
   position
   order
   lastTriggeredAt {
@@ -27674,6 +28599,131 @@ fragment WorkflowExecutionFields on WorkflowExecution {
     credits
   }
   credits
+  workflowRevision {
+    id
+    revisionNumber
+  }
+  executedDefinition {
+    name
+    trigger
+    startStepId
+    steps {
+      id
+      type
+      name
+      key
+      payload
+      hasRedactedFields
+      transitions
+      positionX
+      positionY
+    }
+  }
+}
+
+fragment WorkflowHistoryEntryFields on WorkflowHistoryEntry {
+  id
+  revision {
+    id
+    revisionNumber
+  }
+  origin
+  actor {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  restoredFromRevision {
+    id
+    revisionNumber
+  }
+  changeSummary
+}
+
+fragment WorkflowRevisionFields on WorkflowRevision {
+  id
+  workflowId
+  revision {
+    id
+    revisionNumber
+  }
+  origin
+  actor {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  restoredFromRevision {
+    id
+    revisionNumber
+  }
+  changeSummary
+  definition {
+    name
+    trigger
+    startStepId
+    steps {
+      id
+      type
+      name
+      key
+      payload
+      hasRedactedFields
+      transitions
+      positionX
+      positionY
+    }
+  }
+  referenceDiagnostics {
+    stepId
+    referenceType
+    referenceId
+    problem
+  }
 }
 
 fragment WorkflowShareLinkFields on WorkflowShareLink {
@@ -27684,6 +28734,7 @@ fragment WorkflowShareLinkFields on WorkflowShareLink {
     id
     type
     name
+    key
     payload
     transitions
     positionX
@@ -27696,6 +28747,7 @@ fragment WorkflowStepFields on WorkflowStep {
   workflowId
   type
   name
+  key
   payload
   transitions
   positionX
@@ -27804,8 +28856,48 @@ fragment WorkflowTemplateGalleryItemFields on WorkflowTemplateGalleryItem {
   }
 }
 
+fragment WorkOSHubConnectStatusConnectedFields on WorkOSHubConnectStatusConnected {
+  candidatesEmptyReason
+}
+
+fragment WorkOSHubConnectStatusConnectingFields on WorkOSHubConnectStatusConnecting {
+  preview {
+    connectingWorkspaceIds
+    completedAt {
+      unixTimestamp
+      iso8601
+    }
+  }
+  connectStartedAt {
+    unixTimestamp
+    iso8601
+  }
+}
+
+fragment WorkOSHubConnectStatusFailedFields on WorkOSHubConnectStatusFailed {
+  failureReason
+  failureMessage
+  isCancelable
+}
+
+fragment WorkOSHubConnectStatusNotConnectedFields on WorkOSHubConnectStatusNotConnected {
+  candidatesEmptyReason
+}
+
+fragment WorkOSHubMembershipFields on WorkOSHubMembership {
+  owner {
+    id
+    name
+  }
+  members {
+    id
+    name
+  }
+}
+
 fragment WorkspaceFields on Workspace {
   id
+  url
   name
   publicName
   isDemoWorkspace
@@ -28294,6 +29386,10 @@ fragment WorkspaceLinearIntegrationFields on WorkspaceLinearIntegration {
   integrationId
   linearOrganisationName
   linearOrganisationId
+  reauthRequiredAt {
+    unixTimestamp
+    iso8601
+  }
   createdAt {
     unixTimestamp
     iso8601
@@ -28652,11 +29748,34 @@ query MyPermissions {
   }
 }
 
+query MyRole {
+  myRole {
+    ...RoleFields
+  }
+}
+
 query MyWorkspaces($first: Int, $after: String, $last: Int, $before: String) {
   myWorkspaces(first: $first, after: $after, last: $last, before: $before) {
     edges {
       node {
         ...WorkspaceFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}
+
+query MyApprovedAgents($first: Int, $after: String, $last: Int, $before: String) {
+  myApprovedAgents(first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...ApprovedAgentFields
       }
       cursor
     }
@@ -28760,6 +29879,12 @@ query MyEmailSignature {
   }
 }
 
+query MyWrappedStats($timeZone: String) {
+  myWrappedStats(timeZone: $timeZone) {
+    ...MyWrappedStatsFields
+  }
+}
+
 query MyFavoritePages($first: Int, $after: String, $last: Int, $before: String) {
   myFavoritePages(first: $first, after: $after, last: $last, before: $before) {
     edges {
@@ -28853,6 +29978,51 @@ query WorkOSConfiguration {
   }
 }
 
+query WorkOSHubConnect {
+  workOSHubConnect {
+    status {
+      __typename
+      ... on WorkOSHubConnectStatusNotConnected {
+        candidatesEmptyReason
+      }
+      ... on WorkOSHubConnectStatusConnecting {
+        preview {
+          connectingWorkspaceIds
+          completedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+        connectStartedAt {
+          unixTimestamp
+          iso8601
+        }
+      }
+      ... on WorkOSHubConnectStatusFailed {
+        failureReason
+        failureMessage
+        isCancelable
+      }
+      ... on WorkOSHubConnectStatusConnected {
+        candidatesEmptyReason
+      }
+    }
+  }
+}
+
+query WorkOSHubConnectIncoming {
+  workOSHubConnectIncoming {
+    sourceWorkspaceId
+    sourceWorkspaceName
+  }
+}
+
+query WorkOSHubMembership {
+  workOSHubMembership {
+    ...WorkOSHubMembershipFields
+  }
+}
+
 query LabelTypes($filters: LabelTypeFilter, $first: Int, $after: String, $last: Int, $before: String) {
   labelTypes(filters: $filters, first: $first, after: $after, last: $last, before: $before) {
     edges {
@@ -28902,6 +30072,12 @@ query Roles($first: Int, $after: String, $last: Int, $before: String, $filters: 
       startCursor
       endCursor
     }
+  }
+}
+
+query Role($roleKey: RoleKey!) {
+  role(roleKey: $roleKey) {
+    ...RoleFields
   }
 }
 
@@ -29042,6 +30218,23 @@ query CustomerByEmail($email: String!) {
 query CustomerByExternalId($externalId: ID!) {
   customerByExternalId(externalId: $externalId) {
     ...CustomerFields
+  }
+}
+
+query DeletedCustomers($filters: DeletedCustomersFilter, $first: Int, $after: String, $last: Int, $before: String) {
+  deletedCustomers(filters: $filters, first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...DeletedCustomerFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
   }
 }
 
@@ -29281,6 +30474,12 @@ query MachineUsers($filters: MachineUsersFilter, $first: Int, $after: String, $l
   }
 }
 
+query ConnectedAgentTemplates {
+  connectedAgentTemplates {
+    ...ConnectedAgentTemplateFields
+  }
+}
+
 query OauthApp($oauthAppId: ID!) {
   oauthApp(oauthAppId: $oauthAppId) {
     ...OAuthAppFields
@@ -29307,6 +30506,15 @@ query OauthApps($first: Int, $after: String, $last: Int, $before: String) {
 query Permissions {
   permissions {
     permissions
+  }
+}
+
+query PermissionDefinitions {
+  permissionDefinitions {
+    permission
+    resourceType
+    isRecordGrantable
+    isBillable
   }
 }
 
@@ -29732,8 +30940,8 @@ query WebhookTarget($webhookTargetId: ID!) {
   }
 }
 
-query WebhookTargets($first: Int, $after: String, $last: Int, $before: String) {
-  webhookTargets(first: $first, after: $after, last: $last, before: $before) {
+query WebhookTargets($filters: WebhookTargetsFilter, $first: Int, $after: String, $last: Int, $before: String) {
+  webhookTargets(filters: $filters, first: $first, after: $after, last: $last, before: $before) {
     edges {
       node {
         ...WebhookTargetFields
@@ -29746,6 +30954,46 @@ query WebhookTargets($first: Int, $after: String, $last: Int, $before: String) {
       startCursor
       endCursor
     }
+  }
+}
+
+query ListWatches {
+  listWatches {
+    ...McpSubscriptionFields
+  }
+}
+
+query McpEventCatalog {
+  mcpEventCatalog
+}
+
+query McpCallbackHosts {
+  mcpCallbackHosts {
+    hostname
+    isDefault
+  }
+}
+
+query AuditLogDestinations($first: Int, $after: String, $last: Int, $before: String) {
+  auditLogDestinations(first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...AuditLogDestinationFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}
+
+query AuditLogDestination($auditLogDestinationId: ID!) {
+  auditLogDestination(auditLogDestinationId: $auditLogDestinationId) {
+    ...AuditLogDestinationFields
   }
 }
 
@@ -29779,16 +31027,36 @@ query SubscriptionEventTypes {
 
 query InterpolationVariables {
   interpolationVariables {
-    key
-    label
-    group
-    isCustomerFacing
+    ...InterpolationVariableFields
   }
 }
 
 query Workflow($workflowId: ID!) {
   workflow(workflowId: $workflowId) {
     ...WorkflowFields
+  }
+}
+
+query WorkflowRevision($workflowId: ID!, $revisionId: ID!) {
+  workflowRevision(workflowId: $workflowId, revisionId: $revisionId) {
+    ...WorkflowRevisionFields
+  }
+}
+
+query WorkflowHistory($workflowId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  workflowHistory(workflowId: $workflowId, first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...WorkflowHistoryEntryFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
   }
 }
 
@@ -29809,8 +31077,8 @@ query Workflows($first: Int, $after: String, $last: Int, $before: String, $filte
   }
 }
 
-query WorkflowCapabilities($triggerType: WorkflowTriggerType!) {
-  workflowCapabilities(triggerType: $triggerType) {
+query WorkflowCapabilities($triggerType: WorkflowTriggerType!, $triggerEvents: [String!]) {
+  workflowCapabilities(triggerType: $triggerType, triggerEvents: $triggerEvents) {
     hasConditionSupport
     hasWaitSupport
     allowedActionTypes
@@ -29821,6 +31089,57 @@ query WorkflowCapabilities($triggerType: WorkflowTriggerType!) {
 
 query WorkflowBuilderGuide {
   workflowBuilderGuide
+}
+
+query WorkflowVariables {
+  workflowVariables {
+    triggers {
+      events {
+        eventType
+        variables {
+          ...InterpolationVariableFields
+        }
+        subjects
+      }
+      schedule {
+        ...InterpolationVariableFields
+      }
+      manual {
+        ...InterpolationVariableFields
+      }
+    }
+    subjects {
+      thread {
+        ...InterpolationVariableFields
+      }
+      customer {
+        ...InterpolationVariableFields
+      }
+      account {
+        ...InterpolationVariableFields
+      }
+      user {
+        ...InterpolationVariableFields
+      }
+      workspace {
+        ...InterpolationVariableFields
+      }
+      threadFields {
+        ...InterpolationVariableFields
+      }
+      accountFields {
+        ...InterpolationVariableFields
+      }
+    }
+    globals {
+      workspace {
+        ...InterpolationVariableFields
+      }
+      businessHours {
+        ...InterpolationVariableFields
+      }
+    }
+  }
 }
 
 query WorkflowExecution($workflowExecutionId: ID!) {
@@ -30045,31 +31364,6 @@ query Autoresponders($first: Int, $after: String, $last: Int, $before: String) {
   }
 }
 
-query TimeSeriesMetric($name: String!, $options: TimeSeriesMetricOptions) {
-  timeSeriesMetric(name: $name, options: $options) {
-    ...TimeSeriesMetricFields
-  }
-}
-
-query SingleValueMetric($name: String!, $options: SingleValueMetricOptions) {
-  singleValueMetric(name: $name, options: $options) {
-    values {
-      value
-      dimension {
-        type
-        value
-      }
-      userId
-    }
-  }
-}
-
-query HeatmapMetric($name: String!, $options: HeatmapMetricOptionsInput) {
-  heatmapMetric(name: $name, options: $options) {
-    ...HeatmapMetricFields
-  }
-}
-
 query ThreadTimeSeriesMetric($input: ThreadTimeSeriesMetricInput!) {
   threadTimeSeriesMetric(input: $input) {
     ...ThreadTimeSeriesMetricFields
@@ -30091,6 +31385,13 @@ query ThreadHeatmapMetric($input: ThreadHeatmapMetricInput!) {
 query ThreadMetricCapabilities {
   threadMetricCapabilities {
     ...ThreadMetricCapabilityFields
+  }
+}
+
+query CustomerAgentResolutionSummary($input: CustomerAgentResolutionSummaryInput!) {
+  customerAgentResolutionSummary(input: $input) {
+    resolvedCount
+    pendingCount
   }
 }
 
@@ -30185,6 +31486,23 @@ query Accounts($first: Int, $after: String, $last: Int, $before: String, $filter
 query Account($accountId: ID!) {
   account(accountId: $accountId) {
     ...AccountFields
+  }
+}
+
+query AccountCustomerMemberships($accountId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  accountCustomerMemberships(accountId: $accountId, first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...AccountCustomerMembershipFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
   }
 }
 
@@ -30290,6 +31608,23 @@ query SearchAccounts($searchQuery: AccountsSearchQuery!, $filters: AccountsFilte
   }
 }
 
+query AccountOverview($searchQuery: AccountsSearchQuery!, $first: Int, $after: String, $last: Int, $before: String) {
+  accountOverview(searchQuery: $searchQuery, first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...AccountOverviewFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}
+
 query ThreadDiscussion($threadDiscussionId: ID!) {
   threadDiscussion(threadDiscussionId: $threadDiscussionId) {
     ...ThreadDiscussionFields
@@ -30375,6 +31710,13 @@ query SidekickSettings {
     modelOptions
     customPrompt
     preferredIntegrations
+    byokProvider
+  }
+}
+
+query ByokModelProviders {
+  byokModelProviders {
+    ...ByokModelProviderFields
   }
 }
 
@@ -30418,6 +31760,29 @@ query SidekickMcpServers {
 query SidekickMcpServer($id: ID!) {
   sidekickMcpServer(id: $id) {
     ...SidekickMcpServerFields
+  }
+}
+
+query CustomerAgentCustomTools($first: Int, $after: String, $last: Int, $before: String) {
+  customerAgentCustomTools(first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...CustomerAgentCustomToolFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}
+
+query CustomerAgentCustomTool($customToolId: ID!) {
+  customerAgentCustomTool(customToolId: $customToolId) {
+    ...CustomerAgentCustomToolFields
   }
 }
 
@@ -30742,6 +32107,30 @@ query KnowledgeSources($first: Int, $after: String, $last: Int, $before: String,
       startCursor
       endCursor
     }
+  }
+}
+
+query KnowledgeCollectionItems($first: Int, $after: String, $last: Int, $before: String, $filters: KnowledgeCollectionItemsFilter, $sortBy: KnowledgeCollectionItemsSort) {
+  knowledgeCollectionItems(first: $first, after: $after, last: $last, before: $before, filters: $filters, sortBy: $sortBy) {
+    edges {
+      node {
+        ...KnowledgeCollectionItemFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    totalCount
+  }
+}
+
+query KnowledgeCollectionItem($knowledgeCollectionItemId: ID!) {
+  knowledgeCollectionItem(knowledgeCollectionItemId: $knowledgeCollectionItemId) {
+    ...KnowledgeCollectionItemFields
   }
 }
 
@@ -31082,6 +32471,42 @@ mutation UpdateMyUser($input: UpdateMyUserInput!) {
   }
 }
 
+mutation RenameApprovedAgent($input: RenameApprovedAgentInput!) {
+  renameApprovedAgent(input: $input) {
+    approvedAgent {
+      ...ApprovedAgentFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RevokeApprovedAgent($input: RevokeApprovedAgentInput!) {
+  revokeApprovedAgent(input: $input) {
+    approvedAgent {
+      ...ApprovedAgentFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpdateUserDefaultSavedThreadsView($input: UpdateUserDefaultSavedThreadsViewInput!) {
   updateUserDefaultSavedThreadsView(input: $input) {
     user {
@@ -31122,6 +32547,138 @@ mutation UpdateWorkspace($input: UpdateWorkspaceInput!) {
   updateWorkspace(input: $input) {
     workspace {
       ...WorkspaceFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation PreviewWorkOSHubConnect($input: PreviewWorkOSHubConnectInput!) {
+  previewWorkOSHubConnect(input: $input) {
+    workOSHubConnect {
+      status {
+        __typename
+        ... on WorkOSHubConnectStatusNotConnected {
+          candidatesEmptyReason
+        }
+        ... on WorkOSHubConnectStatusConnecting {
+          preview {
+            connectingWorkspaceIds
+            completedAt {
+              unixTimestamp
+              iso8601
+            }
+          }
+          connectStartedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+        ... on WorkOSHubConnectStatusFailed {
+          failureReason
+          failureMessage
+          isCancelable
+        }
+        ... on WorkOSHubConnectStatusConnected {
+          candidatesEmptyReason
+        }
+      }
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation ConnectWorkspacesToWorkOSHub($input: ConnectWorkspacesToWorkOSHubInput!) {
+  connectWorkspacesToWorkOSHub(input: $input) {
+    workOSHubConnect {
+      status {
+        __typename
+        ... on WorkOSHubConnectStatusNotConnected {
+          candidatesEmptyReason
+        }
+        ... on WorkOSHubConnectStatusConnecting {
+          preview {
+            connectingWorkspaceIds
+            completedAt {
+              unixTimestamp
+              iso8601
+            }
+          }
+          connectStartedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+        ... on WorkOSHubConnectStatusFailed {
+          failureReason
+          failureMessage
+          isCancelable
+        }
+        ... on WorkOSHubConnectStatusConnected {
+          candidatesEmptyReason
+        }
+      }
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CancelWorkOSHubConnect {
+  cancelWorkOSHubConnect {
+    workOSHubConnect {
+      status {
+        __typename
+        ... on WorkOSHubConnectStatusNotConnected {
+          candidatesEmptyReason
+        }
+        ... on WorkOSHubConnectStatusConnecting {
+          preview {
+            connectingWorkspaceIds
+            completedAt {
+              unixTimestamp
+              iso8601
+            }
+          }
+          connectStartedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+        ... on WorkOSHubConnectStatusFailed {
+          failureReason
+          failureMessage
+          isCancelable
+        }
+        ... on WorkOSHubConnectStatusConnected {
+          candidatesEmptyReason
+        }
+      }
     }
     error {
       message
@@ -31207,6 +32764,21 @@ mutation DeleteUser($input: DeleteUserInput!) {
 
 mutation AssignRolesToUser($input: AssignRolesToUserInput!) {
   assignRolesToUser(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation AssignRoleToUsers($input: AssignRoleToUsersInput!) {
+  assignRoleToUsers(input: $input) {
     error {
       message
       type
@@ -31761,6 +33333,7 @@ mutation UpdateDashboard($input: UpdateDashboardInput!) {
 mutation DeleteDashboard($input: DeleteDashboardInput!) {
   deleteDashboard(input: $input) {
     deletedDashboardId
+    deletedDashboardName
     error {
       message
       type
@@ -32759,6 +34332,90 @@ mutation BulkUpsertWorkflowSteps($input: BulkUpsertWorkflowStepsInput!) {
   }
 }
 
+mutation SaveWorkflow($input: SaveWorkflowInput!) {
+  saveWorkflow(input: $input) {
+    workflow {
+      ...WorkflowFields
+    }
+    revision {
+      ...WorkflowRevisionFields
+    }
+    editStateVersion
+    isNoOp
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation PublishWorkflowRevision($input: PublishWorkflowRevisionInput!) {
+  publishWorkflowRevision(input: $input) {
+    workflow {
+      ...WorkflowFields
+    }
+    revision {
+      ...WorkflowRevisionFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UnpublishWorkflow($input: UnpublishWorkflowInput!) {
+  unpublishWorkflow(input: $input) {
+    workflow {
+      ...WorkflowFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RestoreWorkflowRevisionAsDraft($input: RestoreWorkflowRevisionAsDraftInput!) {
+  restoreWorkflowRevisionAsDraft(input: $input) {
+    workflow {
+      ...WorkflowFields
+    }
+    revision {
+      ...WorkflowRevisionFields
+    }
+    editStateVersion
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation SendChat($input: SendChatInput!) {
   sendChat(input: $input) {
     chat {
@@ -33038,6 +34695,24 @@ mutation BulkUpdateConnectedSlackChannels($input: BulkUpdateConnectedSlackChanne
 
 mutation BulkJoinSlackChannels($input: BulkJoinSlackChannelsInput!) {
   bulkJoinSlackChannels(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation JoinSlackChannel($input: JoinSlackChannelInput!) {
+  joinSlackChannel(input: $input) {
+    connectedSlackChannel {
+      ...ConnectedSlackChannelFields
+    }
     error {
       message
       type
@@ -34383,6 +36058,147 @@ mutation DeleteWebhookTarget($input: DeleteWebhookTargetInput!) {
   }
 }
 
+mutation UpdateMcpCallbackHosts($input: UpdateMcpCallbackHostsInput!) {
+  updateMcpCallbackHosts(input: $input) {
+    hosts {
+      hostname
+      isDefault
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpsertMcpSubscription($input: UpsertMcpSubscriptionInput!) {
+  upsertMcpSubscription(input: $input) {
+    subscriptionId
+    refreshBefore {
+      unixTimestamp
+      iso8601
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteMcpSubscription($input: DeleteMcpSubscriptionInput!) {
+  deleteMcpSubscription(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CreateAuditLogDestination($input: CreateAuditLogDestinationInput!) {
+  createAuditLogDestination(input: $input) {
+    auditLogDestination {
+      ...AuditLogDestinationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateAuditLogDestination($input: UpdateAuditLogDestinationInput!) {
+  updateAuditLogDestination(input: $input) {
+    auditLogDestination {
+      ...AuditLogDestinationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateAuditLogDestinationReadsEnabled($input: UpdateAuditLogDestinationReadsEnabledInput!) {
+  updateAuditLogDestinationReadsEnabled(input: $input) {
+    auditLogDestination {
+      ...AuditLogDestinationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RequestAuditLogDestinationConnectionTest($input: RequestAuditLogDestinationConnectionTestInput!) {
+  requestAuditLogDestinationConnectionTest(input: $input) {
+    auditLogDestination {
+      ...AuditLogDestinationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteAuditLogDestination($input: DeleteAuditLogDestinationInput!) {
+  deleteAuditLogDestination(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation CreateThread($input: CreateThreadInput!) {
   createThread(input: $input) {
     thread {
@@ -35049,6 +36865,24 @@ mutation ResolveDiscussionApproval($input: ResolveDiscussionApprovalInput!) {
 
 mutation StopDiscussionTurn($input: StopDiscussionTurnInput!) {
   stopDiscussionTurn(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation SetDiscussionTitle($input: SetDiscussionTitleInput!) {
+  setDiscussionTitle(input: $input) {
+    discussion {
+      ...ThreadDiscussionFields
+    }
     error {
       message
       type
@@ -35931,7 +37765,41 @@ mutation UpdateSidekickSettings($input: UpdateSidekickSettingsInput!) {
       modelOptions
       customPrompt
       preferredIntegrations
+      byokProvider
     }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation SaveByokModelProvider($input: SaveByokModelProviderInput!) {
+  saveByokModelProvider(input: $input) {
+    byokModelProvider {
+      ...ByokModelProviderFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteByokModelProvider($input: DeleteByokModelProviderInput!) {
+  deleteByokModelProvider(input: $input) {
     error {
       message
       type
@@ -36099,6 +37967,119 @@ mutation RefreshSidekickMcpServerTools($input: RefreshSidekickMcpServerToolsInpu
   refreshSidekickMcpServerTools(input: $input) {
     server {
       ...SidekickMcpServerFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CreateCustomerAgentCustomTool($input: CreateCustomerAgentCustomToolInput!) {
+  createCustomerAgentCustomTool(input: $input) {
+    customTool {
+      ...CustomerAgentCustomToolFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateCustomerAgentCustomTool($input: UpdateCustomerAgentCustomToolInput!) {
+  updateCustomerAgentCustomTool(input: $input) {
+    customTool {
+      ...CustomerAgentCustomToolFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateCustomerAgentCustomToolEndpointUrl($input: UpdateCustomerAgentCustomToolEndpointUrlInput!) {
+  updateCustomerAgentCustomToolEndpointUrl(input: $input) {
+    customTool {
+      ...CustomerAgentCustomToolFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateCustomerAgentCustomToolKind($input: UpdateCustomerAgentCustomToolKindInput!) {
+  updateCustomerAgentCustomToolKind(input: $input) {
+    customTool {
+      ...CustomerAgentCustomToolFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteCustomerAgentCustomTool($input: DeleteCustomerAgentCustomToolInput!) {
+  deleteCustomerAgentCustomTool(input: $input) {
+    customTool {
+      ...CustomerAgentCustomToolFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation TestCustomerAgentCustomTool($input: TestCustomerAgentCustomToolInput!) {
+  testCustomerAgentCustomTool(input: $input) {
+    result {
+      isSuccess
+      httpStatusCode
+      durationMs
+      responseBodySizeBytes
+      responseBody
+      errorKind
     }
     error {
       message
@@ -36957,6 +38938,24 @@ mutation DismissGeneratedReply($input: DismissGeneratedReplyInput!) {
   }
 }
 
+mutation CreateKnowledgeGapSignal($input: CreateKnowledgeGapSignalInput!) {
+  createKnowledgeGapSignal(input: $input) {
+    knowledgeGapSignal {
+      ...ApiKnowledgeGapSignalFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation CreateKnowledgeSource($input: CreateKnowledgeSourceInput!) {
   createKnowledgeSource(input: $input) {
     knowledgeSource {
@@ -37007,6 +39006,93 @@ mutation ReindexKnowledgeSource($input: ReindexKnowledgeSourceInput!) {
         ...KnowledgeSourceUrlFields
       }
     }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation ApproveKnowledgeCollectionItem($input: ApproveKnowledgeCollectionItemInput!) {
+  approveKnowledgeCollectionItem(input: $input) {
+    knowledgeCollectionItem {
+      ...KnowledgeCollectionItemFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RejectKnowledgeCollectionItem($input: RejectKnowledgeCollectionItemInput!) {
+  rejectKnowledgeCollectionItem(input: $input) {
+    knowledgeCollectionItem {
+      ...KnowledgeCollectionItemFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CreateKnowledgeCollectionItem($input: CreateKnowledgeCollectionItemInput!) {
+  createKnowledgeCollectionItem(input: $input) {
+    knowledgeCollectionItem {
+      ...KnowledgeCollectionItemFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateKnowledgeCollectionItem($input: UpdateKnowledgeCollectionItemInput!) {
+  updateKnowledgeCollectionItem(input: $input) {
+    knowledgeCollectionItem {
+      ...KnowledgeCollectionItemFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteKnowledgeCollectionItem($input: DeleteKnowledgeCollectionItemInput!) {
+  deleteKnowledgeCollectionItem(input: $input) {
     error {
       message
       type
@@ -37876,9 +39962,9 @@ query ThreadLinks($threadId: ID!, $first: Int, $after: String, $last: Int, $befo
   }
 }
 
-query ThreadTimelineEntries($threadId: ID!, $filters: ThreadTimelineEntriesFilter, $first: Int, $after: String, $last: Int, $before: String) {
+query ThreadTimelineEntries($threadId: ID!, $filters: ThreadTimelineEntriesFilter, $sortBy: TimelineEntriesSort, $first: Int, $after: String, $last: Int, $before: String) {
   thread(threadId: $threadId) {
-    timelineEntries(filters: $filters, first: $first, after: $after, last: $last, before: $before) {
+    timelineEntries(filters: $filters, sortBy: $sortBy, first: $first, after: $after, last: $last, before: $before) {
       edges {
         node {
           ...TimelineEntryFields
@@ -37916,6 +40002,44 @@ query ThreadParticipants($threadId: ID!, $first: Int, $after: String, $last: Int
           ... on MachineUserActor {
             ...MachineUserActorFields
           }
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+    }
+  }
+}
+
+query WorkflowHistoryConnection($workflowId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  workflow(workflowId: $workflowId) {
+    history(first: $first, after: $after, last: $last, before: $before) {
+      edges {
+        node {
+          ...WorkflowHistoryEntryFields
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+    }
+  }
+}
+
+query AccountCustomerMembershipsConnection($accountId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  account(accountId: $accountId) {
+    customerMemberships(first: $first, after: $after, last: $last, before: $before) {
+      edges {
+        node {
+          ...AccountCustomerMembershipFields
         }
         cursor
       }
@@ -38062,6 +40186,26 @@ query BusinessHoursScheduleOverrides($businessHoursScheduleId: ID!, $filters: Bu
   }
 }
 
+query KnowledgeCollectionItemKnowledgeGaps($knowledgeCollectionItemId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  knowledgeCollectionItem(knowledgeCollectionItemId: $knowledgeCollectionItemId) {
+    knowledgeGaps(first: $first, after: $after, last: $last, before: $before) {
+      edges {
+        node {
+          ...KnowledgeGapFields
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      totalCount
+    }
+  }
+}
+
 query HelpCenterArticleGroups($id: ID!, $first: Int, $after: String, $last: Int, $before: String) {
   helpCenter(id: $id) {
     articleGroups(first: $first, after: $after, last: $last, before: $before) {
@@ -38156,6 +40300,38 @@ query KnowledgeGapSignals($knowledgeGapId: ID!, $first: Int, $after: String, $la
               unixTimestamp
               iso8601
             }
+          }
+          ... on ApiKnowledgeGapSignal {
+            ...ApiKnowledgeGapSignalFields
+          }
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      totalCount
+    }
+  }
+}
+
+query KnowledgeGapKnowledgeDocuments($knowledgeGapId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  knowledgeGap(knowledgeGapId: $knowledgeGapId) {
+    knowledgeDocuments(first: $first, after: $after, last: $last, before: $before) {
+      edges {
+        node {
+          __typename
+          ... on IndexedDocument {
+            ...IndexedDocumentFields
+          }
+          ... on HelpCenterArticleDocument {
+            ...HelpCenterArticleDocumentFields
+          }
+          ... on KnowledgeCollectionItem {
+            ...KnowledgeCollectionItemFields
           }
         }
         cursor
