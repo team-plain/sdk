@@ -266,7 +266,7 @@ function registerInlineUnionMembers(
   const nestedPath = new Set([...path, type.name]);
 
   for (const [fieldName, field] of Object.entries(type.getFields())) {
-    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
+    if (isLeftOutOfSelections(type.name, fieldName)) continue;
     if (field.args.some((a) => isNonNullType(a.type))) continue;
     const namedType = unwrapType(field.type);
     if (isUnionType(namedType) || isInterfaceType(namedType)) {
@@ -605,7 +605,7 @@ function generateInlineSelection(
   const lines: string[] = [];
 
   for (const [fieldName, field] of Object.entries(type.getFields())) {
-    if (fieldsNeedingExtraPermission.has(`${type.name}.${fieldName}`)) continue;
+    if (isLeftOutOfSelections(type.name, fieldName)) continue;
     if (field.args.some((a) => isNonNullType(a.type))) continue;
     const namedType = unwrapType(field.type);
 
