@@ -26,7 +26,7 @@ import {
  */
 function toCgPascalCase(str: string): string {
   const words = str
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-z\d])([A-Z])/g, "$1 $2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
     .replace(/[_-]/g, " ")
     .split(/\s+/);
@@ -193,6 +193,11 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
   if (!queryType) throw new Error("Schema must have a Query type");
 
   const typeQueryMap = buildTypeQueryMap(schema);
+  const rootOperationNames = new Set(
+    [...Object.keys(queryType.getFields()), ...Object.keys(mutationType?.getFields() ?? {})].map(
+      toPascalCase,
+    ),
+  );
 
   // ── Collect fragments from documents ──────────────────────────────────────
   // Map: GraphQL type name → fragment name (as in .graphql file)
@@ -612,7 +617,11 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
         const nodeModelClass = modelClassName(nodeTypeName);
         const connHasTotalCount = "totalCount" in connGqlType.getFields();
 
-        const subOpName = `${typeName}${toPascalCase(f.name)}`;
+        // Named as generate-documents.ts names it: a clash with a root operation takes a suffix.
+        const baseSubOpName = `${typeName}${toPascalCase(f.name)}`;
+        const subOpName = rootOperationNames.has(baseSubOpName)
+          ? `${baseSubOpName}Connection`
+          : baseSubOpName;
         const cgSubOpName = opCgName(subOpName);
         const docName = `${cgSubOpName}Document`;
         const queryTsName = `${cgSubOpName}Query`;
