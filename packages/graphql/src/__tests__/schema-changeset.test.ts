@@ -89,7 +89,7 @@ describe("schemaChangeset", () => {
       base.replace("type Query {", "type Query { me: ID"),
     );
     expect(result?.summary).toContain("**New methods**");
-    expect(result?.summary).toContain("'me'");
+    expect(result?.summary).toContain("'Query.me'");
   });
 
   it("is a major when the schema breaks", async () => {
