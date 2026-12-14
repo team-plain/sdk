@@ -16,12 +16,7 @@ TypeScript packages for building on the [Plain](https://plain.com) API.
 > This README covers the monorepo. For how to use Plain's API, see the
 > [Plain docs](https://plain.com/docs/api-reference/graphql) and each package's README.
 
-- [Packages](#packages)
-- [Installation](#installation)
-- [Get started](#get-started)
-- [How the SDK is generated](#how-the-sdk-is-generated)
-- [Contributing](#contributing)
-- [License](#license)
+**[Packages](#packages)** · **[Installation](#installation)** · **[Get started](#get-started)** · **[How the SDK is generated](#how-the-sdk-is-generated)**
 
 ## Packages
 
