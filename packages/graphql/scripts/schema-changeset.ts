@@ -32,8 +32,7 @@ type Bump = "major" | "minor" | "patch";
 export async function schemaChangeset(
   oldSdl: string,
   newSdl: string,
-  pending: NewChangeset[] = [],
-): Promise<Array<Omit<NewChangeset, "id">> | null> {
+): Promise<Omit<NewChangeset, "id"> | null> {
   const oldSchema = buildSchema(oldSdl);
   const newSchema = buildSchema(newSdl);
   const changes = await diff(oldSchema, newSchema);
@@ -96,29 +95,8 @@ export async function schemaChangeset(
       .map(([title, list]) => `**${title}**\n\n${list.map((c) => `- ${c.message}`).join("\n")}`),
   ].join("\n\n");
 
-  // ui-components peer-depends on a caret range of this package, which a major leaves. Changesets
-  // only bumps peer dependents by a patch, which would narrow the range in a patch release.
-  // A changeset copies one summary onto every package it releases, so the peer bump is its own
-  // changeset. Otherwise the schema diff is repeated as the UI package's changelog. A pending
-  // ui-components major already leaves the range, and a second one would repeat its note.
-  const graphql: Omit<NewChangeset, "id"> = {
-    summary,
-    releases: [{ name: "@team-plain/graphql", type: bump }],
-  };
-  const uiMajorPending = pending.some((changeset) =>
-    changeset.releases.some((r) => r.name === "@team-plain/ui-components" && r.type === "major"),
-  );
-  if (bump !== "major" || uiMajorPending) return [graphql];
-  return [
-    graphql,
-    {
-      summary: [
-        "Move the peer dependency range to the next major of `@team-plain/graphql`.",
-        "The component builders are unchanged.",
-      ].join(" "),
-      releases: [{ name: "@team-plain/ui-components", type: "major" }],
-    },
-  ];
+  // A major also needs a ui-components major, which ui-peer-changeset.ts adds at versioning time.
+  return { summary, releases: [{ name: "@team-plain/graphql", type: bump }] };
 }
 
 function isSelected(schema: GraphQLSchema, change: Change): boolean {
