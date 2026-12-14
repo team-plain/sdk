@@ -1,3 +1,7 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { readChangesets } from "@changesets/read";
 import { describe, expect, it } from "vitest";
 import { schemaChangeset } from "../../scripts/schema-changeset.js";
 
@@ -61,6 +65,42 @@ describe("schemaChangeset", () => {
     );
     expect(result?.[1].summary).toContain("The component builders are unchanged.");
     expect(result?.[1].summary).not.toContain(result?.[0].summary);
+  });
+
+  describe("with pending changesets", () => {
+    // Front matter as `pnpm changeset` writes it, read the way update-schema.ts reads it.
+    async function pending(frontMatter: string) {
+      const root = mkdtempSync(join(tmpdir(), "schema-changeset-"));
+      mkdirSync(join(root, ".changeset"));
+      writeFileSync(
+        join(root, ".changeset/ui-peer-range.md"),
+        `---\n${frontMatter}\n---\n\nNote.\n`,
+      );
+      return readChangesets(root);
+    }
+
+    it("skips the ui-components major when one is already pending", async () => {
+      const result = await schemaChangeset(
+        base,
+        base.replace("title: String ", ""),
+        await pending('"@team-plain/ui-components": major'),
+      );
+      expect(result?.map((changeset) => changeset.releases)).toEqual([
+        [{ name: "@team-plain/graphql", type: "major" }],
+      ]);
+    });
+
+    it("still adds the ui-components major when no pending one is a major", async () => {
+      const result = await schemaChangeset(
+        base,
+        base.replace("title: String ", ""),
+        await pending('"@team-plain/ui-components": minor\n"@team-plain/graphql": major'),
+      );
+      expect(result?.map((changeset) => changeset.releases)).toEqual([
+        [{ name: "@team-plain/graphql", type: "major" }],
+        [{ name: "@team-plain/ui-components", type: "major" }],
+      ]);
+    });
   });
 
   it("is a minor when a value leaves an enum the API only returns", async () => {

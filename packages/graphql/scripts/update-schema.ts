@@ -2,6 +2,7 @@
 // itself only uses the committed schema.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
+import { readChangesets } from "@changesets/read";
 import { writeChangeset } from "@changesets/write";
 import { schemaChangeset } from "./schema-changeset.ts";
 
@@ -11,10 +12,15 @@ execFileSync("node", [new URL("download-schema.ts", import.meta.url).pathname], 
   stdio: "inherit",
 });
 
-const changesets = await schemaChangeset(before, readFileSync(schemaPath, "utf8"));
+const root = new URL("../../..", import.meta.url).pathname;
+const changesets = await schemaChangeset(
+  before,
+  readFileSync(schemaPath, "utf8"),
+  await readChangesets(root),
+);
 if (changesets) {
   for (const changeset of changesets) {
-    await writeChangeset(changeset, new URL("../../..", import.meta.url).pathname, {
+    await writeChangeset(changeset, root, {
       format: false,
     });
   }
