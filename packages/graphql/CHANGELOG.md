@@ -1,5 +1,225 @@
 # @team-plain/graphql
 
+## 4.0.0
+
+### Major Changes
+
+- 314458c: Regenerate against the current API schema.
+  
+  **Breaking**
+  
+  - Type 'WorkflowRule' was removed
+  - Type 'WorkflowRuleEdge' was removed
+  - Type 'WorkflowRuleConnection' was removed
+  - Type 'CreateWorkflowRuleInput' was removed
+  - Type 'CreateWorkflowRuleOutput' was removed
+  - Type 'UpdateWorkflowRuleInput' was removed
+  - Type 'UpdateWorkflowRuleOutput' was removed
+  - Type 'ToggleWorkflowRulePublishedInput' was removed
+  - Type 'ToggleWorkflowRulePublishedOutput' was removed
+  - Type 'DeleteWorkflowRuleInput' was removed
+  - Type 'DeleteWorkflowRuleOutput' was removed
+  - Type 'TriggerWorkflowRuleInput' was removed
+  - Type 'TriggerWorkflowRuleOutput' was removed
+  - Type 'PendingSenderDomainDnsRecords' was removed
+  - Type 'HelpCenterHeroAlignment' was removed
+  - Type 'HelpCenterLinkCard' was removed
+  - Type 'HelpCenterLinkCardInput' was removed
+  - Type 'HelpCenterPopularTopicColumns' was removed
+  - Type 'HelpCenterPopularTopicColumnsInput' was removed
+  - Type 'HelpCenterFeaturedHomepageItemType' was removed
+  - Type 'HelpCenterFeaturedHomepageItem' was removed
+  - Type 'HelpCenterFeaturedHomepageItemInput' was removed
+  - Field 'workflowRule' was removed from object type 'Query'
+  - Field 'workflowRules' was removed from object type 'Query'
+  - Field 'pendingDnsRecords' was removed from object type 'AddWorkspaceAlternateSupportEmailAddressOutput'
+  - Field 'createWorkflowRule' was removed from object type 'Mutation'
+  - Field 'updateWorkflowRule' was removed from object type 'Mutation'
+  - Field 'toggleWorkflowRulePublished' was removed from object type 'Mutation'
+  - Field 'deleteWorkflowRule' was removed from object type 'Mutation'
+  - Field 'triggerWorkflowRule' was removed from object type 'Mutation'
+  - Field 'linkCardsHeading' was removed from object type 'HelpCenter'
+  - Field 'linkCards' was removed from object type 'HelpCenter'
+  - Field 'isLinkCardsEnabled' was removed from object type 'HelpCenter'
+  - Field 'isPopularTopicsEnabled' was removed from object type 'HelpCenter'
+  - Field 'popularTopicArticleIds' was removed from object type 'HelpCenter'
+  - Field 'popularTopicColumns' was removed from object type 'HelpCenter'
+  - Field 'featuredHomepageItems' was removed from object type 'HelpCenter'
+  - Field 'heroHeading' was removed from object type 'HelpCenter'
+  - Field 'heroSubheading' was removed from object type 'HelpCenter'
+  - Field 'heroSearchPlaceholder' was removed from object type 'HelpCenter'
+  - Field 'heroAlignment' was removed from object type 'HelpCenter'
+  - Field 'isHomepageRedesignEnabled' was removed from object type 'HelpCenter'
+  - Field 'isFeatured' was removed from object type 'HelpCenterIndexItem'
+  - Field 'isPopularTopic' was removed from object type 'HelpCenterIndexItem'
+  - Field 'description' was removed from object type 'HelpCenterArticleGroup'
+  - Field 'icon' was removed from object type 'HelpCenterArticleGroup'
+  - Field 'isFeatured' was removed from object type 'HelpCenterArticle'
+  - Field 'isPopularTopic' was removed from object type 'HelpCenterArticle'
+  - Input field 'linkCardsHeading' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'linkCards' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'isLinkCardsEnabled' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'isPopularTopicsEnabled' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'popularTopicArticleIds' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'popularTopicColumns' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'featuredHomepageItems' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'heroHeading' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'heroSubheading' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'heroSearchPlaceholder' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'heroAlignment' was removed from input object type 'UpdateHelpCenterInput'
+  - Input field 'isFeatured' was removed from input object type 'UpsertHelpCenterArticleInput'
+  - Input field 'isPopularTopic' was removed from input object type 'UpsertHelpCenterArticleInput'
+  - Input field 'description' was removed from input object type 'UpdateHelpCenterArticleGroupInput'
+  - Input field 'icon' was removed from input object type 'UpdateHelpCenterArticleGroupInput'
+  - Input field 'UpdateHelpCenterArticleGroupInput.name' changed type from 'String' to 'String!'
+  
+  **New values in returned enums**
+  
+  - Enum value 'ALTERNATE_DOMAINS' was added to enum 'TenantFieldMappingConcept'
+  - Enum value 'ALTERNATE_DOMAINS' was added to enum 'AccountFieldMappingConcept'
+  
+  **New methods**
+  
+  - Field 'slackUserGroups' was added to object type 'Query'
+  - Field 'connectedSlackChannelIngestionSettings' was added to object type 'Query'
+  - Field 'threadMetricCapabilities' was added to object type 'Query'
+  - Field 'dashboards' was added to object type 'Query'
+  - Field 'dashboard' was added to object type 'Query'
+  - Field 'rearrangeLabelTypes' was added to object type 'Mutation'
+  - Field 'createDashboard' was added to object type 'Mutation'
+  - Field 'updateDashboard' was added to object type 'Mutation'
+  - Field 'deleteDashboard' was added to object type 'Mutation'
+  - Field 'cancelWorkflowExecution' was added to object type 'Mutation'
+  - Field 'cancelPendingWorkflowExecutions' was added to object type 'Mutation'
+  - Field 'archiveServiceLevelAgreementPolicy' was added to object type 'Mutation'
+  - Field 'unarchiveServiceLevelAgreementPolicy' was added to object type 'Mutation'
+  - Field 'dismissGeneratedReply' was added to object type 'Mutation'
+- e368d38: Regenerate against the current API schema.
+  
+  **Breaking**
+  
+  - Type 'MetricDimensionType' was removed
+  - Type 'MetricDimension' was removed
+  - Type 'SingleValueMetricFilters' was removed
+  - Type 'SingleValueMetricOptions' was removed
+  - Type 'SingleValueMetricValue' was removed
+  - Type 'SingleValueMetric' was removed
+  - Type 'HeatmapHour' was removed
+  - Type 'HeatmapMetric' was removed
+  - Type 'HeatmapMetricFilters' was removed
+  - Type 'HeatmapMetricOptionsInput' was removed
+  - Type 'TimeSeriesMetricDimensionType' was removed
+  - Type 'TimeSeriesMetricIntervalUnit' was removed
+  - Type 'TimeSeriesMetricInterval' was removed
+  - Type 'TimeSeriesMetricFilters' was removed
+  - Type 'TimeSeriesMetricOptions' was removed
+  - Type 'TimeSeriesMetric' was removed
+  - Type 'TimeSeriesSeries' was removed
+  - Type 'TimeSeriesMetricDimension' was removed
+  - Field 'IntegrationReauthRequiredNotificationDetail.serviceAuthorizationId' changed type from 'ID!' to 'ID'
+  - Field 'MSTeamsChannelMember.visibleHistoryStartDateTime' changed type from 'String!' to 'String'
+  - Object field 'Query.timeSeriesMetric' (deprecated) was removed
+  - Object field 'Query.singleValueMetric' (deprecated) was removed
+  - Object field 'Query.heatmapMetric' (deprecated) was removed
+  
+  **New values in returned enums**
+  
+  - Enum value 'EmailBounceReason.UNAUTHORIZED_SENDER' was added
+  - Enum value 'KnowledgeSourceCitationType.KNOWLEDGE_COLLECTION_ITEM' was added
+  - Enum value 'InterpolationVariableGroup.EVENT' was added
+  - Enum value 'InterpolationVariableGroup.ACCOUNT' was added
+  - Enum value 'FeatureKey.AUDIT_LOGS' was added
+  - Enum value 'CreditSpendKind.SIDEKICK_BYOK' was added
+  - Enum value 'KnowledgeGapSignalType.API' was added
+  
+  **New methods**
+  
+  - Object field 'Query.myRole' was added
+  - Object field 'Query.myApprovedAgents' was added
+  - Object field 'Query.myWrappedStats' was added
+  - Object field 'Query.workOSHubConnect' was added
+  - Object field 'Query.workOSHubConnectIncoming' was added
+  - Object field 'Query.workOSHubMembership' was added
+  - Object field 'Query.role' was added
+  - Object field 'Query.deletedCustomers' was added
+  - Object field 'Query.connectedAgentTemplates' was added
+  - Object field 'Query.permissionDefinitions' was added
+  - Object field 'Query.listWatches' was added
+  - Object field 'Query.mcpEventCatalog' was added
+  - Object field 'Query.mcpCallbackHosts' was added
+  - Object field 'Query.auditLogDestinations' was added
+  - Object field 'Query.auditLogDestination' was added
+  - Object field 'Query.workflowRevision' was added
+  - Object field 'Query.workflowHistory' was added
+  - Object field 'Query.workflowVariables' was added
+  - Object field 'Query.customerAgentResolutionSummary' was added
+  - Object field 'Query.accountCustomerMemberships' was added
+  - Object field 'Query.accountOverview' was added
+  - Object field 'Query.byokModelProviders' was added
+  - Object field 'Query.customerAgentCustomTools' was added
+  - Object field 'Query.customerAgentCustomTool' was added
+  - Object field 'Query.knowledgeCollectionItems' was added
+  - Object field 'Query.knowledgeCollectionItem' was added
+  - Object field 'Mutation.renameApprovedAgent' was added
+  - Object field 'Mutation.revokeApprovedAgent' was added
+  - Object field 'Mutation.previewWorkOSHubConnect' was added
+  - Object field 'Mutation.connectWorkspacesToWorkOSHub' was added
+  - Object field 'Mutation.cancelWorkOSHubConnect' was added
+  - Object field 'Mutation.assignRoleToUsers' was added
+  - Object field 'Mutation.saveWorkflow' was added
+  - Object field 'Mutation.publishWorkflowRevision' was added
+  - Object field 'Mutation.unpublishWorkflow' was added
+  - Object field 'Mutation.restoreWorkflowRevisionAsDraft' was added
+  - Object field 'Mutation.joinSlackChannel' was added
+  - Object field 'Mutation.updateMcpCallbackHosts' was added
+  - Object field 'Mutation.upsertMcpSubscription' was added
+  - Object field 'Mutation.deleteMcpSubscription' was added
+  - Object field 'Mutation.createAuditLogDestination' was added
+  - Object field 'Mutation.updateAuditLogDestination' was added
+  - Object field 'Mutation.updateAuditLogDestinationReadsEnabled' was added
+  - Object field 'Mutation.requestAuditLogDestinationConnectionTest' was added
+  - Object field 'Mutation.deleteAuditLogDestination' was added
+  - Object field 'Mutation.setDiscussionTitle' was added
+  - Object field 'Mutation.saveByokModelProvider' was added
+  - Object field 'Mutation.deleteByokModelProvider' was added
+  - Object field 'Mutation.createCustomerAgentCustomTool' was added
+  - Object field 'Mutation.updateCustomerAgentCustomTool' was added
+  - Object field 'Mutation.updateCustomerAgentCustomToolEndpointUrl' was added
+  - Object field 'Mutation.updateCustomerAgentCustomToolKind' was added
+  - Object field 'Mutation.deleteCustomerAgentCustomTool' was added
+  - Object field 'Mutation.testCustomerAgentCustomTool' was added
+  - Object field 'Mutation.createKnowledgeGapSignal' was added
+  - Object field 'Mutation.approveKnowledgeCollectionItem' was added
+  - Object field 'Mutation.rejectKnowledgeCollectionItem' was added
+  - Object field 'Mutation.createKnowledgeCollectionItem' was added
+  - Object field 'Mutation.updateKnowledgeCollectionItem' was added
+  - Object field 'Mutation.deleteKnowledgeCollectionItem' was added
+  
+  **Deprecated methods, still available**
+  
+  - Field 'Mutation.createServiceLevelAgreement' is deprecated
+  
+  **Deprecated fields, still available**
+  
+  - Field 'WorkflowSubjectVariables.workspace' is deprecated
+  - Field 'IntegrationReauthRequiredNotificationDetail.serviceIntegrationKey' is deprecated
+  - Field 'TimelineEntry.isViaExternalAgent' is deprecated
+
+### Minor Changes
+
+- c64f721: Queries and mutation outputs whose type has no scalar fields of its own, only nested objects, lists of objects or a union, now select those fields instead of being skipped or left empty. Once the SDK is regenerated against a schema that has them, this adds `workOSHubConnect` and `workflowVariables`, and `previewWorkOSHubConnect`, `connectWorkspacesToWorkOSHub` and `cancelWorkOSHubConnect` return `workOSHubConnect.status`.
+- 879965a: Models expose the nested objects their queries already fetch, such as `Customer.email`, `Email.from` and `Email.to`, and `Thread.firstInboundMessageInfo`. Before, the SDK fetched these but left them off the model.
+- 119b1ee: Add `region` option to `PlainClient` and `PlainGraphQLClient` to support Plain's US region (`region: "us"`).
+  
+  - Defaults to `"uk"` (`https://core-api.uk.plain.com/graphql/v1`) when omitted.
+  - Supports `"us"` (`https://core-api.us.plain.com/graphql/v1`).
+  - Explicit `apiUrl` continues to take precedence over `region`.
+  - Exports the `PlainRegion` type.
+
+### Patch Changes
+
+- 488a10f: Reads of workspace Slack channel integrations don't select `isTokenValid`, which calls Slack each time it's selected, so they don't wait on Slack once per integration. Select it in a query of your own where you need it.
+
 ## 3.3.1
 
 ### Patch Changes
