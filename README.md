@@ -5,7 +5,7 @@
 <!-- omit in toc -->
 # Plain SDK
 
-TypeScript packages for building on the [Plain](https://www.plain.com) API.
+TypeScript packages for building on the [Plain](https://plain.com) API.
 
 [![CI](https://github.com/team-plain/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/team-plain/sdk/actions/workflows/ci.yml)
 [![Release](https://github.com/team-plain/sdk/actions/workflows/release.yml/badge.svg)](https://github.com/team-plain/sdk/actions/workflows/release.yml)
@@ -14,7 +14,7 @@ TypeScript packages for building on the [Plain](https://www.plain.com) API.
 
 > [!NOTE]
 > This README covers the monorepo. For how to use Plain's API, see the
-> [Plain docs](https://www.plain.com/docs/api-reference/graphql) and each package's README.
+> [Plain docs](https://plain.com/docs/api-reference/graphql) and each package's README.
 
 - [Packages](#packages)
 - [Installation](#installation)
