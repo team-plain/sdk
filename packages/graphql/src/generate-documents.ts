@@ -69,9 +69,22 @@ function isList(type: GraphQLOutputType): boolean {
  */
 const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isTokenValid"]);
 
+// Fields whose members hold nested objects and lists this generator doesn't select, so a default
+// selection would read most of them as null: an action step's `details` reads as `{ note: null }`.
+// Read `WorkflowStep.detailsJson` instead, or select `details` in a query of your own. The codegen
+// plugin leaves out the same fields.
+const fieldsOnlyPartlySelectable = new Set([
+  "WorkflowStep.details",
+  "WorkflowRevisionStep.details",
+]);
+
 function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
   const key = `${typeName}.${fieldName}`;
-  return fieldsNeedingExtraPermission.has(key) || fieldsMakingLiveCalls.has(key);
+  return (
+    fieldsNeedingExtraPermission.has(key) ||
+    fieldsMakingLiveCalls.has(key) ||
+    fieldsOnlyPartlySelectable.has(key)
+  );
 }
 
 /**

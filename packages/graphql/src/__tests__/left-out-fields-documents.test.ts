@@ -74,4 +74,46 @@ describe("fields left out of the generated documents", () => {
     expect(documents).toContain("slackTeamName");
     expect(documents).not.toContain("isTokenValid");
   });
+
+  it("never select a workflow step's details, only its JSON", () => {
+    const documents = generateDocuments(`
+      type MutationFieldError { field: String! message: String! type: String! }
+      type MutationError { message: String! type: String! code: String! fields: [MutationFieldError!]! }
+
+      type Query {
+        workflowStep(stepId: ID!): WorkflowStep
+        workflowRevisionStep(stepId: ID!): WorkflowRevisionStep
+      }
+      type Mutation {
+        upsertWorkflow: UpsertWorkflowOutput!
+      }
+      type UpsertWorkflowOutput {
+        steps: [WorkflowStep!]!
+        error: MutationError
+      }
+      type WorkflowStep {
+        id: ID!
+        name: String
+        details: WorkflowStepDetails!
+        detailsJson: String
+      }
+      type WorkflowRevisionStep {
+        id: ID!
+        name: String
+        details: WorkflowStepDetails!
+      }
+      type WorkflowStepDetails {
+        action: WorkflowActionStepDetails
+        note: WorkflowNoteStepDetails
+      }
+      type WorkflowActionStepDetails { stepId: ID! labelTypeIds: [ID!] next: [WorkflowStepRef!]! }
+      type WorkflowStepRef { stepId: ID! }
+      type WorkflowNoteStepDetails { stepId: ID! text: String! }
+    `);
+
+    expect(documents).toContain("detailsJson");
+    expect(documents).toContain("fragment WorkflowRevisionStepFields");
+    expect(documents).not.toMatch(/\bdetails \{/);
+    expect(documents).not.toContain("note {");
+  });
 });
