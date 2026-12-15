@@ -7,7 +7,7 @@
     "typecheck": "pnpm --filter @team-plain/graphql-codegen-plugin exec tsc --noEmit && pnpm --filter @team-plain/graphql-codegen-plugin exec tsc --noEmit -p tsconfig.typecheck.json && pnpm --filter @team-plain/graphql exec tsc --noEmit && pnpm --filter @team-plain/graphql exec tsc --noEmit -p tsconfig.typecheck.json && pnpm --filter @team-plain/ui-components exec tsc --noEmit && pnpm --filter @team-plain/ui-components exec tsc --noEmit -p tsconfig.typecheck.json && pnpm --filter @team-plain/webhooks exec tsc --noEmit && pnpm --filter @team-plain/webhooks exec tsc --noEmit -p tsconfig.typecheck.json",
     "test": "pnpm -r test",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "node packages/graphql/scripts/ensure-ui-peer-changeset.ts && changeset version",
     "release": "pnpm build && changeset publish",
     "format": "biome format --write .",
     "format:check": "biome format .",
