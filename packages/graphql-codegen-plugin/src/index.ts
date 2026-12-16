@@ -144,9 +144,21 @@ const fieldsNeedingExtraPermission = new Set([
  */
 const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isTokenValid"]);
 
+// Fields generate-documents.ts leaves out of the fragments because it would select only part of
+// them, such as `WorkflowStep.details`, whose action, condition, branch and wait members hold
+// nested objects and lists.
+const fieldsOnlyPartlySelectable = new Set([
+  "WorkflowStep.details",
+  "WorkflowRevisionStep.details",
+]);
+
 function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
   const key = `${typeName}.${fieldName}`;
-  return fieldsNeedingExtraPermission.has(key) || fieldsMakingLiveCalls.has(key);
+  return (
+    fieldsNeedingExtraPermission.has(key) ||
+    fieldsMakingLiveCalls.has(key) ||
+    fieldsOnlyPartlySelectable.has(key)
+  );
 }
 
 function deprecationDoc(reason: string): string {

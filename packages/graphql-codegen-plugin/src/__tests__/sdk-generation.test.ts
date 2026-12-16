@@ -650,4 +650,39 @@ describe("SDK generation", () => {
     expect(code).toContain("public readonly slackTeamName");
     expect(code).not.toContain("isTokenValid");
   });
+
+  it("leaves out a workflow step's details, which the fragments select only in part", () => {
+    const schema = buildSchema(`
+      type Query {
+        workflowStep(stepId: ID!): WorkflowStep
+      }
+      type WorkflowStep {
+        id: ID!
+        details: WorkflowStepDetails!
+        detailsJson: String
+      }
+      type WorkflowStepDetails {
+        note: WorkflowNoteStepDetails
+      }
+      type WorkflowNoteStepDetails {
+        text: String!
+      }
+    `);
+    const docs = createDocuments(`
+      fragment WorkflowStepFields on WorkflowStep {
+        id
+        detailsJson
+      }
+      query WorkflowStep($stepId: ID!) {
+        workflowStep(stepId: $stepId) {
+          ...WorkflowStepFields
+        }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain("public readonly detailsJson");
+    expect(code).not.toContain("public readonly details:");
+  });
 });
