@@ -42,11 +42,17 @@ import {
   BroadcastSendTargetRecipientsDocument,
   BroadcastThreadsDocument,
   BroadcastsDocument,
+  BulkCreateLabelTypesDocument,
+  BulkCreateSavedThreadsViewsDocument,
+  BulkCreateSnippetsDocument,
+  BulkCreateThreadFieldSchemasDocument,
   BulkCreateThreadLinksDocument,
   BulkDeleteThreadLinksDocument,
   BulkJoinSlackChannelsDocument,
+  BulkUpdateConnectedMsTeamsChannelsDocument,
   BulkUpdateConnectedSlackChannelsDocument,
   BulkUpdateSlackChannelSettingsDocument,
+  BulkUpsertHelpCenterArticlesDocument,
   BulkUpsertThreadFieldsDocument,
   BulkUpsertWorkflowStepsDocument,
   BusinessHoursDocument,
@@ -59,6 +65,7 @@ import {
   ByokModelProvidersDocument,
   CalculateRoleChangeCostDocument,
   CancelHyperlineSubscriptionDocument,
+  CancelImportJobDocument,
   CancelPendingWorkflowExecutionsDocument,
   CancelWorkOsHubConnectDocument,
   CancelWorkflowExecutionDocument,
@@ -77,6 +84,7 @@ import {
   ConnectWorkspacesToWorkOsHubDocument,
   ConnectedAgentTemplatesDocument,
   ConnectedDiscordChannelsDocument,
+  ConnectedMsTeamsChannelIngestionSettingsDocument,
   ConnectedMsTeamsChannelsDocument,
   ConnectedSlackChannelDocument,
   ConnectedSlackChannelIngestionSettingsDocument,
@@ -113,6 +121,7 @@ import {
   CreateHyperlineBillingPortalSessionDocument,
   CreateHyperlineCheckoutSessionDocument,
   CreateHyperlineComponentsAuthTokenDocument,
+  CreateImportJobDocument,
   CreateImportSyncDocument,
   CreateIndexedDocumentDocument,
   CreateIssueTrackerIssueDocument,
@@ -161,6 +170,7 @@ import {
   CreateWorkspaceEmailDomainSettingsDocument,
   CreateWorkspaceFileDownloadUrlDocument,
   CreateWorkspaceFileUploadUrlDocument,
+  CreateWorkspaceMsTeamsChannelIntegrationDocument,
   CreateWorkspaceMsTeamsIntegrationDocument,
   CreateWorkspaceSlackChannelIntegrationDocument,
   CreateWorkspaceSlackIntegrationDocument,
@@ -262,6 +272,7 @@ import {
   DeleteWorkspaceEmailDomainSettingsDocument,
   DeleteWorkspaceFileDocument,
   DeleteWorkspaceInviteDocument,
+  DeleteWorkspaceMsTeamsChannelIntegrationDocument,
   DeleteWorkspaceMsTeamsIntegrationDocument,
   DeleteWorkspaceSlackChannelIntegrationDocument,
   DeleteWorkspaceSlackIntegrationDocument,
@@ -330,6 +341,9 @@ import {
   KnowledgeGapDocument,
   KnowledgeGapsDocument,
   KnowledgeSourceCitationsByThreadDocument,
+  KnowledgeSourceCollectionDocument,
+  KnowledgeSourceCollectionItemsDocument,
+  KnowledgeSourceCollectionsDocument,
   KnowledgeSourceDocument,
   KnowledgeSourcesDocument,
   LabelTypeByExternalIdDocument,
@@ -432,6 +446,7 @@ import {
   SearchBroadcastsDocument,
   SearchCompaniesDocument,
   SearchCustomersDocument,
+  SearchKnowledgeDocument,
   SearchKnowledgeSourcesDocument,
   SearchPlainHelpCenterDocument,
   SearchSlackUsersDocument,
@@ -455,7 +470,10 @@ import {
   ServiceLevelAgreementPolicyDocument,
   SetCustomerAccountsDocument,
   SetCustomerTenantsDocument,
+  SetDiscussionSuggestedPromptsDocument,
   SetDiscussionTitleDocument,
+  SetMyAgentSuggestedPromptsDocument,
+  SetServiceAuthorizationCredentialsDocument,
   SetSlackAutoJoinRulesDocument,
   SettingDocument,
   SetupAccountFieldSchemaMappingDocument,
@@ -549,6 +567,7 @@ import {
   UpdateChatAppDocument,
   UpdateCompanyTierDocument,
   UpdateConnectedDiscordChannelDocument,
+  UpdateConnectedMsTeamsChannelDocument,
   UpdateConnectedSlackChannelDocument,
   UpdateCustomRoleDocument,
   UpdateCustomerAgentCustomToolDocument,
@@ -626,6 +645,7 @@ import {
   UpsertTenantFieldDocument,
   UpsertTenantFieldSchemaDocument,
   UpsertThreadFieldDocument,
+  UpsertWorkflowDocument,
   UserAuthDiscordChannelInstallationInfoDocument,
   UserAuthDiscordChannelIntegrationDocument,
   UserAuthDiscordChannelIntegrationsDocument,
@@ -674,6 +694,8 @@ import {
   WorkspaceHmacDocument,
   WorkspaceInvitesDocument,
   WorkspaceLinearInstallationInfoDocument,
+  WorkspaceMsTeamsChannelIntegrationDocument,
+  WorkspaceMsTeamsChannelIntegrationsDocument,
   WorkspaceMsTeamsInstallationInfoDocument,
   WorkspaceMsTeamsIntegrationDocument,
   WorkspaceSetupDocument,
@@ -812,6 +834,14 @@ import type {
   BroadcastThreadsQueryVariables,
   BroadcastsQuery,
   BroadcastsQueryVariables,
+  BulkCreateLabelTypesMutation,
+  BulkCreateLabelTypesMutationVariables,
+  BulkCreateSavedThreadsViewsMutation,
+  BulkCreateSavedThreadsViewsMutationVariables,
+  BulkCreateSnippetsMutation,
+  BulkCreateSnippetsMutationVariables,
+  BulkCreateThreadFieldSchemasMutation,
+  BulkCreateThreadFieldSchemasMutationVariables,
   BulkCreateThreadLinkResultFieldsFragment,
   BulkCreateThreadLinksMutation,
   BulkCreateThreadLinksMutationVariables,
@@ -820,12 +850,17 @@ import type {
   BulkDeleteThreadLinksMutationVariables,
   BulkJoinSlackChannelsMutation,
   BulkJoinSlackChannelsMutationVariables,
+  BulkUpdateConnectedMsTeamsChannelResultFieldsFragment,
+  BulkUpdateConnectedMsTeamsChannelsMutation,
+  BulkUpdateConnectedMsTeamsChannelsMutationVariables,
   BulkUpdateConnectedSlackChannelResultFieldsFragment,
   BulkUpdateConnectedSlackChannelsMutation,
   BulkUpdateConnectedSlackChannelsMutationVariables,
   BulkUpdateSlackChannelSettingResultFieldsFragment,
   BulkUpdateSlackChannelSettingsMutation,
   BulkUpdateSlackChannelSettingsMutationVariables,
+  BulkUpsertHelpCenterArticlesMutation,
+  BulkUpsertHelpCenterArticlesMutationVariables,
   BulkUpsertThreadFieldResultFieldsFragment,
   BulkUpsertThreadFieldsMutation,
   BulkUpsertThreadFieldsMutationVariables,
@@ -853,6 +888,8 @@ import type {
   CalculateRoleChangeCostMutation,
   CalculateRoleChangeCostMutationVariables,
   CancelHyperlineSubscriptionMutation,
+  CancelImportJobMutation,
+  CancelImportJobMutationVariables,
   CancelPendingWorkflowExecutionsMutation,
   CancelPendingWorkflowExecutionsMutationVariables,
   CancelWorkOsHubConnectMutation,
@@ -907,6 +944,8 @@ import type {
   ConnectedDiscordChannelsQuery,
   ConnectedDiscordChannelsQueryVariables,
   ConnectedMsTeamsChannelFieldsFragment,
+  ConnectedMsTeamsChannelIngestionSettingsQuery,
+  ConnectedMsTeamsChannelIngestionSettingsQueryVariables,
   ConnectedMsTeamsChannelsQuery,
   ConnectedMsTeamsChannelsQueryVariables,
   ConnectedSlackChannelFieldsFragment,
@@ -977,6 +1016,8 @@ import type {
   CreateHyperlineCheckoutSessionMutation,
   CreateHyperlineCheckoutSessionMutationVariables,
   CreateHyperlineComponentsAuthTokenMutation,
+  CreateImportJobMutation,
+  CreateImportJobMutationVariables,
   CreateImportSyncMutation,
   CreateImportSyncMutationVariables,
   CreateIndexedDocumentMutation,
@@ -1071,6 +1112,8 @@ import type {
   CreateWorkspaceFileDownloadUrlMutationVariables,
   CreateWorkspaceFileUploadUrlMutation,
   CreateWorkspaceFileUploadUrlMutationVariables,
+  CreateWorkspaceMsTeamsChannelIntegrationMutation,
+  CreateWorkspaceMsTeamsChannelIntegrationMutationVariables,
   CreateWorkspaceMsTeamsIntegrationMutation,
   CreateWorkspaceMsTeamsIntegrationMutationVariables,
   CreateWorkspaceMutation,
@@ -1300,6 +1343,8 @@ import type {
   DeleteWorkspaceFileMutationVariables,
   DeleteWorkspaceInviteMutation,
   DeleteWorkspaceInviteMutationVariables,
+  DeleteWorkspaceMsTeamsChannelIntegrationMutation,
+  DeleteWorkspaceMsTeamsChannelIntegrationMutationVariables,
   DeleteWorkspaceMsTeamsIntegrationMutation,
   DeleteWorkspaceMsTeamsIntegrationMutationVariables,
   DeleteWorkspaceSlackChannelIntegrationMutation,
@@ -1490,9 +1535,18 @@ import type {
   KnowledgeGapQueryVariables,
   KnowledgeGapsQuery,
   KnowledgeGapsQueryVariables,
+  KnowledgeSearchResultFieldsFragment,
   KnowledgeSourceCitationFieldsFragment,
   KnowledgeSourceCitationsByThreadQuery,
   KnowledgeSourceCitationsByThreadQueryVariables,
+  KnowledgeSourceCollectionFieldsFragment,
+  KnowledgeSourceCollectionItemsQuery,
+  KnowledgeSourceCollectionItemsQueryVariables,
+  KnowledgeSourceCollectionQuery,
+  KnowledgeSourceCollectionQueryVariables,
+  KnowledgeSourceCollectionsQuery,
+  KnowledgeSourceCollectionsQueryVariables,
+  KnowledgeSourceHelpCenterFieldsFragment,
   KnowledgeSourceQuery,
   KnowledgeSourceQueryVariables,
   KnowledgeSourceSitemapFieldsFragment,
@@ -1707,6 +1761,8 @@ import type {
   SearchCompaniesQueryVariables,
   SearchCustomersQuery,
   SearchCustomersQueryVariables,
+  SearchKnowledgeQuery,
+  SearchKnowledgeQueryVariables,
   SearchKnowledgeSourcesQuery,
   SearchKnowledgeSourcesQueryVariables,
   SearchPlainHelpCenterQuery,
@@ -1756,8 +1812,14 @@ import type {
   SetCustomerAccountsMutationVariables,
   SetCustomerTenantsMutation,
   SetCustomerTenantsMutationVariables,
+  SetDiscussionSuggestedPromptsMutation,
+  SetDiscussionSuggestedPromptsMutationVariables,
   SetDiscussionTitleMutation,
   SetDiscussionTitleMutationVariables,
+  SetMyAgentSuggestedPromptsMutation,
+  SetMyAgentSuggestedPromptsMutationVariables,
+  SetServiceAuthorizationCredentialsMutation,
+  SetServiceAuthorizationCredentialsMutationVariables,
   SetSlackAutoJoinRulesMutation,
   SetSlackAutoJoinRulesMutationVariables,
   SettingQuery,
@@ -2028,6 +2090,8 @@ import type {
   UpdateCompanyTierMutationVariables,
   UpdateConnectedDiscordChannelMutation,
   UpdateConnectedDiscordChannelMutationVariables,
+  UpdateConnectedMsTeamsChannelMutation,
+  UpdateConnectedMsTeamsChannelMutationVariables,
   UpdateConnectedSlackChannelMutation,
   UpdateConnectedSlackChannelMutationVariables,
   UpdateCustomRoleMutation,
@@ -2182,6 +2246,8 @@ import type {
   UpsertTenantMutationVariables,
   UpsertThreadFieldMutation,
   UpsertThreadFieldMutationVariables,
+  UpsertWorkflowMutation,
+  UpsertWorkflowMutationVariables,
   UserActorFieldsFragment,
   UserAuthDiscordChannelInstallationInfoQuery,
   UserAuthDiscordChannelInstallationInfoQueryVariables,
@@ -2233,6 +2299,7 @@ import type {
   WebhookVersionsQuery,
   WebhookVersionsQueryVariables,
   WorkOsConfigurationQuery,
+  WorkOsHubConnectFieldsFragment,
   WorkOsHubConnectIncomingQuery,
   WorkOsHubConnectQuery,
   WorkOsHubConnectStatusConnectedFieldsFragment,
@@ -2305,6 +2372,11 @@ import type {
   WorkspaceLinearInstallationInfoQuery,
   WorkspaceLinearInstallationInfoQueryVariables,
   WorkspaceLinearIntegrationFieldsFragment,
+  WorkspaceMsTeamsChannelIntegrationFieldsFragment,
+  WorkspaceMsTeamsChannelIntegrationQuery,
+  WorkspaceMsTeamsChannelIntegrationQueryVariables,
+  WorkspaceMsTeamsChannelIntegrationsQuery,
+  WorkspaceMsTeamsChannelIntegrationsQueryVariables,
   WorkspaceMsTeamsInstallationInfoQuery,
   WorkspaceMsTeamsInstallationInfoQueryVariables,
   WorkspaceMsTeamsIntegrationFieldsFragment,
@@ -3740,6 +3812,24 @@ export class BulkDeleteThreadLinkResultModel {
   }
 }
 
+export class BulkUpdateConnectedMSTeamsChannelResultModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: BulkUpdateConnectedMsTeamsChannelResultFieldsFragment;
+  public readonly __typename = "BulkUpdateConnectedMSTeamsChannelResult" as const;
+
+  public readonly connectedMSTeamsChannel: BulkUpdateConnectedMsTeamsChannelResultFieldsFragment["connectedMSTeamsChannel"];
+  public readonly connectedMSTeamsChannelId: BulkUpdateConnectedMsTeamsChannelResultFieldsFragment["connectedMSTeamsChannelId"];
+  public readonly error: BulkUpdateConnectedMsTeamsChannelResultFieldsFragment["error"];
+
+  constructor(client: PlainGraphQLClient, data: BulkUpdateConnectedMsTeamsChannelResultFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.connectedMSTeamsChannel = data.connectedMSTeamsChannel;
+    this.connectedMSTeamsChannelId = data.connectedMSTeamsChannelId;
+    this.error = data.error;
+  }
+}
+
 export class BulkUpdateConnectedSlackChannelResultModel {
   protected _client: PlainGraphQLClient;
   protected _data: BulkUpdateConnectedSlackChannelResultFieldsFragment;
@@ -4567,9 +4657,13 @@ export class ConnectedMSTeamsChannelModel {
   protected _data: ConnectedMsTeamsChannelFieldsFragment;
   public readonly __typename = "ConnectedMSTeamsChannel" as const;
 
+  public readonly channelType: ConnectedMsTeamsChannelFieldsFragment["channelType"];
   public readonly createdAt: ConnectedMsTeamsChannelFieldsFragment["createdAt"];
+  public readonly graphSubscriptionProblem: ConnectedMsTeamsChannelFieldsFragment["graphSubscriptionProblem"];
   public readonly id: ConnectedMsTeamsChannelFieldsFragment["id"];
   public readonly inaccessibleSince: ConnectedMsTeamsChannelFieldsFragment["inaccessibleSince"];
+  public readonly isEnabled: ConnectedMsTeamsChannelFieldsFragment["isEnabled"];
+  public readonly membershipType: ConnectedMsTeamsChannelFieldsFragment["membershipType"];
   public readonly msTeamsChannelId: ConnectedMsTeamsChannelFieldsFragment["msTeamsChannelId"];
   public readonly msTeamsTeamId: ConnectedMsTeamsChannelFieldsFragment["msTeamsTeamId"];
   public readonly msTeamsTenantId: ConnectedMsTeamsChannelFieldsFragment["msTeamsTenantId"];
@@ -4583,9 +4677,13 @@ export class ConnectedMSTeamsChannelModel {
   constructor(client: PlainGraphQLClient, data: ConnectedMsTeamsChannelFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.channelType = data.channelType;
     this.createdAt = data.createdAt;
+    this.graphSubscriptionProblem = data.graphSubscriptionProblem;
     this.id = data.id;
     this.inaccessibleSince = data.inaccessibleSince;
+    this.isEnabled = data.isEnabled;
+    this.membershipType = data.membershipType;
     this.msTeamsChannelId = data.msTeamsChannelId;
     this.msTeamsTeamId = data.msTeamsTeamId;
     this.msTeamsTenantId = data.msTeamsTenantId;
@@ -6639,6 +6737,7 @@ export class HelpCenterModel {
   public readonly __typename = "HelpCenter" as const;
 
   public readonly access: HelpCenterFieldsFragment["access"];
+  public readonly aiAccess: HelpCenterFieldsFragment["aiAccess"];
   public readonly aiHumanHandoffButtonLabel: HelpCenterFieldsFragment["aiHumanHandoffButtonLabel"];
   public readonly aiNoAnswerMessage: HelpCenterFieldsFragment["aiNoAnswerMessage"];
   public readonly articleCopyOptions: HelpCenterFieldsFragment["articleCopyOptions"];
@@ -6670,6 +6769,7 @@ export class HelpCenterModel {
     this._client = client;
     this._data = data;
     this.access = data.access;
+    this.aiAccess = data.aiAccess;
     this.aiHumanHandoffButtonLabel = data.aiHumanHandoffButtonLabel;
     this.aiNoAnswerMessage = data.aiNoAnswerMessage;
     this.articleCopyOptions = data.articleCopyOptions;
@@ -7198,6 +7298,7 @@ export class ImportJobModel {
 
   public readonly completedAt: ImportJobFieldsFragment["completedAt"];
   public readonly id: ImportJobFieldsFragment["id"];
+  public readonly importJobDefinition: ImportJobFieldsFragment["importJobDefinition"];
   public readonly importRuns: ImportJobFieldsFragment["importRuns"];
   public readonly startedAt: ImportJobFieldsFragment["startedAt"];
   public readonly status: ImportJobFieldsFragment["status"];
@@ -7207,6 +7308,7 @@ export class ImportJobModel {
     this._data = data;
     this.completedAt = data.completedAt;
     this.id = data.id;
+    this.importJobDefinition = data.importJobDefinition;
     this.importRuns = data.importRuns;
     this.startedAt = data.startedAt;
     this.status = data.status;
@@ -7224,6 +7326,7 @@ export class ImportJobDefinitionModel {
   public readonly id: ImportJobDefinitionFieldsFragment["id"];
   public readonly metadata: ImportJobDefinitionFieldsFragment["metadata"];
   public readonly mode: ImportJobDefinitionFieldsFragment["mode"];
+  public readonly threadFilters: ImportJobDefinitionFieldsFragment["threadFilters"];
   public readonly updatedAt: ImportJobDefinitionFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -7237,6 +7340,7 @@ export class ImportJobDefinitionModel {
     this.id = data.id;
     this.metadata = data.metadata;
     this.mode = data.mode;
+    this.threadFilters = data.threadFilters;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -7714,7 +7818,6 @@ export class KnowledgeCollectionItemModel {
   public readonly __typename = "KnowledgeCollectionItem" as const;
 
   public readonly approvedAt: KnowledgeCollectionItemFieldsFragment["approvedAt"];
-  public readonly collection: KnowledgeCollectionItemFieldsFragment["collection"];
   public readonly createdAt: KnowledgeCollectionItemFieldsFragment["createdAt"];
   public readonly id: KnowledgeCollectionItemFieldsFragment["id"];
   public readonly markdown: KnowledgeCollectionItemFieldsFragment["markdown"];
@@ -7732,7 +7835,6 @@ export class KnowledgeCollectionItemModel {
     this._client = client;
     this._data = data;
     this.approvedAt = data.approvedAt;
-    this.collection = data.collection;
     this.createdAt = data.createdAt;
     this.id = data.id;
     this.markdown = data.markdown;
@@ -7773,6 +7875,15 @@ export class KnowledgeCollectionItemModel {
       default: return data.updatedBy as any;
     }
   })();
+  }
+
+  public get collection(): Promise<KnowledgeSourceCollectionModel | undefined> {
+    const id = this._data.collection?.id;
+    if (!id) return Promise.resolve(undefined);
+    return this._client.request<KnowledgeSourceCollectionQuery, KnowledgeSourceCollectionQueryVariables>(
+      KnowledgeSourceCollectionDocument,
+      { knowledgeSourceCollectionId: id } as KnowledgeSourceCollectionQueryVariables
+    ).then(r => r.knowledgeSourceCollection ? new KnowledgeSourceCollectionModel(this._client, r.knowledgeSourceCollection) : undefined);
   }
 
   async knowledgeGaps(variables?: Omit<KnowledgeCollectionItemKnowledgeGapsQueryVariables, "knowledgeCollectionItemId">): Promise<PlainConnection<KnowledgeGapModel>> {
@@ -7881,6 +7992,29 @@ export class KnowledgeGapNotificationDetailModel {
   }
 }
 
+export class KnowledgeSearchResultModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: KnowledgeSearchResultFieldsFragment;
+  public readonly __typename = "KnowledgeSearchResult" as const;
+
+  public readonly content: KnowledgeSearchResultFieldsFragment["content"];
+  public readonly document: HelpCenterArticleDocumentModel | IndexedDocumentModel | KnowledgeCollectionItemModel;
+
+  constructor(client: PlainGraphQLClient, data: KnowledgeSearchResultFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.content = data.content;
+    this.document = (() => {
+    switch ((data.document as any).__typename) {
+      case "HelpCenterArticleDocument": return new HelpCenterArticleDocumentModel(client, data.document as any);
+      case "IndexedDocument": return new IndexedDocumentModel(client, data.document as any);
+      case "KnowledgeCollectionItem": return new KnowledgeCollectionItemModel(client, data.document as any);
+      default: return data.document as any;
+    }
+  })();
+  }
+}
+
 export class KnowledgeSourceCitationModel {
   protected _client: PlainGraphQLClient;
   protected _data: KnowledgeSourceCitationFieldsFragment;
@@ -7909,6 +8043,107 @@ export class KnowledgeSourceCitationModel {
       default: return data.document as any;
     }
   })() : null;
+  }
+}
+
+export class KnowledgeSourceCollectionModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: KnowledgeSourceCollectionFieldsFragment;
+  public readonly __typename = "KnowledgeSourceCollection" as const;
+
+  public readonly createdAt: KnowledgeSourceCollectionFieldsFragment["createdAt"];
+  public readonly id: KnowledgeSourceCollectionFieldsFragment["id"];
+  public readonly type: KnowledgeSourceCollectionFieldsFragment["type"];
+  public readonly updatedAt: KnowledgeSourceCollectionFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: KnowledgeSourceCollectionFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.type = data.type;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+
+  async items(variables?: Omit<KnowledgeSourceCollectionItemsQueryVariables, "knowledgeSourceCollectionId">): Promise<PlainConnection<KnowledgeCollectionItemModel>> {
+    const allVars = { ...variables, knowledgeSourceCollectionId: this.id } as KnowledgeSourceCollectionItemsQueryVariables;
+    const response = await this._client.request<KnowledgeSourceCollectionItemsQuery, KnowledgeSourceCollectionItemsQueryVariables>(
+      KnowledgeSourceCollectionItemsDocument, allVars
+    );
+    const parent = response.knowledgeSourceCollection;
+    if (!parent) throw new Error("knowledgeSourceCollection not found");
+    const conn = parent.items;
+    return new PlainConnection<KnowledgeCollectionItemModel>({
+      nodes: conn.edges.map(e => new KnowledgeCollectionItemModel(this._client, e.node)),
+      pageInfo: conn.pageInfo,
+      totalCount: conn.totalCount,
+      fetch: (cursor) => this.items(paginationVariables(variables, cursor)),
+    });
+  }
+}
+
+export class KnowledgeSourceHelpCenterModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: KnowledgeSourceHelpCenterFieldsFragment;
+  public readonly __typename = "KnowledgeSourceHelpCenter" as const;
+
+  public readonly createdAt: KnowledgeSourceHelpCenterFieldsFragment["createdAt"];
+  public readonly id: KnowledgeSourceHelpCenterFieldsFragment["id"];
+  public readonly type: KnowledgeSourceHelpCenterFieldsFragment["type"];
+  public readonly updatedAt: KnowledgeSourceHelpCenterFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: KnowledgeSourceHelpCenterFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.type = data.type;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+
+  public get helpCenter(): Promise<HelpCenterModel | undefined> {
+    const id = this._data.helpCenter?.id;
+    if (!id) return Promise.resolve(undefined);
+    return this._client.request<HelpCenterQuery, HelpCenterQueryVariables>(
+      HelpCenterDocument,
+      { id: id } as HelpCenterQueryVariables
+    ).then(r => r.helpCenter ? new HelpCenterModel(this._client, r.helpCenter) : undefined);
   }
 }
 
@@ -8233,6 +8468,7 @@ export class MachineUserModel {
   public readonly isCustomAgent: MachineUserFieldsFragment["isCustomAgent"];
   public readonly isDeleted: MachineUserFieldsFragment["isDeleted"];
   public readonly publicName: MachineUserFieldsFragment["publicName"];
+  public readonly suggestedPrompts: MachineUserFieldsFragment["suggestedPrompts"];
   public readonly type: MachineUserFieldsFragment["type"];
   public readonly updatedAt: MachineUserFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -8252,6 +8488,7 @@ export class MachineUserModel {
     this.isCustomAgent = data.isCustomAgent;
     this.isDeleted = data.isDeleted;
     this.publicName = data.publicName;
+    this.suggestedPrompts = data.suggestedPrompts;
     this.type = data.type;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
@@ -10803,6 +11040,7 @@ export class ThreadDiscussionModel {
   public readonly sourcePageLink: ThreadDiscussionFieldsFragment["sourcePageLink"];
   public readonly sourceType: ThreadDiscussionFieldsFragment["sourceType"];
   public readonly status: ThreadDiscussionFieldsFragment["status"];
+  public readonly suggestedPrompts: ThreadDiscussionFieldsFragment["suggestedPrompts"];
   public readonly threadId: ThreadDiscussionFieldsFragment["threadId"];
   public readonly title: ThreadDiscussionFieldsFragment["title"];
   /** @deprecated Use channelDetails instead */
@@ -10836,6 +11074,7 @@ export class ThreadDiscussionModel {
     this.sourcePageLink = data.sourcePageLink;
     this.sourceType = data.sourceType;
     this.status = data.status;
+    this.suggestedPrompts = data.suggestedPrompts;
     this.threadId = data.threadId;
     this.title = data.title;
     this.type = data.type;
@@ -12894,6 +13133,8 @@ export class WorkflowModel {
   public readonly sourceTemplateId: WorkflowFieldsFragment["sourceTemplateId"];
   public readonly startStepId: WorkflowFieldsFragment["startStepId"];
   public readonly trigger: WorkflowFieldsFragment["trigger"];
+  public readonly triggerDetails: WorkflowFieldsFragment["triggerDetails"];
+  public readonly triggerDetailsJson: WorkflowFieldsFragment["triggerDetailsJson"];
   public readonly updatedAt: WorkflowFieldsFragment["updatedAt"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly publishedBy: (MachineUserActorModel | SystemActorModel | UserActorModel) | null;
@@ -12918,6 +13159,8 @@ export class WorkflowModel {
     this.sourceTemplateId = data.sourceTemplateId;
     this.startStepId = data.startStepId;
     this.trigger = data.trigger;
+    this.triggerDetails = data.triggerDetails;
+    this.triggerDetailsJson = data.triggerDetailsJson;
     this.updatedAt = data.updatedAt;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -13100,6 +13343,7 @@ export class WorkflowShareLinkModel {
   public readonly startStepId: WorkflowShareLinkFieldsFragment["startStepId"];
   public readonly steps: WorkflowShareLinkFieldsFragment["steps"];
   public readonly trigger: WorkflowShareLinkFieldsFragment["trigger"];
+  public readonly triggerDetails: WorkflowShareLinkFieldsFragment["triggerDetails"];
 
   constructor(client: PlainGraphQLClient, data: WorkflowShareLinkFieldsFragment) {
     this._client = client;
@@ -13108,6 +13352,7 @@ export class WorkflowShareLinkModel {
     this.startStepId = data.startStepId;
     this.steps = data.steps;
     this.trigger = data.trigger;
+    this.triggerDetails = data.triggerDetails;
   }
 }
 
@@ -13117,6 +13362,7 @@ export class WorkflowStepModel {
   public readonly __typename = "WorkflowStep" as const;
 
   public readonly createdAt: WorkflowStepFieldsFragment["createdAt"];
+  public readonly detailsJson: WorkflowStepFieldsFragment["detailsJson"];
   public readonly id: WorkflowStepFieldsFragment["id"];
   public readonly key: WorkflowStepFieldsFragment["key"];
   public readonly name: WorkflowStepFieldsFragment["name"];
@@ -13134,6 +13380,7 @@ export class WorkflowStepModel {
     this._client = client;
     this._data = data;
     this.createdAt = data.createdAt;
+    this.detailsJson = data.detailsJson;
     this.id = data.id;
     this.key = data.key;
     this.name = data.name;
@@ -13221,6 +13468,30 @@ export class WorkflowTemplateGalleryItemModel {
   }
 }
 
+export class WorkOSHubConnectModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkOsHubConnectFieldsFragment;
+  public readonly __typename = "WorkOSHubConnect" as const;
+
+  public readonly availableHubs: WorkOsHubConnectFieldsFragment["availableHubs"];
+  public readonly status: WorkOSHubConnectStatusConnectedModel | WorkOSHubConnectStatusConnectingModel | WorkOSHubConnectStatusFailedModel | WorkOSHubConnectStatusNotConnectedModel;
+
+  constructor(client: PlainGraphQLClient, data: WorkOsHubConnectFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.availableHubs = data.availableHubs;
+    this.status = (() => {
+    switch ((data.status as any).__typename) {
+      case "WorkOSHubConnectStatusConnected": return new WorkOSHubConnectStatusConnectedModel(client, data.status as any);
+      case "WorkOSHubConnectStatusConnecting": return new WorkOSHubConnectStatusConnectingModel(client, data.status as any);
+      case "WorkOSHubConnectStatusFailed": return new WorkOSHubConnectStatusFailedModel(client, data.status as any);
+      case "WorkOSHubConnectStatusNotConnected": return new WorkOSHubConnectStatusNotConnectedModel(client, data.status as any);
+      default: return data.status as any;
+    }
+  })();
+  }
+}
+
 export class WorkOSHubConnectStatusConnectedModel {
   protected _client: PlainGraphQLClient;
   protected _data: WorkOsHubConnectStatusConnectedFieldsFragment;
@@ -13289,12 +13560,14 @@ export class WorkOSHubMembershipModel {
   public readonly __typename = "WorkOSHubMembership" as const;
 
   public readonly members: WorkOsHubMembershipFieldsFragment["members"];
+  public readonly otherRegionMembers: WorkOsHubMembershipFieldsFragment["otherRegionMembers"];
   public readonly owner: WorkOsHubMembershipFieldsFragment["owner"];
 
   constructor(client: PlainGraphQLClient, data: WorkOsHubMembershipFieldsFragment) {
     this._client = client;
     this._data = data;
     this.members = data.members;
+    this.otherRegionMembers = data.otherRegionMembers;
     this.owner = data.owner;
   }
 }
@@ -13704,11 +13977,52 @@ export class WorkspaceLinearIntegrationModel {
   }
 }
 
+export class WorkspaceMSTeamsChannelIntegrationModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: WorkspaceMsTeamsChannelIntegrationFieldsFragment;
+  public readonly __typename = "WorkspaceMSTeamsChannelIntegration" as const;
+
+  public readonly connectedMSTeamsChannelId: WorkspaceMsTeamsChannelIntegrationFieldsFragment["connectedMSTeamsChannelId"];
+  public readonly createdAt: WorkspaceMsTeamsChannelIntegrationFieldsFragment["createdAt"];
+  public readonly id: WorkspaceMsTeamsChannelIntegrationFieldsFragment["id"];
+  public readonly name: WorkspaceMsTeamsChannelIntegrationFieldsFragment["name"];
+  public readonly updatedAt: WorkspaceMsTeamsChannelIntegrationFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: WorkspaceMsTeamsChannelIntegrationFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.connectedMSTeamsChannelId = data.connectedMSTeamsChannelId;
+    this.createdAt = data.createdAt;
+    this.id = data.id;
+    this.name = data.name;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+}
+
 export class WorkspaceMSTeamsIntegrationModel {
   protected _client: PlainGraphQLClient;
   protected _data: WorkspaceMsTeamsIntegrationFieldsFragment;
   public readonly __typename = "WorkspaceMSTeamsIntegration" as const;
 
+  public readonly channelSubscriptionProblem: WorkspaceMsTeamsIntegrationFieldsFragment["channelSubscriptionProblem"];
   public readonly createdAt: WorkspaceMsTeamsIntegrationFieldsFragment["createdAt"];
   public readonly id: WorkspaceMsTeamsIntegrationFieldsFragment["id"];
   public readonly isReinstallRequired: WorkspaceMsTeamsIntegrationFieldsFragment["isReinstallRequired"];
@@ -13720,6 +14034,7 @@ export class WorkspaceMSTeamsIntegrationModel {
   constructor(client: PlainGraphQLClient, data: WorkspaceMsTeamsIntegrationFieldsFragment) {
     this._client = client;
     this._data = data;
+    this.channelSubscriptionProblem = data.channelSubscriptionProblem;
     this.createdAt = data.createdAt;
     this.id = data.id;
     this.isReinstallRequired = data.isReinstallRequired;
@@ -13957,6 +14272,7 @@ export interface PlainSdkQueries {
   company(variables: CompanyQueryVariables): Promise<CompanyModel>;
   connectedAgentTemplates(): Promise<ConnectedAgentTemplateModel[]>;
   connectedDiscordChannels(variables: ConnectedDiscordChannelsQueryVariables): Promise<PlainConnection<ConnectedDiscordChannelModel>>;
+  connectedMSTeamsChannelIngestionSettings(variables: ConnectedMsTeamsChannelIngestionSettingsQueryVariables): Promise<NonNullable<ConnectedMsTeamsChannelIngestionSettingsQuery["connectedMSTeamsChannelIngestionSettings"]>>;
   connectedMSTeamsChannels(variables: ConnectedMsTeamsChannelsQueryVariables): Promise<PlainConnection<ConnectedMSTeamsChannelModel>>;
   connectedSlackChannel(variables: ConnectedSlackChannelQueryVariables): Promise<ConnectedSlackChannelModel>;
   connectedSlackChannelIngestionSettings(variables: ConnectedSlackChannelIngestionSettingsQueryVariables): Promise<NonNullable<ConnectedSlackChannelIngestionSettingsQuery["connectedSlackChannelIngestionSettings"]>>;
@@ -14016,6 +14332,8 @@ export interface PlainSdkQueries {
   knowledgeGaps(variables: KnowledgeGapsQueryVariables): Promise<PlainConnection<KnowledgeGapModel>>;
   knowledgeSource(variables: KnowledgeSourceQueryVariables): Promise<NonNullable<KnowledgeSourceQuery["knowledgeSource"]>>;
   knowledgeSourceCitationsByThread(variables: KnowledgeSourceCitationsByThreadQueryVariables): Promise<KnowledgeSourceCitationModel[]>;
+  knowledgeSourceCollection(variables: KnowledgeSourceCollectionQueryVariables): Promise<KnowledgeSourceCollectionModel>;
+  knowledgeSourceCollections(variables: KnowledgeSourceCollectionsQueryVariables): Promise<PlainConnection<KnowledgeSourceCollectionModel>>;
   knowledgeSources(variables: KnowledgeSourcesQueryVariables): Promise<KnowledgeSourcesQuery["knowledgeSources"]>;
   labelType(variables: LabelTypeQueryVariables): Promise<LabelTypeModel>;
   labelTypeByExternalId(variables: LabelTypeByExternalIdQueryVariables): Promise<LabelTypeModel>;
@@ -14064,6 +14382,8 @@ export interface PlainSdkQueries {
   /** @deprecated Use searchAccounts instead */
   searchCompanies(variables: SearchCompaniesQueryVariables): Promise<SearchCompaniesQuery["searchCompanies"]>;
   searchCustomers(variables: SearchCustomersQueryVariables): Promise<PlainConnection<CustomerModel>>;
+  searchKnowledge(variables: SearchKnowledgeQueryVariables): Promise<KnowledgeSearchResultModel[]>;
+  /** @deprecated Use searchKnowledge. */
   searchKnowledgeSources(variables: SearchKnowledgeSourcesQueryVariables): Promise<SearchKnowledgeSourcesQuery["searchKnowledgeSources"]>;
   searchPlainHelpCenter(variables: SearchPlainHelpCenterQueryVariables): Promise<SearchPlainHelpCenterQuery["searchPlainHelpCenter"]>;
   searchSlackUsers(variables: SearchSlackUsersQueryVariables): Promise<PlainConnection<SlackUserModel>>;
@@ -14150,7 +14470,7 @@ export interface PlainSdkQueries {
   webhookTargets(variables: WebhookTargetsQueryVariables): Promise<PlainConnection<WebhookTargetModel>>;
   webhookVersions(variables: WebhookVersionsQueryVariables): Promise<WebhookVersionsQuery["webhookVersions"]>;
   workOSConfiguration(): Promise<NonNullable<WorkOsConfigurationQuery["workOSConfiguration"]>>;
-  workOSHubConnect(): Promise<WorkOsHubConnectQuery["workOSHubConnect"]>;
+  workOSHubConnect(): Promise<WorkOSHubConnectModel>;
   workOSHubConnectIncoming(): Promise<NonNullable<WorkOsHubConnectIncomingQuery["workOSHubConnectIncoming"]>>;
   workOSHubMembership(): Promise<WorkOSHubMembershipModel>;
   workflow(variables: WorkflowQueryVariables): Promise<WorkflowModel>;
@@ -14179,6 +14499,8 @@ export interface PlainSdkQueries {
   workspaceHmac(): Promise<WorkspaceHmacModel>;
   workspaceInvites(variables: WorkspaceInvitesQueryVariables): Promise<PlainConnection<WorkspaceInviteModel>>;
   workspaceLinearInstallationInfo(variables: WorkspaceLinearInstallationInfoQueryVariables): Promise<WorkspaceLinearInstallationInfoQuery["workspaceLinearInstallationInfo"]>;
+  workspaceMSTeamsChannelIntegration(variables: WorkspaceMsTeamsChannelIntegrationQueryVariables): Promise<WorkspaceMSTeamsChannelIntegrationModel>;
+  workspaceMSTeamsChannelIntegrations(variables: WorkspaceMsTeamsChannelIntegrationsQueryVariables): Promise<PlainConnection<WorkspaceMSTeamsChannelIntegrationModel>>;
   workspaceMSTeamsInstallationInfo(variables: WorkspaceMsTeamsInstallationInfoQueryVariables): Promise<WorkspaceMsTeamsInstallationInfoQuery["workspaceMSTeamsInstallationInfo"]>;
   workspaceMSTeamsIntegration(): Promise<WorkspaceMSTeamsIntegrationModel>;
   workspaceSetup(): Promise<WorkspaceSetupModel>;
@@ -14213,15 +14535,22 @@ export interface PlainSdkMutations {
   assignRoleToUsers(variables: AssignRoleToUsersMutationVariables): Promise<AssignRoleToUsersMutation["assignRoleToUsers"]>;
   assignRolesToUser(variables: AssignRolesToUserMutationVariables): Promise<AssignRolesToUserMutation["assignRolesToUser"]>;
   assignThread(variables: AssignThreadMutationVariables): Promise<AssignThreadMutation["assignThread"]>;
+  bulkCreateLabelTypes(variables: BulkCreateLabelTypesMutationVariables): Promise<BulkCreateLabelTypesMutation["bulkCreateLabelTypes"]>;
+  bulkCreateSavedThreadsViews(variables: BulkCreateSavedThreadsViewsMutationVariables): Promise<BulkCreateSavedThreadsViewsMutation["bulkCreateSavedThreadsViews"]>;
+  bulkCreateSnippets(variables: BulkCreateSnippetsMutationVariables): Promise<BulkCreateSnippetsMutation["bulkCreateSnippets"]>;
+  bulkCreateThreadFieldSchemas(variables: BulkCreateThreadFieldSchemasMutationVariables): Promise<BulkCreateThreadFieldSchemasMutation["bulkCreateThreadFieldSchemas"]>;
   bulkCreateThreadLinks(variables: BulkCreateThreadLinksMutationVariables): Promise<BulkCreateThreadLinksMutation["bulkCreateThreadLinks"]>;
   bulkDeleteThreadLinks(variables: BulkDeleteThreadLinksMutationVariables): Promise<BulkDeleteThreadLinksMutation["bulkDeleteThreadLinks"]>;
   bulkJoinSlackChannels(variables: BulkJoinSlackChannelsMutationVariables): Promise<BulkJoinSlackChannelsMutation["bulkJoinSlackChannels"]>;
+  bulkUpdateConnectedMSTeamsChannels(variables: BulkUpdateConnectedMsTeamsChannelsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelsMutation["bulkUpdateConnectedMSTeamsChannels"]>;
   bulkUpdateConnectedSlackChannels(variables: BulkUpdateConnectedSlackChannelsMutationVariables): Promise<BulkUpdateConnectedSlackChannelsMutation["bulkUpdateConnectedSlackChannels"]>;
   bulkUpdateSlackChannelSettings(variables: BulkUpdateSlackChannelSettingsMutationVariables): Promise<BulkUpdateSlackChannelSettingsMutation["bulkUpdateSlackChannelSettings"]>;
+  bulkUpsertHelpCenterArticles(variables: BulkUpsertHelpCenterArticlesMutationVariables): Promise<BulkUpsertHelpCenterArticlesMutation["bulkUpsertHelpCenterArticles"]>;
   bulkUpsertThreadFields(variables: BulkUpsertThreadFieldsMutationVariables): Promise<BulkUpsertThreadFieldsMutation["bulkUpsertThreadFields"]>;
   bulkUpsertWorkflowSteps(variables: BulkUpsertWorkflowStepsMutationVariables): Promise<BulkUpsertWorkflowStepsMutation["bulkUpsertWorkflowSteps"]>;
   calculateRoleChangeCost(variables: CalculateRoleChangeCostMutationVariables): Promise<CalculateRoleChangeCostMutation["calculateRoleChangeCost"]>;
   cancelHyperlineSubscription(): Promise<CancelHyperlineSubscriptionMutation["cancelHyperlineSubscription"]>;
+  cancelImportJob(variables: CancelImportJobMutationVariables): Promise<CancelImportJobMutation["cancelImportJob"]>;
   cancelPendingWorkflowExecutions(variables: CancelPendingWorkflowExecutionsMutationVariables): Promise<CancelPendingWorkflowExecutionsMutation["cancelPendingWorkflowExecutions"]>;
   cancelWorkOSHubConnect(): Promise<CancelWorkOsHubConnectMutation["cancelWorkOSHubConnect"]>;
   cancelWorkflowExecution(variables: CancelWorkflowExecutionMutationVariables): Promise<CancelWorkflowExecutionMutation["cancelWorkflowExecution"]>;
@@ -14266,6 +14595,7 @@ export interface PlainSdkMutations {
   createHyperlineBillingPortalSession(): Promise<CreateHyperlineBillingPortalSessionMutation["createHyperlineBillingPortalSession"]>;
   createHyperlineCheckoutSession(variables: CreateHyperlineCheckoutSessionMutationVariables): Promise<CreateHyperlineCheckoutSessionMutation["createHyperlineCheckoutSession"]>;
   createHyperlineComponentsAuthToken(): Promise<CreateHyperlineComponentsAuthTokenMutation["createHyperlineComponentsAuthToken"]>;
+  createImportJob(variables: CreateImportJobMutationVariables): Promise<CreateImportJobMutation["createImportJob"]>;
   createImportSync(variables: CreateImportSyncMutationVariables): Promise<CreateImportSyncMutation["createImportSync"]>;
   createIndexedDocument(variables: CreateIndexedDocumentMutationVariables): Promise<CreateIndexedDocumentMutation["createIndexedDocument"]>;
   createIssueTrackerIssue(variables: CreateIssueTrackerIssueMutationVariables): Promise<CreateIssueTrackerIssueMutation["createIssueTrackerIssue"]>;
@@ -14316,6 +14646,7 @@ export interface PlainSdkMutations {
   createWorkspaceEmailDomainSettings(variables: CreateWorkspaceEmailDomainSettingsMutationVariables): Promise<CreateWorkspaceEmailDomainSettingsMutation["createWorkspaceEmailDomainSettings"]>;
   createWorkspaceFileDownloadUrl(variables: CreateWorkspaceFileDownloadUrlMutationVariables): Promise<CreateWorkspaceFileDownloadUrlMutation["createWorkspaceFileDownloadUrl"]>;
   createWorkspaceFileUploadUrl(variables: CreateWorkspaceFileUploadUrlMutationVariables): Promise<CreateWorkspaceFileUploadUrlMutation["createWorkspaceFileUploadUrl"]>;
+  createWorkspaceMSTeamsChannelIntegration(variables: CreateWorkspaceMsTeamsChannelIntegrationMutationVariables): Promise<CreateWorkspaceMsTeamsChannelIntegrationMutation["createWorkspaceMSTeamsChannelIntegration"]>;
   createWorkspaceMSTeamsIntegration(variables: CreateWorkspaceMsTeamsIntegrationMutationVariables): Promise<CreateWorkspaceMsTeamsIntegrationMutation["createWorkspaceMSTeamsIntegration"]>;
   createWorkspaceSlackChannelIntegration(variables: CreateWorkspaceSlackChannelIntegrationMutationVariables): Promise<CreateWorkspaceSlackChannelIntegrationMutation["createWorkspaceSlackChannelIntegration"]>;
   createWorkspaceSlackIntegration(variables: CreateWorkspaceSlackIntegrationMutationVariables): Promise<CreateWorkspaceSlackIntegrationMutation["createWorkspaceSlackIntegration"]>;
@@ -14401,6 +14732,7 @@ export interface PlainSdkMutations {
   deleteWorkspaceEmailDomainSettings(): Promise<DeleteWorkspaceEmailDomainSettingsMutation["deleteWorkspaceEmailDomainSettings"]>;
   deleteWorkspaceFile(variables: DeleteWorkspaceFileMutationVariables): Promise<DeleteWorkspaceFileMutation["deleteWorkspaceFile"]>;
   deleteWorkspaceInvite(variables: DeleteWorkspaceInviteMutationVariables): Promise<DeleteWorkspaceInviteMutation["deleteWorkspaceInvite"]>;
+  deleteWorkspaceMSTeamsChannelIntegration(variables: DeleteWorkspaceMsTeamsChannelIntegrationMutationVariables): Promise<DeleteWorkspaceMsTeamsChannelIntegrationMutation["deleteWorkspaceMSTeamsChannelIntegration"]>;
   deleteWorkspaceMSTeamsIntegration(variables: DeleteWorkspaceMsTeamsIntegrationMutationVariables): Promise<DeleteWorkspaceMsTeamsIntegrationMutation["deleteWorkspaceMSTeamsIntegration"]>;
   deleteWorkspaceSlackChannelIntegration(variables: DeleteWorkspaceSlackChannelIntegrationMutationVariables): Promise<DeleteWorkspaceSlackChannelIntegrationMutation["deleteWorkspaceSlackChannelIntegration"]>;
   deleteWorkspaceSlackIntegration(variables: DeleteWorkspaceSlackIntegrationMutationVariables): Promise<DeleteWorkspaceSlackIntegrationMutation["deleteWorkspaceSlackIntegration"]>;
@@ -14502,7 +14834,10 @@ export interface PlainSdkMutations {
   setCustomerAccounts(variables: SetCustomerAccountsMutationVariables): Promise<SetCustomerAccountsMutation["setCustomerAccounts"]>;
   /** @deprecated Use setCustomerAccounts instead */
   setCustomerTenants(variables: SetCustomerTenantsMutationVariables): Promise<SetCustomerTenantsMutation["setCustomerTenants"]>;
+  setDiscussionSuggestedPrompts(variables: SetDiscussionSuggestedPromptsMutationVariables): Promise<SetDiscussionSuggestedPromptsMutation["setDiscussionSuggestedPrompts"]>;
   setDiscussionTitle(variables: SetDiscussionTitleMutationVariables): Promise<SetDiscussionTitleMutation["setDiscussionTitle"]>;
+  setMyAgentSuggestedPrompts(variables: SetMyAgentSuggestedPromptsMutationVariables): Promise<SetMyAgentSuggestedPromptsMutation["setMyAgentSuggestedPrompts"]>;
+  setServiceAuthorizationCredentials(variables: SetServiceAuthorizationCredentialsMutationVariables): Promise<SetServiceAuthorizationCredentialsMutation["setServiceAuthorizationCredentials"]>;
   setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]>;
   setupAccountFieldSchemaMapping(variables: SetupAccountFieldSchemaMappingMutationVariables): Promise<SetupAccountFieldSchemaMappingMutation["setupAccountFieldSchemaMapping"]>;
   /** @deprecated Use setupAccountFieldSchemaMapping instead */
@@ -14541,6 +14876,7 @@ export interface PlainSdkMutations {
   /** @deprecated Use updateAccountTier instead */
   updateCompanyTier(variables: UpdateCompanyTierMutationVariables): Promise<UpdateCompanyTierMutation["updateCompanyTier"]>;
   updateConnectedDiscordChannel(variables: UpdateConnectedDiscordChannelMutationVariables): Promise<UpdateConnectedDiscordChannelMutation["updateConnectedDiscordChannel"]>;
+  updateConnectedMSTeamsChannel(variables: UpdateConnectedMsTeamsChannelMutationVariables): Promise<UpdateConnectedMsTeamsChannelMutation["updateConnectedMSTeamsChannel"]>;
   updateConnectedSlackChannel(variables: UpdateConnectedSlackChannelMutationVariables): Promise<UpdateConnectedSlackChannelMutation["updateConnectedSlackChannel"]>;
   updateCustomRole(variables: UpdateCustomRoleMutationVariables): Promise<UpdateCustomRoleMutation["updateCustomRole"]>;
   updateCustomerAgentCustomTool(variables: UpdateCustomerAgentCustomToolMutationVariables): Promise<UpdateCustomerAgentCustomToolMutation["updateCustomerAgentCustomTool"]>;
@@ -14627,6 +14963,7 @@ export interface PlainSdkMutations {
   /** @deprecated Use upsertAccountFieldSchema instead */
   upsertTenantFieldSchema(variables: UpsertTenantFieldSchemaMutationVariables): Promise<UpsertTenantFieldSchemaMutation["upsertTenantFieldSchema"]>;
   upsertThreadField(variables: UpsertThreadFieldMutationVariables): Promise<UpsertThreadFieldMutation["upsertThreadField"]>;
+  upsertWorkflow(variables: UpsertWorkflowMutationVariables): Promise<UpsertWorkflowMutation["upsertWorkflow"]>;
   verifyHelpCenterCustomDomainName(variables: VerifyHelpCenterCustomDomainNameMutationVariables): Promise<VerifyHelpCenterCustomDomainNameMutation["verifyHelpCenterCustomDomainName"]>;
   verifyWorkspaceEmailDnsSettings(variables: VerifyWorkspaceEmailDnsSettingsMutationVariables): Promise<VerifyWorkspaceEmailDnsSettingsMutation["verifyWorkspaceEmailDnsSettings"]>;
   verifyWorkspaceEmailForwardingSettings(variables: VerifyWorkspaceEmailForwardingSettingsMutationVariables): Promise<VerifyWorkspaceEmailForwardingSettingsMutation["verifyWorkspaceEmailForwardingSettings"]>;
@@ -15003,6 +15340,16 @@ export class PlainSdk {
         pageInfo: conn.pageInfo,
         fetch: (cursor) => query.connectedDiscordChannels(paginationVariables(variables, cursor) as ConnectedDiscordChannelsQueryVariables),
       });
+    },
+
+    async connectedMSTeamsChannelIngestionSettings(variables: ConnectedMsTeamsChannelIngestionSettingsQueryVariables): Promise<NonNullable<ConnectedMsTeamsChannelIngestionSettingsQuery["connectedMSTeamsChannelIngestionSettings"]>> {
+      const response = await _client.request<ConnectedMsTeamsChannelIngestionSettingsQuery, ConnectedMsTeamsChannelIngestionSettingsQueryVariables>(
+        ConnectedMsTeamsChannelIngestionSettingsDocument, variables
+      );
+      if (!response.connectedMSTeamsChannelIngestionSettings) {
+        throw new Error("connectedMSTeamsChannelIngestionSettings not found");
+      }
+      return response.connectedMSTeamsChannelIngestionSettings;
     },
 
     async connectedMSTeamsChannels(variables: ConnectedMsTeamsChannelsQueryVariables): Promise<PlainConnection<ConnectedMSTeamsChannelModel>> {
@@ -15596,6 +15943,28 @@ export class PlainSdk {
       return (response.knowledgeSourceCitationsByThread ?? []).map(d => new KnowledgeSourceCitationModel(_client, d));
     },
 
+    async knowledgeSourceCollection(variables: KnowledgeSourceCollectionQueryVariables): Promise<KnowledgeSourceCollectionModel> {
+      const response = await _client.request<KnowledgeSourceCollectionQuery, KnowledgeSourceCollectionQueryVariables>(
+        KnowledgeSourceCollectionDocument, variables
+      );
+      if (!response.knowledgeSourceCollection) {
+        throw new Error("knowledgeSourceCollection not found");
+      }
+      return new KnowledgeSourceCollectionModel(_client, response.knowledgeSourceCollection);
+    },
+
+    async knowledgeSourceCollections(variables: KnowledgeSourceCollectionsQueryVariables): Promise<PlainConnection<KnowledgeSourceCollectionModel>> {
+      const response = await _client.request<KnowledgeSourceCollectionsQuery, KnowledgeSourceCollectionsQueryVariables>(
+        KnowledgeSourceCollectionsDocument, variables
+      );
+      const conn = response.knowledgeSourceCollections;
+      return new PlainConnection<KnowledgeSourceCollectionModel>({
+        nodes: conn.edges.map(e => new KnowledgeSourceCollectionModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.knowledgeSourceCollections(paginationVariables(variables, cursor) as KnowledgeSourceCollectionsQueryVariables),
+      });
+    },
+
     async knowledgeSources(variables: KnowledgeSourcesQueryVariables): Promise<KnowledgeSourcesQuery["knowledgeSources"]> {
       const response = await _client.request<KnowledgeSourcesQuery, KnowledgeSourcesQueryVariables>(
         KnowledgeSourcesDocument, variables
@@ -16051,6 +16420,14 @@ export class PlainSdk {
       });
     },
 
+    async searchKnowledge(variables: SearchKnowledgeQueryVariables): Promise<KnowledgeSearchResultModel[]> {
+      const response = await _client.request<SearchKnowledgeQuery, SearchKnowledgeQueryVariables>(
+        SearchKnowledgeDocument, variables
+      );
+      return (response.searchKnowledge ?? []).map(d => new KnowledgeSearchResultModel(_client, d));
+    },
+
+    /** @deprecated Use searchKnowledge. */
     async searchKnowledgeSources(variables: SearchKnowledgeSourcesQueryVariables): Promise<SearchKnowledgeSourcesQuery["searchKnowledgeSources"]> {
       const response = await _client.request<SearchKnowledgeSourcesQuery, SearchKnowledgeSourcesQueryVariables>(
         SearchKnowledgeSourcesDocument, variables
@@ -16836,11 +17213,11 @@ export class PlainSdk {
       return response.workOSConfiguration;
     },
 
-    async workOSHubConnect(): Promise<WorkOsHubConnectQuery["workOSHubConnect"]> {
+    async workOSHubConnect(): Promise<WorkOSHubConnectModel> {
       const response = await _client.request<WorkOsHubConnectQuery, Record<string, never>>(
         WorkOsHubConnectDocument
       );
-      return response.workOSHubConnect;
+      return new WorkOSHubConnectModel(_client, response.workOSHubConnect);
     },
 
     async workOSHubConnectIncoming(): Promise<NonNullable<WorkOsHubConnectIncomingQuery["workOSHubConnectIncoming"]>> {
@@ -17115,6 +17492,28 @@ export class PlainSdk {
       return response.workspaceLinearInstallationInfo;
     },
 
+    async workspaceMSTeamsChannelIntegration(variables: WorkspaceMsTeamsChannelIntegrationQueryVariables): Promise<WorkspaceMSTeamsChannelIntegrationModel> {
+      const response = await _client.request<WorkspaceMsTeamsChannelIntegrationQuery, WorkspaceMsTeamsChannelIntegrationQueryVariables>(
+        WorkspaceMsTeamsChannelIntegrationDocument, variables
+      );
+      if (!response.workspaceMSTeamsChannelIntegration) {
+        throw new Error("workspaceMSTeamsChannelIntegration not found");
+      }
+      return new WorkspaceMSTeamsChannelIntegrationModel(_client, response.workspaceMSTeamsChannelIntegration);
+    },
+
+    async workspaceMSTeamsChannelIntegrations(variables: WorkspaceMsTeamsChannelIntegrationsQueryVariables): Promise<PlainConnection<WorkspaceMSTeamsChannelIntegrationModel>> {
+      const response = await _client.request<WorkspaceMsTeamsChannelIntegrationsQuery, WorkspaceMsTeamsChannelIntegrationsQueryVariables>(
+        WorkspaceMsTeamsChannelIntegrationsDocument, variables
+      );
+      const conn = response.workspaceMSTeamsChannelIntegrations;
+      return new PlainConnection<WorkspaceMSTeamsChannelIntegrationModel>({
+        nodes: conn.edges.map(e => new WorkspaceMSTeamsChannelIntegrationModel(_client, e.node)),
+        pageInfo: conn.pageInfo,
+        fetch: (cursor) => query.workspaceMSTeamsChannelIntegrations(paginationVariables(variables, cursor) as WorkspaceMsTeamsChannelIntegrationsQueryVariables),
+      });
+    },
+
     async workspaceMSTeamsInstallationInfo(variables: WorkspaceMsTeamsInstallationInfoQueryVariables): Promise<WorkspaceMsTeamsInstallationInfoQuery["workspaceMSTeamsInstallationInfo"]> {
       const response = await _client.request<WorkspaceMsTeamsInstallationInfoQuery, WorkspaceMsTeamsInstallationInfoQueryVariables>(
         WorkspaceMsTeamsInstallationInfoDocument, variables
@@ -17351,6 +17750,34 @@ export class PlainSdk {
       return response.assignThread;
     },
 
+    async bulkCreateLabelTypes(variables: BulkCreateLabelTypesMutationVariables): Promise<BulkCreateLabelTypesMutation["bulkCreateLabelTypes"]> {
+      const response = await _client.request<BulkCreateLabelTypesMutation, BulkCreateLabelTypesMutationVariables>(
+        BulkCreateLabelTypesDocument, variables
+      );
+      return response.bulkCreateLabelTypes;
+    },
+
+    async bulkCreateSavedThreadsViews(variables: BulkCreateSavedThreadsViewsMutationVariables): Promise<BulkCreateSavedThreadsViewsMutation["bulkCreateSavedThreadsViews"]> {
+      const response = await _client.request<BulkCreateSavedThreadsViewsMutation, BulkCreateSavedThreadsViewsMutationVariables>(
+        BulkCreateSavedThreadsViewsDocument, variables
+      );
+      return response.bulkCreateSavedThreadsViews;
+    },
+
+    async bulkCreateSnippets(variables: BulkCreateSnippetsMutationVariables): Promise<BulkCreateSnippetsMutation["bulkCreateSnippets"]> {
+      const response = await _client.request<BulkCreateSnippetsMutation, BulkCreateSnippetsMutationVariables>(
+        BulkCreateSnippetsDocument, variables
+      );
+      return response.bulkCreateSnippets;
+    },
+
+    async bulkCreateThreadFieldSchemas(variables: BulkCreateThreadFieldSchemasMutationVariables): Promise<BulkCreateThreadFieldSchemasMutation["bulkCreateThreadFieldSchemas"]> {
+      const response = await _client.request<BulkCreateThreadFieldSchemasMutation, BulkCreateThreadFieldSchemasMutationVariables>(
+        BulkCreateThreadFieldSchemasDocument, variables
+      );
+      return response.bulkCreateThreadFieldSchemas;
+    },
+
     async bulkCreateThreadLinks(variables: BulkCreateThreadLinksMutationVariables): Promise<BulkCreateThreadLinksMutation["bulkCreateThreadLinks"]> {
       const response = await _client.request<BulkCreateThreadLinksMutation, BulkCreateThreadLinksMutationVariables>(
         BulkCreateThreadLinksDocument, variables
@@ -17372,6 +17799,13 @@ export class PlainSdk {
       return response.bulkJoinSlackChannels;
     },
 
+    async bulkUpdateConnectedMSTeamsChannels(variables: BulkUpdateConnectedMsTeamsChannelsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelsMutation["bulkUpdateConnectedMSTeamsChannels"]> {
+      const response = await _client.request<BulkUpdateConnectedMsTeamsChannelsMutation, BulkUpdateConnectedMsTeamsChannelsMutationVariables>(
+        BulkUpdateConnectedMsTeamsChannelsDocument, variables
+      );
+      return response.bulkUpdateConnectedMSTeamsChannels;
+    },
+
     async bulkUpdateConnectedSlackChannels(variables: BulkUpdateConnectedSlackChannelsMutationVariables): Promise<BulkUpdateConnectedSlackChannelsMutation["bulkUpdateConnectedSlackChannels"]> {
       const response = await _client.request<BulkUpdateConnectedSlackChannelsMutation, BulkUpdateConnectedSlackChannelsMutationVariables>(
         BulkUpdateConnectedSlackChannelsDocument, variables
@@ -17384,6 +17818,13 @@ export class PlainSdk {
         BulkUpdateSlackChannelSettingsDocument, variables
       );
       return response.bulkUpdateSlackChannelSettings;
+    },
+
+    async bulkUpsertHelpCenterArticles(variables: BulkUpsertHelpCenterArticlesMutationVariables): Promise<BulkUpsertHelpCenterArticlesMutation["bulkUpsertHelpCenterArticles"]> {
+      const response = await _client.request<BulkUpsertHelpCenterArticlesMutation, BulkUpsertHelpCenterArticlesMutationVariables>(
+        BulkUpsertHelpCenterArticlesDocument, variables
+      );
+      return response.bulkUpsertHelpCenterArticles;
     },
 
     async bulkUpsertThreadFields(variables: BulkUpsertThreadFieldsMutationVariables): Promise<BulkUpsertThreadFieldsMutation["bulkUpsertThreadFields"]> {
@@ -17412,6 +17853,13 @@ export class PlainSdk {
         CancelHyperlineSubscriptionDocument
       );
       return response.cancelHyperlineSubscription;
+    },
+
+    async cancelImportJob(variables: CancelImportJobMutationVariables): Promise<CancelImportJobMutation["cancelImportJob"]> {
+      const response = await _client.request<CancelImportJobMutation, CancelImportJobMutationVariables>(
+        CancelImportJobDocument, variables
+      );
+      return response.cancelImportJob;
     },
 
     async cancelPendingWorkflowExecutions(variables: CancelPendingWorkflowExecutionsMutationVariables): Promise<CancelPendingWorkflowExecutionsMutation["cancelPendingWorkflowExecutions"]> {
@@ -17714,6 +18162,13 @@ export class PlainSdk {
         CreateHyperlineComponentsAuthTokenDocument
       );
       return response.createHyperlineComponentsAuthToken;
+    },
+
+    async createImportJob(variables: CreateImportJobMutationVariables): Promise<CreateImportJobMutation["createImportJob"]> {
+      const response = await _client.request<CreateImportJobMutation, CreateImportJobMutationVariables>(
+        CreateImportJobDocument, variables
+      );
+      return response.createImportJob;
     },
 
     async createImportSync(variables: CreateImportSyncMutationVariables): Promise<CreateImportSyncMutation["createImportSync"]> {
@@ -18052,6 +18507,13 @@ export class PlainSdk {
         CreateWorkspaceFileUploadUrlDocument, variables
       );
       return response.createWorkspaceFileUploadUrl;
+    },
+
+    async createWorkspaceMSTeamsChannelIntegration(variables: CreateWorkspaceMsTeamsChannelIntegrationMutationVariables): Promise<CreateWorkspaceMsTeamsChannelIntegrationMutation["createWorkspaceMSTeamsChannelIntegration"]> {
+      const response = await _client.request<CreateWorkspaceMsTeamsChannelIntegrationMutation, CreateWorkspaceMsTeamsChannelIntegrationMutationVariables>(
+        CreateWorkspaceMsTeamsChannelIntegrationDocument, variables
+      );
+      return response.createWorkspaceMSTeamsChannelIntegration;
     },
 
     async createWorkspaceMSTeamsIntegration(variables: CreateWorkspaceMsTeamsIntegrationMutationVariables): Promise<CreateWorkspaceMsTeamsIntegrationMutation["createWorkspaceMSTeamsIntegration"]> {
@@ -18617,6 +19079,13 @@ export class PlainSdk {
         DeleteWorkspaceInviteDocument, variables
       );
       return response.deleteWorkspaceInvite;
+    },
+
+    async deleteWorkspaceMSTeamsChannelIntegration(variables: DeleteWorkspaceMsTeamsChannelIntegrationMutationVariables): Promise<DeleteWorkspaceMsTeamsChannelIntegrationMutation["deleteWorkspaceMSTeamsChannelIntegration"]> {
+      const response = await _client.request<DeleteWorkspaceMsTeamsChannelIntegrationMutation, DeleteWorkspaceMsTeamsChannelIntegrationMutationVariables>(
+        DeleteWorkspaceMsTeamsChannelIntegrationDocument, variables
+      );
+      return response.deleteWorkspaceMSTeamsChannelIntegration;
     },
 
     async deleteWorkspaceMSTeamsIntegration(variables: DeleteWorkspaceMsTeamsIntegrationMutationVariables): Promise<DeleteWorkspaceMsTeamsIntegrationMutation["deleteWorkspaceMSTeamsIntegration"]> {
@@ -19290,11 +19759,32 @@ export class PlainSdk {
       return response.setCustomerTenants;
     },
 
+    async setDiscussionSuggestedPrompts(variables: SetDiscussionSuggestedPromptsMutationVariables): Promise<SetDiscussionSuggestedPromptsMutation["setDiscussionSuggestedPrompts"]> {
+      const response = await _client.request<SetDiscussionSuggestedPromptsMutation, SetDiscussionSuggestedPromptsMutationVariables>(
+        SetDiscussionSuggestedPromptsDocument, variables
+      );
+      return response.setDiscussionSuggestedPrompts;
+    },
+
     async setDiscussionTitle(variables: SetDiscussionTitleMutationVariables): Promise<SetDiscussionTitleMutation["setDiscussionTitle"]> {
       const response = await _client.request<SetDiscussionTitleMutation, SetDiscussionTitleMutationVariables>(
         SetDiscussionTitleDocument, variables
       );
       return response.setDiscussionTitle;
+    },
+
+    async setMyAgentSuggestedPrompts(variables: SetMyAgentSuggestedPromptsMutationVariables): Promise<SetMyAgentSuggestedPromptsMutation["setMyAgentSuggestedPrompts"]> {
+      const response = await _client.request<SetMyAgentSuggestedPromptsMutation, SetMyAgentSuggestedPromptsMutationVariables>(
+        SetMyAgentSuggestedPromptsDocument, variables
+      );
+      return response.setMyAgentSuggestedPrompts;
+    },
+
+    async setServiceAuthorizationCredentials(variables: SetServiceAuthorizationCredentialsMutationVariables): Promise<SetServiceAuthorizationCredentialsMutation["setServiceAuthorizationCredentials"]> {
+      const response = await _client.request<SetServiceAuthorizationCredentialsMutation, SetServiceAuthorizationCredentialsMutationVariables>(
+        SetServiceAuthorizationCredentialsDocument, variables
+      );
+      return response.setServiceAuthorizationCredentials;
     },
 
     async setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]> {
@@ -19543,6 +20033,13 @@ export class PlainSdk {
         UpdateConnectedDiscordChannelDocument, variables
       );
       return response.updateConnectedDiscordChannel;
+    },
+
+    async updateConnectedMSTeamsChannel(variables: UpdateConnectedMsTeamsChannelMutationVariables): Promise<UpdateConnectedMsTeamsChannelMutation["updateConnectedMSTeamsChannel"]> {
+      const response = await _client.request<UpdateConnectedMsTeamsChannelMutation, UpdateConnectedMsTeamsChannelMutationVariables>(
+        UpdateConnectedMsTeamsChannelDocument, variables
+      );
+      return response.updateConnectedMSTeamsChannel;
     },
 
     async updateConnectedSlackChannel(variables: UpdateConnectedSlackChannelMutationVariables): Promise<UpdateConnectedSlackChannelMutation["updateConnectedSlackChannel"]> {
@@ -20091,6 +20588,13 @@ export class PlainSdk {
         UpsertThreadFieldDocument, variables
       );
       return response.upsertThreadField;
+    },
+
+    async upsertWorkflow(variables: UpsertWorkflowMutationVariables): Promise<UpsertWorkflowMutation["upsertWorkflow"]> {
+      const response = await _client.request<UpsertWorkflowMutation, UpsertWorkflowMutationVariables>(
+        UpsertWorkflowDocument, variables
+      );
+      return response.upsertWorkflow;
     },
 
     async verifyHelpCenterCustomDomainName(variables: VerifyHelpCenterCustomDomainNameMutationVariables): Promise<VerifyHelpCenterCustomDomainNameMutation["verifyHelpCenterCustomDomainName"]> {

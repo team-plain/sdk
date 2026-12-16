@@ -287,6 +287,11 @@ type Role {
   The permission statements that make up this role. A built-in role has one statement per resource type, allowing its `permissions` of that type on every resource of the type, on the workspace itself for workspace settings, or on everything in the workspace for permissions with no type. A custom role has its preset's statements first, without the permissions its own `permissionStatements` allow, then its own `permissionStatements`. A custom role with no preset has only its own. This field is in beta and may change without notice.
   """
   permissionStatements: [PermissionStatement!]!
+
+  """
+  The same statements as `permissionStatements`, as a JSON-encoded array. A field with no value is left out rather than set to null. This field is in beta and may change without notice.
+  """
+  permissionStatementsJson: String!
   isAssignableToCustomer: Boolean! @deprecated(reason: "Use isAssignableToThread instead")
 
   """Whether this role can be used when assigning a user to a thread."""
@@ -939,6 +944,21 @@ enum SidekickModelOption {
   HIGH
 }
 
+type AgentSuggestedPrompt {
+  label: String!
+  prompt: String!
+}
+
+input AgentSuggestedPromptInput {
+  """The button label, up to 50 characters and unique within this list."""
+  label: String!
+
+  """
+  The message sent as the person when they choose the prompt, up to 500 characters.
+  """
+  prompt: String!
+}
+
 type ThreadDiscussion {
   id: ID!
 
@@ -971,6 +991,11 @@ type ThreadDiscussion {
   `agentStatus` is `IN_PROGRESS`.
   """
   agentStatusText: String
+
+  """
+  Follow-up prompts the bound agent set for this discussion, in display order.
+  """
+  suggestedPrompts: [AgentSuggestedPrompt!]!
 
   """The agent that was asked. Null means Plain's Sidekick Agent."""
   agent: MachineUser
@@ -1489,6 +1514,14 @@ type Workflow {
   """
   trigger: String!
 
+  """The draft's trigger, typed, in the shape `upsertWorkflow` takes."""
+  triggerDetails: WorkflowTriggerDetails!
+
+  """
+  The draft's trigger as `upsertWorkflow`'s `definition.trigger`, JSON-encoded, with null fields left out. Send it back as it is, or change it first. Null when the stored value can't be converted; read `trigger` instead.
+  """
+  triggerDetailsJson: String
+
   """
   The ID of the draft's first step, or null if the workflow has no steps. While `publishedAt` is set, new runs start from `publishedRevision` instead. It can't be cleared to null while the workflow is published, even in the draft (`Cannot clear startStepId on a published workflow`); point it at another step instead, or unpublish the workflow first.
   """
@@ -1739,6 +1772,9 @@ type WorkflowRevisionDefinition {
   """
   trigger: String!
 
+  """The trigger, typed, in the same shape as `Workflow.triggerDetails`."""
+  triggerDetails: WorkflowTriggerDetails!
+
   """
   The ID of the first step to execute, or null if the revision has no start step.
   """
@@ -1764,8 +1800,16 @@ type WorkflowRevisionStep {
   """
   payload: String!
 
-  """True when encrypted fields were left out of `payload`."""
+  """True when encrypted fields were left out of `payload` and `details`."""
   hasRedactedFields: Boolean!
+
+  """
+  The step, typed, in the same shape as `WorkflowStep.details`, except that a `sendHttpRequest`
+  action's `url` is `<redacted in revision>` and its `headers` and `body` are null, because a
+  revision holds them only encrypted. `upsertWorkflow` refuses `<redacted in revision>`, so use
+  `restoreWorkflowRevisionAsDraft` to bring back a revision with such a step.
+  """
+  details: WorkflowStepDetails!
 
   """
   Array of next step IDs, in the same shape as `WorkflowStep.transitions`.
@@ -2085,6 +2129,16 @@ type WorkflowStep {
   Payloads embed workspace-specific IDs (label type IDs, user IDs, tier IDs, etc.), which are not portable: copying a payload into another workspace references IDs that do not exist there and the step silently applies nothing.
   """
   payload: String!
+
+  """
+  The step, typed: its settings and the steps it leads to, in the shape of one entry of `upsertWorkflow`'s `steps`, so a workflow can be read, changed and sent back. Drop the null fields before sending it. Every level needs its own selection, down to the settings, and conditions nest: select `and`, `or` and `not` as deep as the workflow nests them, or read `payload`. Reads redact a `sendHttpRequest` action's `url`, header values and `body`.
+  """
+  details: WorkflowStepDetails!
+
+  """
+  The step as one entry of `upsertWorkflow`'s `steps`, JSON-encoded, with null fields left out. Send it back as it is, or change it first. Null when the stored value can't be converted; read `payload` instead. Reads redact a `sendHttpRequest` action's `url`, header values and `body`.
+  """
+  detailsJson: String
 
   """
   Array of next step IDs. For ACTION: 1 element (next step). For CONDITION: 2 elements (true branch, false branch), or for an `else_if` payload one per condition in order, then the else branch. Null means terminal/no branch.
@@ -4151,6 +4205,11 @@ type CustomRole {
   permissionStatements: [PermissionStatement!]!
 
   """
+  The same statements as `permissionStatements`, as a JSON-encoded array. A field with no value is left out rather than set to null. This field is in beta and may change without notice.
+  """
+  permissionStatementsJson: String!
+
+  """
   The thread-visibility scope rules configured for this role. An empty array means no restrictions — users can see all threads.
   """
   scopeDefinitions: [RoleScopeDefinition!]!
@@ -4337,6 +4396,9 @@ type BroadcastAudienceTenantFieldFilter {
   """The external ID of the tenant field schema being filtered on."""
   externalFieldId: ID!
   stringValue: String
+
+  """Case-insensitive substring match against a string tenant field."""
+  stringContains: String
   booleanValue: Boolean
   numberValue: Float
   stringArrayValue: [String!]!
@@ -4357,6 +4419,9 @@ type BroadcastAudienceAccountFieldFilter {
   """The external ID of the account field schema being filtered on."""
   externalFieldId: ID!
   stringValue: String
+
+  """Case-insensitive substring match against a string account field."""
+  stringContains: String
   booleanValue: Boolean
   numberValue: Float
   stringArrayValue: [String!]!
@@ -5491,6 +5556,11 @@ type MachineUser {
   isCustomAgent: Boolean!
 
   """
+  Starter prompts the connected agent set for new discussions, in display order.
+  """
+  suggestedPrompts: [AgentSuggestedPrompt!]!
+
+  """
   False when custom-agent pricing is on for the workspace and this machine user is neither a custom agent nor the Customer Agent. Such a machine user cannot be assigned to a thread. True means the agent rule does not refuse this machine user; other gates, such as credits, can still refuse an assignment.
   """
   isAssignableToThreads: Boolean!
@@ -5570,6 +5640,11 @@ type ApiKey {
   The permission statements this key is checked against when `permissionModel` is `STATEMENTS`. For a `LEGACY` key they allow its `permissions` on everything. This field is in beta and may change without notice.
   """
   permissionStatements: [PermissionStatement!]!
+
+  """
+  The same statements as `permissionStatements`, as a JSON-encoded array. A field with no value is left out rather than set to null. This field is in beta and may change without notice.
+  """
+  permissionStatementsJson: String!
 
   """
   The workspace users, roles and custom roles this key may reply as. Empty means nothing has been added yet, so the key cannot reply as anyone.
@@ -5771,13 +5846,26 @@ type PermissionStatementCondition {
 The keys a condition can read from the request. Each permission accepts only the keys that apply to its actions.
 """
 type PermissionStatementRequestCondition {
-  """Who the action assigns the resource to."""
+  """Who the action assigns the resource to, or unassigns from it."""
   assignee: PermissionConditionValues
+
+  """
+  The label type the action adds to or removes from a thread, as a PRN such as 'prn:<region>:<workspace-id>:labelType/<label-type-id>'.
+  """
+  labelType: PermissionConditionValues
 
   """
   The role the action assigns, as a PRN such as 'prn:<region>:<workspace-id>:role/<role-id>'.
   """
   role: PermissionConditionValues
+
+  """The thread status the action sets. Use TODO, SNOOZED or DONE."""
+  status: PermissionConditionValues
+
+  """
+  The thread status detail the action sets, such as WAITING_FOR_DURATION or IGNORED.
+  """
+  statusDetail: PermissionConditionValues
 }
 
 """
@@ -5797,7 +5885,7 @@ type PermissionStatementThreadCondition {
 """The values a condition key is compared against."""
 type PermissionConditionValues {
   """
-  The key holds when its value is one of these: '$self' for the user or machine user the statement is evaluated for, or one record as a PRN, 'prn:<region>:<workspace-id>:<type>/<id>', where the key decides the type, e.g. 'prn:<region>:<workspace-id>:user/<id>'.
+  The key matches any listed value. Use enum names for thread statuses and status details, and PRNs for records. For an assignee or creator, '$self' refers to the user or machine user taking the action.
   """
   only: [String!]!
 }
@@ -5818,6 +5906,11 @@ type PermissionDefinition {
   Whether a statement can name one resource of the type, 'prn:<region>:<workspace-id>:<type>/<id>'. False for creates, searches and imports, which act on every resource of the type.
   """
   isRecordGrantable: Boolean!
+
+  """
+  The condition keys a statement for this permission can set in its `condition`, e.g. 'request.assignee' for `condition.request.assignee`. Empty when the permission takes no condition.
+  """
+  conditionKeys: [String!]!
 
   """
   Whether allowing this permission makes a custom role take a paid seat. Reflects the free permissions on this workspace's billing account, so a caller with the `permission:read` permission can see which permissions the account makes free.
@@ -5868,13 +5961,26 @@ input PermissionStatementConditionInput {
 The keys a condition can read from the request. Each permission accepts only the keys that apply to its actions.
 """
 input PermissionStatementRequestConditionInput {
-  """Who the action assigns the resource to."""
+  """Who the action assigns the resource to, or unassigns from it."""
   assignee: PermissionConditionValuesInput
+
+  """
+  The label type the action adds to or removes from a thread, as a PRN such as 'prn:<region>:<workspace-id>:labelType/<label-type-id>'.
+  """
+  labelType: PermissionConditionValuesInput
 
   """
   The role the action assigns, as a PRN such as 'prn:<region>:<workspace-id>:role/<role-id>'.
   """
   role: PermissionConditionValuesInput
+
+  """The thread status the action sets. Use TODO, SNOOZED or DONE."""
+  status: PermissionConditionValuesInput
+
+  """
+  The thread status detail the action sets, such as WAITING_FOR_DURATION or IGNORED.
+  """
+  statusDetail: PermissionConditionValuesInput
 }
 
 """
@@ -5894,7 +6000,7 @@ input PermissionStatementThreadConditionInput {
 """The values a condition key is compared against."""
 input PermissionConditionValuesInput {
   """
-  The key holds when its value is one of these: '$self' for the user or machine user the statement is evaluated for, or one record as a PRN, 'prn:<region>:<workspace-id>:<type>/<id>', where the key decides the type, e.g. 'prn:<region>:<workspace-id>:user/<id>'.
+  The key matches any listed value. Use enum names for thread statuses and status details, and PRNs for records. For an assignee or creator, '$self' refers to the user or machine user taking the action.
   """
   only: [String!]!
 }
@@ -5938,6 +6044,13 @@ Connecting other workspaces to the current workspace's WorkOS hub, so they share
 """
 type WorkOSHubConnect {
   status: WorkOSHubConnectStatus!
+  availableHubs: [WorkOSHubConnectAvailableHub!]!
+}
+
+type WorkOSHubConnectAvailableHub {
+  workOSHubOrganizationId: ID!
+  hostWorkspaceId: ID!
+  name: String!
 }
 
 type WorkOSHubConnectIncoming {
@@ -6054,6 +6167,7 @@ A preview of the membership changes that connecting workspaces to the hub would 
 """
 type WorkOSHubConnectPreview {
   connectingWorkspaceIds: [ID!]!
+  joinWorkOSHubOrganizationId: ID
 
   """When the preview finished. Null while it is running."""
   completedAt: DateTime
@@ -6100,6 +6214,7 @@ enum WorkOSHubConnectPendingActionReason {
 input PreviewWorkOSHubConnectInput {
   """The workspaces to connect to the current workspace's WorkOS hub."""
   connectingWorkspaceIds: [ID!]!
+  joinWorkOSHubOrganizationId: ID
 }
 
 type PreviewWorkOSHubConnectOutput {
@@ -6112,6 +6227,7 @@ input ConnectWorkspacesToWorkOSHubInput {
   The workspaces to connect to the current workspace's WorkOS hub. Must match the completed preview.
   """
   connectingWorkspaceIds: [ID!]!
+  joinWorkOSHubOrganizationId: ID
 }
 
 type ConnectWorkspacesToWorkOSHubOutput {
@@ -6155,6 +6271,17 @@ type WorkOSHubMembership {
 
   """Every workspace on the hub, including the owner."""
   members: [WorkOSHubMember!]!
+
+  """
+  Workspaces in other regions that joined the hub. Read from the hub organization in WorkOS, because their workspace records live in the other region.
+  """
+  otherRegionMembers: [WorkOSHubOtherRegionMember!]!
+}
+
+"""A workspace in another region that joined a WorkOS hub."""
+type WorkOSHubOtherRegionMember {
+  id: ID!
+  name: String!
 }
 
 """A workspace on a WorkOS hub."""
@@ -6676,6 +6803,14 @@ enum SettingScopeType {
   WORKSPACE_SLACK_CONNECTED_CHANNEL
 
   """
+  Scope for per-channel Microsoft Teams ingestion overrides (`ms_teams_channel/ingestion_mode`,
+  `ms_teams_channel/manual_ingestion_emoji`, `ms_teams_channel/manual_ingestion_customer_enabled`).
+  An `id` is mandatory and should be a connected Microsoft Teams channel id (`mstc_123`).
+  Falls back to the matching `ms_teams/*` `WORKSPACE` setting when no per-channel value is set.
+  """
+  WORKSPACE_MS_TEAMS_CONNECTED_CHANNEL
+
+  """
   Scope for slack notifications configured for the whole workspace.
   An `id` is mandatory and should be a workspace slack integration id (`wsSlackInt_123`)
   """
@@ -6686,6 +6821,12 @@ enum SettingScopeType {
   An `id` is mandatory and should be a workspace discord integration id (`wsDiscordInt_123`)
   """
   WORKSPACE_DISCORD_NOTIFICATIONS
+
+  """
+  Scope for MS Teams notifications configured for the whole workspace.
+  An `id` is mandatory and should be a workspace MS Teams channel integration id (`wsMSTeamsChannelInt_123`)
+  """
+  WORKSPACE_MS_TEAMS_NOTIFICATIONS
 
   """
   Scope for workspace level settings for the whole workspace.
@@ -7358,6 +7499,16 @@ type Query {
   workspaceMSTeamsIntegration: WorkspaceMSTeamsIntegration
 
   """
+  Returns a paginated list of the workspace's Microsoft Teams channel integrations.
+  """
+  workspaceMSTeamsChannelIntegrations(first: Int, after: String, last: Int, before: String): WorkspaceMSTeamsChannelIntegrationConnection!
+
+  """
+  Fetches a single Microsoft Teams channel integration by its ID. Returns null if not found.
+  """
+  workspaceMSTeamsChannelIntegration(integrationId: ID!): WorkspaceMSTeamsChannelIntegration
+
+  """
   Returns the OAuth installation URL for the current user to connect their personal Microsoft Teams account to Plain. Returns null in `installationUrl` if the workspace does not have an MS Teams workspace integration configured.
   """
   myMSTeamsInstallationInfo(redirectUrl: String!): UserMSTeamsInstallationInfo!
@@ -7368,7 +7519,12 @@ type Query {
   """
   Lists the Microsoft Teams channels connected to the workspace. Not connected? The user connects Teams at `{myWorkspace.url}/install/ms-teams`.
   """
-  connectedMSTeamsChannels(first: Int, after: String, last: Int, before: String): ConnectedMSTeamsChannelConnection!
+  connectedMSTeamsChannels(filters: ConnectedMSTeamsChannelsFilter, first: Int, after: String, last: Int, before: String): ConnectedMSTeamsChannelConnection!
+
+  """
+  Returns the ingestion settings a connected Microsoft Teams channel resolves to, and where each comes from: the channel override, else the workspace's `ms_teams/*` value, else the Plain default. Null if the channel is not found.
+  """
+  connectedMSTeamsChannelIngestionSettings(connectedMSTeamsChannelId: ID!): MSTeamsChannelIngestionSettings
 
   """
   Fetches a Microsoft Teams channel's current members live from Microsoft Graph. Needs a workspace MS Teams integration.
@@ -7657,7 +7813,7 @@ type Query {
   workflows(first: Int, after: String, last: Int, before: String, filters: WorkflowsFilter, sortBy: WorkflowsSort): WorkflowConnection!
 
   """
-  Which condition, action and wait blocks a workflow with this trigger type can use. A trigger whose runs have no thread, such as SCHEDULE, allows no conditions or waits and only some actions.
+  Which condition, action and wait blocks a workflow with this trigger type can use. A trigger whose runs have no thread, such as SCHEDULE, allows only some actions, and its conditions and waits can only compare variables.
   """
   workflowCapabilities(
     triggerType: WorkflowTriggerType!
@@ -7674,7 +7830,7 @@ type Query {
   workflowBuilderGuide: String!
 
   """
-  List the variables each workflow trigger provides on top of `interpolationVariables`. Requires the `workspace:read` permission.
+  The variables a workflow's conditions can compare and its action text can print as `{{ key }}`: what each trigger event, schedule and manual run provides, the thread, customer, account and user a run is about, the workspace's thread and account fields, and business hours. Each has its type, allowed values and comparison operators. Step outputs (`steps.*`) are not listed. Requires the `workspace:read` permission.
   """
   workflowVariables: WorkflowVariables!
 
@@ -8063,7 +8219,17 @@ type Query {
   (indexed documents vs help center articles), or to include help center articles that are not
   publicly accessible.
   """
-  searchKnowledgeSources(searchQuery: String!, pageSize: Int, options: SearchKnowledgeSourcesOptions): [KnowledgeSourceSearchResult!]!
+  searchKnowledgeSources(searchQuery: String!, pageSize: Int, options: SearchKnowledgeSourcesOptions): [KnowledgeSourceSearchResult!]! @deprecated(reason: "Use searchKnowledge.")
+
+  """
+  Search your workspace's knowledge with semantic vector search. Matches up to `pageSize` chunks
+  (default 10, max 50), then returns one result per
+  document containing its full indexed text, ordered by each document's most relevant chunk. Only
+  help center articles from AI-accessible help centers are searched, and hits are limited to
+  documents the caller can read. Use `options` to restrict
+  results by label type or document kind.
+  """
+  searchKnowledge(query: String!, pageSize: Int, options: SearchKnowledgeOptions): [KnowledgeSearchResult!]!
 
   """
   Semantic search over Plain's own public help center (help.plain.com), for questions about how Plain works. Never returns workspace data. `pageSize` defaults to 10, max 50.
@@ -8099,7 +8265,7 @@ type Query {
   threadClustersPaginated(first: Int, after: String, last: Int, before: String, filters: ThreadClustersFilter): ThreadClusterConnection!
 
   """
-  Beta, may change without notice. Suggested reply candidates for the thread's latest inbound message from the customer or a machine user. Externally added suggestions are always included. Plain AI suggestions are left out when suggested responses are unavailable or an external suggestion exists for that message. Empty when the thread has no such message or no suggestion. Requires the `generatedReply:read` permission.
+  Beta, may change without notice. Suggested reply candidates for the thread's latest inbound message from the customer or a machine user. Externally added suggestions are always included. Plain AI suggestions are left out when suggested responses are unavailable or an external suggestion exists for that message. Empty when the thread has no such message or no suggestion. Requires the `generatedReply:read` and `setting/workspace:read` permissions.
   """
   generatedReplies(threadId: ID!, options: [GenerateReplyOption!]): [GeneratedReply!]
 
@@ -8114,10 +8280,22 @@ type Query {
   """A knowledge source by ID, or null."""
   knowledgeSource(knowledgeSourceId: ID!): KnowledgeSource
 
-  """List the workspace's knowledge sources."""
+  """
+  Lists the workspace's knowledge sources, one kind per request. Without a filter, returns sitemaps and URLs only. Pass `type: HELP_CENTER` or `type: COLLECTION` for those kinds.
+  """
   knowledgeSources(first: Int, after: String, last: Int, before: String, filters: KnowledgeSourcesFilter): KnowledgeSourceConnection!
   knowledgeCollectionItems(first: Int, after: String, last: Int, before: String, filters: KnowledgeCollectionItemsFilter, sortBy: KnowledgeCollectionItemsSort): KnowledgeCollectionItemConnection!
   knowledgeCollectionItem(knowledgeCollectionItemId: ID!): KnowledgeCollectionItem
+
+  """
+  A knowledge collection by ID, or null. Requires the `knowledgeSource:read` permission.
+  """
+  knowledgeSourceCollection(knowledgeSourceCollectionId: ID!): KnowledgeSourceCollection
+
+  """
+  List the workspace's knowledge collections, newest first. Requires the `knowledgeSource:read` permission.
+  """
+  knowledgeSourceCollections(first: Int, after: String, last: Int, before: String): KnowledgeSourceCollectionConnection!
 
   """
   Knowledge sources cited by AI agent replies on a thread, each with its timeline entry, a snapshot title and URL, and the live document if it still exists. Empty when there are none or the thread is not visible. Requires the `thread:read` and `timeline:read` permissions.
@@ -10151,6 +10329,19 @@ type CreateLabelTypeOutput {
   error: MutationError
 }
 
+input BulkCreateLabelTypesInput {
+  """The label types to create. Between 1 and 25 items."""
+  labelTypes: [CreateLabelTypeInput!]!
+}
+
+type BulkCreateLabelTypesOutput {
+  """
+  The created label types, in the same order as the input `labelTypes`. Empty when `error` is set.
+  """
+  labelTypes: [LabelType!]!
+  error: MutationError
+}
+
 input ArchiveLabelTypeInput {
   labelTypeId: ID!
 }
@@ -10264,6 +10455,17 @@ input CreateThreadFieldSchemaInput {
 
 type CreateThreadFieldSchemaOutput {
   threadFieldSchema: ThreadFieldSchema
+  error: MutationError
+}
+
+input BulkCreateThreadFieldSchemasInput {
+  """Between 1 and 25 thread fields."""
+  threadFieldSchemas: [CreateThreadFieldSchemaInput!]!
+}
+
+type BulkCreateThreadFieldSchemasOutput {
+  """The created thread fields, in input order. Empty when `error` is set."""
+  threadFieldSchemas: [ThreadFieldSchema!]!
   error: MutationError
 }
 
@@ -10534,6 +10736,9 @@ type WorkflowShareLink {
   """JSON-encoded trigger configuration."""
   trigger: String!
 
+  """The trigger, typed, in the same shape as `Workflow.triggerDetails`."""
+  triggerDetails: WorkflowTriggerDetails!
+
   """
   The ID of the first step to execute, or null if the workflow has no steps.
   """
@@ -10563,6 +10768,9 @@ type WorkflowShareLinkStep {
   Example, labelling invoice threads: a CONDITION `{"version":1,"type":"any_message_contains","keywords":["invoice"]}` whose true branch goes to an ACTION `{"version":1,"type":"apply_labels","labelTypeIds":["lt_…"]}`. See `WorkflowStep.payload` for every type.
   """
   payload: String!
+
+  """The step, typed, in the same shape as `WorkflowStep.details`."""
+  details: WorkflowStepDetails!
 
   """Array of next step IDs, mirroring WorkflowStep.transitions."""
   transitions: [ID]!
@@ -10619,6 +10827,9 @@ type WorkflowTemplateWorkflow {
   """JSON-encoded trigger configuration."""
   trigger: String!
 
+  """The trigger, typed, in the same shape as `Workflow.triggerDetails`."""
+  triggerDetails: WorkflowTriggerDetails!
+
   """
   The ID of the first step to execute, or null if the workflow has no steps.
   """
@@ -10639,6 +10850,9 @@ type WorkflowTemplateStep {
   Example, labelling invoice threads: a CONDITION `{"version":1,"type":"any_message_contains","keywords":["invoice"]}` whose true branch goes to an ACTION `{"version":1,"type":"apply_labels","labelTypeIds":["lt_…"]}`. See `WorkflowStep.payload` for every type.
   """
   payload: String!
+
+  """The step, typed, in the same shape as `WorkflowStep.details`."""
+  details: WorkflowStepDetails!
 
   """Array of next step IDs, mirroring WorkflowStep.transitions."""
   transitions: [ID]!
@@ -10908,6 +11122,2313 @@ type SaveWorkflowOutput {
   """True when the definition matched the workflow and nothing was written."""
   isNoOp: Boolean!
   error: MutationError
+}
+
+input UpsertWorkflowDefinitionInput {
+  name: String!
+
+  """What starts the workflow."""
+  trigger: WorkflowTriggerInput!
+
+  """
+  The `stepId` of the first step to run. Null leaves the workflow without one, which fails on a published workflow.
+  """
+  startStepId: ID
+
+  """
+  Every step the workflow should have. Steps left out are deleted. At most 60 steps and 100 notes.
+  """
+  steps: [WorkflowStepInput!]!
+}
+
+input UpsertWorkflowInput {
+  """Omit to create the workflow and its steps in one transaction."""
+  workflowId: ID
+  definition: UpsertWorkflowDefinitionInput!
+
+  """
+  The workflow's `editStateVersion` when you read it, copied as it is. Required when `workflowId` is set. A mismatch fails with `conflict_found`.
+  """
+  expectedEditStateVersion: String
+
+  """
+  Publish the saved definition in the same transaction. Defaults to false.
+  """
+  publish: Boolean
+
+  """
+  A retry with the same key returns the first save's revision instead of a conflict.
+  """
+  idempotencyKey: String
+
+  """
+  The gallery template the workflow was created from. Only used when creating.
+  """
+  sourceTemplateId: ID
+}
+
+type UpsertWorkflowOutput {
+  workflow: Workflow
+
+  """
+  The saved steps in the order they were sent, so each `stepId` you chose can be matched to the step's ID. Empty when `error` is set. A retry that replays an earlier save with the same `idempotencyKey` leaves out the steps that save created; read them from `workflow`.
+  """
+  steps: [WorkflowStep!]!
+
+  """
+  The revision this save recorded. Null when nothing changed, or when no revision could be recorded.
+  """
+  revision: WorkflowRevision
+
+  """
+  Pass as `expectedEditStateVersion` on the next save. Set whenever `error` is null.
+  """
+  editStateVersion: String
+
+  """True when the definition matched the workflow and nothing was written."""
+  isNoOp: Boolean!
+  error: MutationError
+}
+
+"""
+What starts the workflow. Send `events` only with `EVENTS` and `cron` only with `SCHEDULE`. Examples: `{ type: EVENTS, events: [THREAD_CREATED] }` runs on every new thread; `{ type: MANUAL }` runs only when started through `triggerWorkflow` or a button; `{ type: SCHEDULE, cron: "0 9 * * 1" }` runs Mondays at 09:00 UTC, with no thread.
+"""
+input WorkflowTriggerInput {
+  type: WorkflowTriggerType!
+
+  """
+  The events that start the workflow, at least one. Required for `EVENTS`.
+  """
+  events: [WorkflowTriggerEvent!]
+
+  """
+  A five-field cron expression, evaluated in UTC. Required for `SCHEDULE`.
+  """
+  cron: String
+}
+
+"""An event that can start a workflow."""
+enum WorkflowTriggerEvent {
+  """A thread was created."""
+  THREAD_CREATED
+
+  """A message was added to a thread."""
+  THREAD_MESSAGE_ADDED
+
+  """Labels were added to or removed from a thread."""
+  THREAD_LABELS_CHANGED
+
+  """A thread's tier changed."""
+  THREAD_TIER_UPDATED
+
+  """A thread was escalated."""
+  THREAD_ESCALATED
+
+  """A thread's priority changed."""
+  THREAD_PRIORITY_CHANGED
+
+  """A thread field got a value for the first time."""
+  THREAD_FIELD_CREATED
+
+  """A thread field's value changed."""
+  THREAD_FIELD_UPDATED
+
+  """A thread's status changed."""
+  THREAD_STATUS_TRANSITIONED
+
+  """A thread's account changed."""
+  THREAD_ACCOUNT_UPDATED
+
+  """An SLA of any type changed status."""
+  THREAD_SERVICE_LEVEL_AGREEMENT_STATUS_TRANSITIONED
+
+  """A first response time SLA changed status."""
+  THREAD_FIRST_RESPONSE_TIME_SERVICE_LEVEL_AGREEMENT_STATUS_TRANSITIONED
+
+  """A next response time SLA changed status."""
+  THREAD_NEXT_RESPONSE_TIME_SERVICE_LEVEL_AGREEMENT_STATUS_TRANSITIONED
+
+  """A first resolution time SLA changed status."""
+  THREAD_FIRST_RESOLUTION_TIME_SERVICE_LEVEL_AGREEMENT_STATUS_TRANSITIONED
+
+  """A total resolution time SLA changed status."""
+  THREAD_TOTAL_RESOLUTION_TIME_SERVICE_LEVEL_AGREEMENT_STATUS_TRANSITIONED
+
+  """A thread was locked."""
+  THREAD_LOCKED
+
+  """The AI agent unassigned itself from a thread."""
+  THREAD_ARI_UNASSIGNED
+
+  """A thread left `DONE`."""
+  THREAD_REOPENED
+
+  """A thread moved to `DONE`."""
+  THREAD_CLOSED
+
+  """A customer answered a survey."""
+  CUSTOMER_SURVEY_RESPONSE_CREATED
+
+  """A customer changed a survey answer."""
+  CUSTOMER_SURVEY_RESPONSE_UPDATED
+
+  """A Slack or email discussion started on a thread."""
+  THREAD_DISCUSSION_CREATED
+
+  """
+  A message was added to a Slack or email discussion on a thread. AI agent replies do not fire it.
+  """
+  THREAD_DISCUSSION_MESSAGE_CREATED
+
+  """A Slack or email discussion on a thread was resolved."""
+  THREAD_DISCUSSION_RESOLVED
+
+  """
+  Any Slack emoji was added to a message on a thread. Pair it with a `slackEmojiEquals` condition to match one emoji.
+  """
+  SLACK_REACTION_ADDED
+
+  """A thread's assignee changed."""
+  THREAD_ASSIGNMENT_TRANSITIONED
+
+  """A thread's additional assignees changed."""
+  THREAD_ADDITIONAL_ASSIGNEES_TRANSITIONED
+
+  """A thread moved to another customer."""
+  THREAD_CUSTOMER_CHANGED
+
+  """A thread's snooze ended."""
+  THREAD_SNOOZE_EXPIRED
+
+  """A thread's SLA policy changed."""
+  THREAD_SERVICE_LEVEL_AGREEMENT_POLICY_UPDATED
+
+  """An email to a customer bounced."""
+  EMAIL_SEND_BOUNCED
+
+  """A note was added to a thread."""
+  NOTE_CREATED
+
+  """A user was added to the workspace."""
+  USER_CREATED
+
+  """A user was updated."""
+  USER_UPDATED
+
+  """A user was removed from the workspace."""
+  USER_DELETED
+
+  """A user's status changed."""
+  USER_STATUS_TRANSITIONED
+
+  """A customer was created."""
+  CUSTOMER_CREATED
+
+  """A customer was updated."""
+  CUSTOMER_UPDATED
+
+  """A customer was deleted."""
+  CUSTOMER_DELETED
+
+  """An account was created."""
+  ACCOUNT_CREATED
+
+  """An account was updated."""
+  ACCOUNT_UPDATED
+
+  """An account was deleted."""
+  ACCOUNT_DELETED
+
+  """An account field got a value for the first time."""
+  ACCOUNT_FIELD_CREATED
+
+  """An account field's value changed."""
+  ACCOUNT_FIELD_UPDATED
+
+  """An account field's value was removed."""
+  ACCOUNT_FIELD_DELETED
+
+  """An account field was added to the workspace."""
+  ACCOUNT_FIELD_SCHEMA_CREATED
+
+  """An account field's settings changed."""
+  ACCOUNT_FIELD_SCHEMA_UPDATED
+}
+
+"""
+One step of a workflow. One of: send exactly one of these fields and leave the rest out. `action` does something; `condition` checks something and goes one of two ways; `branch` checks several conditions in order and takes the first that matches; `wait` pauses; `note` is a comment on the canvas that never runs. Example: `{ action: { stepId: "label", action: { applyLabels: { labelTypeIds: ["lt_..."] } }, nextStepId: null } }`.
+"""
+input WorkflowStepInput @oneOf {
+  action: WorkflowActionStepInput
+  condition: WorkflowConditionStepInput
+  branch: WorkflowBranchStepInput
+  wait: WorkflowWaitStepInput
+  note: WorkflowNoteStepInput
+}
+
+"""A step that does one thing, then runs `nextStepId`."""
+input WorkflowActionStepInput {
+  """
+  An existing step's ID to update that step, or a key of your own for a new step, such as `label_billing`. Other steps and `startStepId` refer to this step by this value.
+  """
+  stepId: ID!
+  name: String
+
+  """
+  How later steps read this step's output, as `steps.<key>`. Lowercase letters, digits and underscores, starting with a letter, at most 64 characters, unique within the workflow. When omitted or null, the step keeps its current key, or gets its action's name (`ask_sidekick`, then `ask_sidekick_2`, and so on).
+  """
+  key: String
+  action: WorkflowActionInput!
+
+  """The step to run next. Null ends the run."""
+  nextStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+Runs `trueStepId` when the condition matches and `falseStepId` when it does not. A null step ends the run on that side.
+"""
+input WorkflowConditionStepInput {
+  """
+  An existing step's ID to update that step, or a key of your own for a new step, such as `is_urgent`. Other steps and `startStepId` refer to this step by this value.
+  """
+  stepId: ID!
+  name: String
+  condition: WorkflowConditionInput!
+
+  """The step to run when the condition matches. Null ends the run."""
+  trueStepId: ID
+
+  """The step to run when it does not. Null ends the run."""
+  falseStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+Checks each branch's condition in order and runs the first that matches, or `elseStepId` when none does.
+"""
+input WorkflowBranchStepInput {
+  """
+  An existing step's ID to update that step, or a key of your own for a new step, such as `route_by_tier`. Other steps and `startStepId` refer to this step by this value.
+  """
+  stepId: ID!
+  name: String
+
+  """At least one."""
+  branches: [WorkflowBranchInput!]!
+
+  """The step to run when no branch matches. Null ends the run."""
+  elseStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+input WorkflowBranchInput {
+  condition: WorkflowConditionInput!
+
+  """
+  The step to run when this branch is the first that matches. Null ends the run.
+  """
+  nextStepId: ID
+}
+
+"""
+Pauses the run, then runs `completedStepId`. With a `cancelCondition`, the wait ends early as soon as the condition matches and the run continues at `cancelledStepId` instead. Example, wait 30 minutes unless the thread gets a label: `{ stepId: "pause", durationSeconds: 1800, cancelCondition: { threadHasLabels: true }, completedStepId: "next" }`.
+"""
+input WorkflowWaitStepInput {
+  """
+  An existing step's ID to update that step, or a key of your own for a new step, such as `wait_a_day`. Other steps and `startStepId` refer to this step by this value.
+  """
+  stepId: ID!
+  name: String
+
+  """
+  How long to wait, in seconds, up to a year: an hour is 3600 and a day is 86400.
+  """
+  durationSeconds: Int!
+
+  """
+  When set, the wait counts only time while one of these business hours schedules is open. At least one when set.
+  """
+  businessHoursScheduleIds: [ID!]
+
+  """Ends the wait early when it matches."""
+  cancelCondition: WorkflowConditionInput
+
+  """The step to run when the wait ends. Null ends the run."""
+  completedStepId: ID
+
+  """The step to run when the cancel condition matches. Null ends the run."""
+  cancelledStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+A sticky note on the canvas. It never runs, and no step can point to it.
+"""
+input WorkflowNoteStepInput {
+  """
+  An existing step's ID to update that step, or a key of your own for a new note.
+  """
+  stepId: ID!
+  name: String
+
+  """Plain text, up to 10000 characters."""
+  text: String!
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+What an action step does. One of: send exactly one of these fields and leave the rest out. An option without settings takes `true`. Examples: `{ applyLabels: { labelTypeIds: ["lt_..."] } }`, `{ escalateThread: true }`. Which actions a workflow may use depends on its trigger; `workflowCapabilities` lists them.
+"""
+input WorkflowActionInput @oneOf {
+  addAdditionalAssignees: WorkflowAddAdditionalAssigneesActionInput
+  addCustomerToCustomerGroup: WorkflowAddCustomerToCustomerGroupActionInput
+  addNote: WorkflowAddNoteActionInput
+  applyLabels: WorkflowApplyLabelsActionInput
+
+  """Lets AI pick the labels, from the label types not excluded from AI."""
+  applyLabelsWithAi: WorkflowAiTriageActionInput
+  askSidekick: WorkflowAskSidekickActionInput
+  assignToAccountFieldUser: WorkflowAssignToAccountFieldUserActionInput
+  assignToAiAgent: WorkflowAssignToAiAgentActionInput
+
+  """Assigns the owner of the thread's company. Takes `true`."""
+  assignToCompanyAccountOwner: Boolean @deprecated(reason: "Companies are replaced by accounts.")
+  assignToTeam: WorkflowAssignToTeamActionInput
+
+  """
+  Assigns the user who started the run. Manual workflows only; does nothing when no user started it. Takes `true`.
+  """
+  assignToTriggerUser: Boolean
+  assignToUser: WorkflowAssignToUserActionInput
+  changeUserStatus: WorkflowChangeUserStatusActionInput
+  createInternalNotifications: WorkflowCreateInternalNotificationsActionInput
+  createTask: WorkflowCreateTaskActionInput
+
+  """Escalates the thread. Takes `true`."""
+  escalateThread: Boolean
+  hubspotCreateNoteOnCompany: WorkflowHubSpotCreateNoteOnCompanyActionInput
+  hubspotCreateTicketOnCompany: WorkflowHubSpotCreateTicketOnCompanyActionInput
+
+  """Locks the thread. Takes `true`."""
+  lockThread: Boolean
+
+  """Marks the thread's customer as spam. Takes `true`."""
+  markCustomerAsSpam: Boolean
+  removeAdditionalAssignees: WorkflowRemoveAdditionalAssigneesActionInput
+
+  """Removes every additional assignee. Takes `true`."""
+  removeAllAdditionalAssignees: Boolean
+  removeLabels: WorkflowRemoveLabelsActionInput
+  salesforceCreateNoteOnAccount: WorkflowSalesforceCreateNoteOnAccountActionInput
+  sendHttpRequest: WorkflowSendHttpRequestActionInput
+  sendMessage: WorkflowSendMessageActionInput
+  sendSlackNotification: WorkflowSendSlackNotificationActionInput
+  setEscalationPath: WorkflowSetEscalationPathActionInput
+  setPriority: WorkflowSetPriorityActionInput
+
+  """Lets AI pick the priority."""
+  setPriorityWithAi: WorkflowAiTriageActionInput
+  setServiceLevelAgreementPolicy: WorkflowSetServiceLevelAgreementPolicyActionInput
+  setStatus: WorkflowSetStatusActionInput
+  setThreadField: WorkflowSetThreadFieldActionInput
+  setThreadTitle: WorkflowSetThreadTitleActionInput
+  setTier: WorkflowSetTierActionInput
+  snoozeThread: WorkflowSnoozeThreadActionInput
+  startEmailDiscussion: WorkflowStartEmailDiscussionActionInput
+  startSidekickDiscussion: WorkflowStartSidekickDiscussionActionInput
+  startSlackDiscussion: WorkflowStartSlackDiscussionActionInput
+  triggerWorkflow: WorkflowTriggerWorkflowActionInput
+
+  """Removes the thread's assignee. Takes `true`."""
+  unassignThread: Boolean
+}
+
+input WorkflowAddAdditionalAssigneesActionInput {
+  """IDs from the `users` query. At least one."""
+  userIds: [ID!]!
+}
+
+input WorkflowAddCustomerToCustomerGroupActionInput {
+  customerGroupIds: [ID!]!
+}
+
+input WorkflowAddNoteActionInput {
+  """Plain text, up to 5000 characters."""
+  text: String!
+
+  """The same note as markdown, up to 10000 characters."""
+  markdown: String
+  html: String
+}
+
+input WorkflowApplyLabelsActionInput {
+  """IDs from the `labelTypes` query."""
+  labelTypeIds: [ID!]!
+}
+
+input WorkflowAiTriageActionInput {
+  """Extra guidance for the AI."""
+  instructions: String
+}
+
+"""Gives Sidekick a bounded task, limited to the tools listed."""
+input WorkflowAskSidekickActionInput {
+  """The task, as markdown."""
+  markdownContent: String!
+  modelOption: SidekickModelOption
+  workspaceFileIds: [ID!]
+
+  """
+  Tools Sidekick may use for this task. A tool without `params` may be called with any values.
+  """
+  allowedTools: [WorkflowSidekickToolInput!]
+  allowGithubAccess: Boolean
+
+  """
+  Values Sidekick returns for later steps to read as `steps.<step key>.<variable key>`. At most 20.
+  """
+  outputVariables: [WorkflowStepOutputVariableInput!]
+}
+
+input WorkflowSidekickToolInput {
+  service: String!
+  op: String!
+  params: [WorkflowSidekickToolParamInput!]
+}
+
+input WorkflowSidekickToolParamInput {
+  name: String!
+
+  """
+  The only values the tool may be called with for this parameter. At least one.
+  """
+  values: [String!]!
+}
+
+input WorkflowStepOutputVariableInput {
+  """
+  How later steps read the value. Starts with a letter; letters, digits and underscores; at most 64 characters; unique within the step.
+  """
+  key: String!
+
+  """Up to 100 characters."""
+  name: String!
+
+  """What the value holds, up to 500 characters."""
+  description: String
+  type: WorkflowStepOutputVariableTypeInput!
+}
+
+"""
+The type of an output variable. One of: send exactly one of these fields and leave the rest out. A type without settings takes `true`, e.g. `{ string: true }`. Lists nest at most two deep, e.g. `{ list: { list: { number: true } } }`.
+"""
+input WorkflowStepOutputVariableTypeInput @oneOf {
+  """Text. Takes `true`."""
+  string: Boolean
+
+  """A number. Takes `true`."""
+  number: Boolean
+
+  """True or false. Takes `true`."""
+  boolean: Boolean
+
+  """A date and time. Takes `true`."""
+  datetime: Boolean
+
+  """One of these values, 1 to 50 of them, each `value` unique."""
+  enum: [WorkflowStepOutputVariableEnumValueInput!]
+
+  """The ID of this kind of entity."""
+  reference: WorkflowStepOutputReferenceEntity
+
+  """A list whose items have this type."""
+  list: WorkflowStepOutputVariableTypeInput
+}
+
+input WorkflowStepOutputVariableEnumValueInput {
+  value: String!
+  label: String!
+}
+
+"""The kind of entity an output variable holds the ID of."""
+enum WorkflowStepOutputReferenceEntity {
+  LABEL_TYPE
+  USER
+  MACHINE_USER
+  ACCOUNT
+  TIER
+  CUSTOMER
+  SERVICE_LEVEL_AGREEMENT_POLICY
+  BUSINESS_HOURS_SCHEDULE
+  THREAD
+  ESCALATION_PATH
+  BROADCAST
+}
+
+"""
+Assigns whoever a user field on the thread's account names, such as the account's CSM.
+"""
+input WorkflowAssignToAccountFieldUserActionInput {
+  """
+  The ID of a `USER_REFERENCE_TYPE` field from the `accountFieldSchemas` query.
+  """
+  userRefAccountFieldSchemaId: ID!
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+"""Assigns an AI agent: a machine user of type `AI_AGENT`."""
+input WorkflowAssignToAiAgentActionInput {
+  machineUserId: ID!
+
+  """
+  `LIVE`, the default, lets the agent reply to customers. `SHADOW` lets it work on the thread without replying.
+  """
+  mode: AgentMode
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+input WorkflowAssignToTeamActionInput {
+  """The team's label type ID."""
+  teamLabelId: ID!
+
+  """
+  The most threads a teammate can hold before the step skips them. At least 1; defaults to 5.
+  """
+  maxCapacity: Int
+}
+
+input WorkflowAssignToUserActionInput {
+  """An ID from the `users` query."""
+  userId: ID!
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+input WorkflowChangeUserStatusActionInput {
+  userTarget: WorkflowUserTargetInput!
+  status: WorkflowUserStatus!
+}
+
+"""A user status a workflow can read or set."""
+enum WorkflowUserStatus {
+  ONLINE
+  OFFLINE
+  AWAY
+}
+
+"""
+Who the step acts on. One of: send exactly one of these fields and leave the rest out. Send `userId`, or `threadAssignee: true` for whoever the thread is assigned to.
+"""
+input WorkflowUserTargetInput @oneOf {
+  userId: ID
+
+  """The thread's assignee. Takes `true`."""
+  threadAssignee: Boolean
+}
+
+"""
+Notifies teammates in Plain. Name at least one recipient across the lists.
+"""
+input WorkflowCreateInternalNotificationsActionInput {
+  title: String!
+  description: String!
+
+  """
+  User IDs. A value may be a variable, such as `{{ subjects.thread.assignee.id }}`.
+  """
+  userIds: [ID!]
+
+  """Teams, as label type IDs. Every user with the label is notified."""
+  teamLabelTypeIds: [ID!]
+
+  """
+  User fields on the thread's account, from the `accountFieldSchemas` query. The users they name are notified.
+  """
+  userRefAccountFieldSchemaIds: [ID!]
+
+  """
+  Threads whose assignees are notified. A value may be a variable, such as `{{ subjects.thread.id }}`.
+  """
+  assigneeThreadIds: [ID!]
+}
+
+input WorkflowCreateTaskActionInput {
+  """Up to 500 characters. May hold variables."""
+  title: String!
+
+  """Up to 10000 characters. May hold variables."""
+  description: String
+  assignedToUserId: ID
+}
+
+input WorkflowHubSpotCreateNoteOnCompanyActionInput {
+  integrationId: ID!
+  note: WorkflowHubSpotNoteInput!
+}
+
+input WorkflowHubSpotNoteInput {
+  body: String!
+}
+
+input WorkflowHubSpotCreateTicketOnCompanyActionInput {
+  integrationId: ID!
+  ticket: WorkflowHubSpotTicketInput!
+}
+
+input WorkflowHubSpotTicketInput {
+  properties: WorkflowHubSpotTicketPropertiesInput!
+  customProperties: [WorkflowHubSpotTicketCustomPropertyInput!]
+}
+
+input WorkflowHubSpotTicketPropertiesInput {
+  subject: String!
+  content: String!
+}
+
+input WorkflowHubSpotTicketCustomPropertyInput {
+  label: String!
+  value: String!
+}
+
+input WorkflowRemoveAdditionalAssigneesActionInput {
+  """At least one."""
+  userIds: [ID!]!
+}
+
+input WorkflowRemoveLabelsActionInput {
+  labelTypeIds: [ID!]!
+}
+
+input WorkflowSalesforceCreateNoteOnAccountActionInput {
+  integrationId: ID!
+  note: WorkflowSalesforceNoteInput!
+}
+
+input WorkflowSalesforceNoteInput {
+  title: String!
+  body: String!
+}
+
+"""Sends a JSON POST request."""
+input WorkflowSendHttpRequestActionInput {
+  """
+  Must start with `https://`. `<redacted>`, as a step read returns it, keeps the url the step
+  holds. `<redacted in revision>`, as a revision read returns it, is refused.
+  """
+  url: String!
+  headers: [WorkflowHttpHeaderInput!]
+
+  """Must be valid JSON."""
+  body: String
+}
+
+input WorkflowHttpHeaderInput {
+  name: String!
+  value: String!
+}
+
+"""Replies to the customer on the thread."""
+input WorkflowSendMessageActionInput {
+  """Plain text, up to 5000 characters."""
+  text: String!
+
+  """The same message as markdown, up to 10000 characters."""
+  markdown: String
+  html: String
+}
+
+input WorkflowSendSlackNotificationActionInput {
+  workspaceSlackIntegrationId: ID!
+  message: WorkflowSlackNotificationMessageInput!
+}
+
+input WorkflowSlackNotificationMessageInput {
+  text: String!
+}
+
+input WorkflowSetEscalationPathActionInput {
+  escalationPathId: ID!
+}
+
+input WorkflowSetPriorityActionInput {
+  """0 is urgent, 1 is high, 2 is normal and 3 is low."""
+  priority: Int!
+}
+
+input WorkflowSetServiceLevelAgreementPolicyActionInput {
+  """Null removes the thread's policy."""
+  serviceLevelAgreementPolicyId: ID
+}
+
+input WorkflowSetStatusActionInput {
+  statusDetail: WorkflowSetStatusDetail!
+}
+
+"""A status a workflow can move a thread to."""
+enum WorkflowSetStatusDetail {
+  CREATED
+  NEW_REPLY
+  IN_PROGRESS
+  THREAD_LINK_UPDATED
+  WAITING_FOR_CUSTOMER
+  WAITING_INDEFINITELY
+  IGNORED
+  DONE_MANUALLY_SET
+}
+
+input WorkflowSetThreadFieldActionInput {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  value: WorkflowThreadFieldValueToSetInput!
+}
+
+"""
+The value to set. One of: send exactly one of these fields and leave the rest out. Send the one for the thread field's type.
+"""
+input WorkflowThreadFieldValueToSetInput @oneOf {
+  string: String
+
+  """One of the field's `enumValues`."""
+  enum: String
+  boolean: Boolean
+  number: Float
+  currency: Float
+
+  """An ISO 8601 date."""
+  date: String
+}
+
+input WorkflowSetThreadTitleActionInput {
+  """
+  Up to 200 characters. May hold variables, e.g. `[{{ subjects.customer.fullName }}] {{ subjects.thread.title }}`.
+  """
+  title: String!
+}
+
+input WorkflowSetTierActionInput {
+  tierId: ID!
+}
+
+input WorkflowSnoozeThreadActionInput {
+  """How long after the step runs the thread wakes up, in seconds."""
+  offsetSeconds: Int!
+}
+
+"""Starts a discussion about the thread by email."""
+input WorkflowStartEmailDiscussionActionInput {
+  """The message, as markdown. Up to 6000 characters."""
+  markdownContent: String!
+
+  """At least one."""
+  toAddresses: [String!]!
+  ccAddresses: [String!]
+}
+
+"""Starts a Sidekick conversation about the thread."""
+input WorkflowStartSidekickDiscussionActionInput {
+  """The first message, as markdown."""
+  markdownContent: String!
+  modelOption: SidekickModelOption
+  workspaceFileIds: [ID!]
+
+  """A custom agent's machine user ID. Null starts Plain's Sidekick."""
+  agentMachineUserId: ID
+}
+
+"""Starts a discussion about the thread in a Slack channel."""
+input WorkflowStartSlackDiscussionActionInput {
+  """The message, as markdown. Up to 6000 characters."""
+  markdownContent: String!
+
+  """The `id` of a channel from the `connectedSlackChannels` query."""
+  connectedSlackChannelId: ID!
+}
+
+input WorkflowTriggerWorkflowActionInput {
+  """A manual workflow other than this one."""
+  workflowId: ID!
+}
+
+"""
+What a condition checks. One of: send exactly one of these fields and leave the rest out. Prefer `variableComparison`. The other checks are deprecated for new conditions. Workflows that already use them keep working. Combine checks with `and` and `or`, which take lists, e.g. `{ or: [{ variableComparison: ... }, { variableComparison: ... }] }`. A check without settings takes `true`, e.g. `{ threadIsLocked: true }`.
+"""
+input WorkflowConditionInput @oneOf {
+  """Matches when every condition matches."""
+  and: [WorkflowConditionInput!]
+
+  """Matches when any condition matches."""
+  or: [WorkflowConditionInput!]
+
+  """
+  Matches when the condition does not. Use a negated `variableComparison` operator instead, such as `NOT_EQUALS`.
+  """
+  not: WorkflowConditionInput @deprecated(reason: "Use a negated variableComparison operator, such as NOT_EQUALS.")
+
+  """
+  Compares one of the run's variables with a value. The preferred condition.
+  """
+  variableComparison: WorkflowVariableComparisonConditionInput
+  accountEquals: WorkflowAccountEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  accountFieldEquals: WorkflowAccountFieldEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  accountFieldIsSet: WorkflowAccountFieldIsSetConditionInput @deprecated(reason: "Use variableComparison.")
+  additionalRecipientsInclude: WorkflowAdditionalRecipientsIncludeConditionInput @deprecated(reason: "Use variableComparison.")
+  agentStatusEquals: WorkflowAgentStatusEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+
+  """Asks AI whether the thread matches a prompt."""
+  aiWorkflowRuleCondition: WorkflowAiConditionInput @deprecated(reason: "Use variableComparison.")
+  anyCustomerMessageContains: WorkflowKeywordsConditionInput @deprecated(reason: "Use variableComparison.")
+  anyMessageContains: WorkflowKeywordsConditionInput @deprecated(reason: "Use variableComparison.")
+  anyMessageCount: WorkflowMessageCountConditionInput @deprecated(reason: "Use variableComparison.")
+  anyUserMessageContains: WorkflowKeywordsConditionInput @deprecated(reason: "Use variableComparison.")
+  assignedTo: WorkflowAssignedToConditionInput @deprecated(reason: "Use variableComparison.")
+  assigneeInTeam: WorkflowAssigneeInTeamConditionInput @deprecated(reason: "Use variableComparison.")
+  companyEquals: WorkflowCompanyEqualsConditionInput @deprecated(reason: "Companies are replaced by accounts. Use accountEquals.")
+  containsLabel: WorkflowContainsLabelConditionInput @deprecated(reason: "Use variableComparison.")
+  customerCreatedWithin: WorkflowCustomerCreatedWithinConditionInput @deprecated(reason: "Use variableComparison.")
+  customerEmailIncludes: WorkflowCustomerEmailIncludesConditionInput @deprecated(reason: "Use variableComparison.")
+  customerEquals: WorkflowCustomerEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+
+  """Matches the customer's first thread. Takes `true`."""
+  customerFirstThread: Boolean @deprecated(reason: "Use variableComparison.")
+  customerMessageCount: WorkflowMessageCountConditionInput @deprecated(reason: "Use variableComparison.")
+  discordChannelEquals: WorkflowDiscordChannelEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  discordChannelNameContains: WorkflowNameContainsConditionInput @deprecated(reason: "Use variableComparison.")
+  escalationPathEquals: WorkflowEscalationPathEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  firstMessageActorType: WorkflowMessageActorConditionInput @deprecated(reason: "Use variableComparison.")
+  fromBroadcast: WorkflowFromBroadcastConditionInput @deprecated(reason: "Use variableComparison.")
+  lastMessageActorType: WorkflowMessageActorConditionInput @deprecated(reason: "Use variableComparison.")
+  latestCustomerMessageChannelEquals: WorkflowSupportChannelConditionInput @deprecated(reason: "Use variableComparison.")
+  msTeamsChannelEquals: WorkflowMsTeamsChannelEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  msTeamsChannelNameContains: WorkflowNameContainsConditionInput @deprecated(reason: "Use variableComparison.")
+  outsideBusinessHours: WorkflowOutsideBusinessHoursConditionInput @deprecated(reason: "Use variableComparison.")
+  priorityEquals: WorkflowPriorityEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slaPolicyEquals: WorkflowSlaPolicyEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slaStatusEquals: WorkflowSlaStatusEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slackChannelEquals: WorkflowSlackChannelEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slackChannelNameContains: WorkflowNameContainsConditionInput @deprecated(reason: "Use variableComparison.")
+  slackEmojiEquals: WorkflowSlackEmojiEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slackWorkspaceEquals: WorkflowSlackWorkspaceEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  slackWorkspaceNameContains: WorkflowNameContainsConditionInput @deprecated(reason: "Use variableComparison.")
+  statusDetailEquals: WorkflowStatusDetailEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  subjectContains: WorkflowKeywordsConditionInput @deprecated(reason: "Use variableComparison.")
+  supportChannelEquals: WorkflowSupportChannelConditionInput @deprecated(reason: "Use variableComparison.")
+  supportEmailEquals: WorkflowSupportEmailEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  surveyResponseEquals: WorkflowSurveyResponseEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+
+  """Matches when the run was started by a new thread. Takes `true`."""
+  threadCreated: Boolean @deprecated(reason: "Use variableComparison.")
+  threadFieldEquals: WorkflowThreadFieldEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  threadFieldIsSet: WorkflowThreadFieldIsSetConditionInput @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread with an account. Takes `true`."""
+  threadHasAccount: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread with at least one label. Takes `true`."""
+  threadHasLabels: Boolean @deprecated(reason: "Use variableComparison.")
+  threadHasLink: WorkflowThreadHasLinkConditionInput @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread with an assignee. Takes `true`."""
+  threadHasPrimaryAssignee: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """Matches a locked thread. Takes `true`."""
+  threadIsLocked: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread merged into another. Takes `true`."""
+  threadIsMergedChild: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread other threads were merged into. Takes `true`."""
+  threadIsMergedParent: Boolean @deprecated(reason: "Use variableComparison.")
+  threadOlderThan: WorkflowThreadOlderThanConditionInput @deprecated(reason: "Use variableComparison.")
+  tierEquals: WorkflowTierEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  triggerEventEquals: WorkflowTriggerEventEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+  userMessageCount: WorkflowMessageCountConditionInput @deprecated(reason: "Use variableComparison.")
+  userStatusEquals: WorkflowUserStatusEqualsConditionInput @deprecated(reason: "Use variableComparison.")
+}
+
+"""
+Compares one of the run's variables with a value. This is the preferred condition: the other condition types are being retired in its favour, and some workspaces can only save `variableComparison`, `and`, `or` and `branch` steps. Example: `{ leftOperand: { variable: { path: "subjects.thread.priority" } }, operator: EQUALS, rightOperand: { value: { enum: "0" } } }`.
+"""
+input WorkflowVariableComparisonConditionInput {
+  """A `variable`."""
+  leftOperand: WorkflowOperandInput!
+
+  """Which operators a variable allows depends on its type."""
+  operator: WorkflowComparisonOperator!
+
+  """
+  A `value`. Leave out for `IS_TRUE`, `IS_FALSE`, `IS_EMPTY` and `IS_NOT_EMPTY`. A `list` for `IS_ONE_OF` and `IS_NOT_ONE_OF`, and a `number` of seconds for `OLDER_THAN_OR_EQUAL` and `NEWER_THAN_OR_EQUAL`.
+  """
+  rightOperand: WorkflowOperandInput
+}
+
+"""
+One side of a comparison. One of: send exactly one of these fields and leave the rest out. For now the left side must be a `variable` and the right side a `value`.
+"""
+input WorkflowOperandInput @oneOf {
+  variable: WorkflowVariableOperandInput
+  value: WorkflowVariableValueInput
+}
+
+input WorkflowVariableOperandInput {
+  """
+  The variable's full path, e.g. `trigger.thread.priority`, `subjects.customer.email` or `steps.<step key>.<variable key>`.
+  """
+  path: String!
+}
+
+"""
+A value to compare a variable with. One of: send exactly one of these fields and leave the rest out. Send the one for the variable's type.
+"""
+input WorkflowVariableValueInput @oneOf {
+  string: String
+  number: Float
+  boolean: Boolean
+
+  """An ISO 8601 date and time with an offset, e.g. `2026-01-31T09:00:00Z`."""
+  datetime: String
+
+  """One of the variable's enum values."""
+  enum: String
+
+  """The ID of the entity the variable refers to."""
+  reference: ID
+
+  """A list of values."""
+  list: [WorkflowVariableValueInput!]
+}
+
+input WorkflowAccountEqualsConditionInput {
+  accountIds: [ID!]!
+}
+
+input WorkflowAccountFieldEqualsConditionInput {
+  """The field's ID from the `accountFieldSchemas` query."""
+  selectedFieldId: ID!
+  value: WorkflowAccountFieldMatchInput!
+}
+
+"""
+How to match the account field. One of: send exactly one of these fields and leave the rest out. Send the one for the field's type.
+"""
+input WorkflowAccountFieldMatchInput @oneOf {
+  stringEquals: String
+  stringContains: String
+  number: WorkflowFieldNumberComparisonInput
+  booleanEquals: Boolean
+  stringArrayEquals: [String!]
+  datetime: WorkflowFieldDateComparisonInput
+
+  """Matches when the field names any of these users."""
+  userIds: [ID!]
+
+  """Matches when the field names any of these accounts."""
+  accountIds: [ID!]
+}
+
+input WorkflowFieldNumberComparisonInput {
+  operator: WorkflowFieldComparisonOperator!
+  value: Float!
+}
+
+input WorkflowFieldDateComparisonInput {
+  operator: WorkflowFieldComparisonOperator!
+
+  """An ISO 8601 date."""
+  value: String!
+}
+
+"""How a legacy field condition compares a number or date."""
+enum WorkflowFieldComparisonOperator {
+  EQUALS
+  GREATER_THAN_OR_EQUAL
+  LESS_THAN_OR_EQUAL
+}
+
+input WorkflowAccountFieldIsSetConditionInput {
+  """The field's ID from the `accountFieldSchemas` query."""
+  selectedFieldId: ID!
+  operator: WorkflowIsSetOperator!
+}
+
+enum WorkflowIsSetOperator {
+  IS_SET
+  IS_NOT_SET
+}
+
+input WorkflowAdditionalRecipientsIncludeConditionInput {
+  """
+  Matches when an additional recipient's address contains any of these. None may be blank.
+  """
+  additionalRecipientEmails: [String!]!
+}
+
+input WorkflowAgentStatusEqualsConditionInput {
+  """At least one."""
+  agentStatuses: [AgentStatus!]!
+}
+
+input WorkflowAiConditionInput {
+  """What to check, up to 2500 characters."""
+  prompt: String!
+}
+
+input WorkflowKeywordsConditionInput {
+  """Matches when any of the keywords appears."""
+  keywords: [String!]!
+
+  """Defaults to `CONTAINS`."""
+  matchType: WorkflowKeywordMatchType
+}
+
+enum WorkflowKeywordMatchType {
+  """Matches anywhere in the text."""
+  CONTAINS
+
+  """Matches whole words only, so `bill` does not match `billing`."""
+  MATCHES_WORD
+}
+
+input WorkflowMessageCountConditionInput {
+  operator: WorkflowMessageCountOperator!
+
+  """Zero or more."""
+  count: Int!
+}
+
+enum WorkflowMessageCountOperator {
+  AT_LEAST
+  AT_MOST
+  EXACTLY
+}
+
+input WorkflowAssignedToConditionInput {
+  """At least one."""
+  assignees: [WorkflowAssigneeInput!]!
+}
+
+input WorkflowAssigneeInput {
+  entityId: ID!
+  entityType: WorkflowAssigneeType!
+}
+
+enum WorkflowAssigneeType {
+  USER
+  MACHINE_USER
+}
+
+input WorkflowAssigneeInTeamConditionInput {
+  """Teams, as label type IDs. At least one."""
+  teamLabelTypeIds: [ID!]!
+}
+
+input WorkflowCompanyEqualsConditionInput {
+  companyIds: [ID!]!
+}
+
+input WorkflowContainsLabelConditionInput {
+  labelTypeIds: [ID!]!
+}
+
+input WorkflowCustomerCreatedWithinConditionInput {
+  """From 1 to 365."""
+  days: Int!
+}
+
+input WorkflowCustomerEmailIncludesConditionInput {
+  customerEmails: [String!]!
+}
+
+input WorkflowCustomerEqualsConditionInput {
+  customerIds: [ID!]!
+}
+
+input WorkflowDiscordChannelEqualsConditionInput {
+  discordChannelIds: [ID!]!
+}
+
+"""Matches when the name contains this text."""
+input WorkflowNameContainsConditionInput {
+  value: String!
+}
+
+input WorkflowEscalationPathEqualsConditionInput {
+  """At least one."""
+  escalationPathIds: [ID!]!
+}
+
+input WorkflowMessageActorConditionInput {
+  actorType: WorkflowMessageActorType!
+}
+
+enum WorkflowMessageActorType {
+  CUSTOMER
+  USER
+  AI_AGENT
+  API_USER
+}
+
+input WorkflowFromBroadcastConditionInput {
+  """Leave out to match a reply to any broadcast."""
+  broadcastIds: [ID!]
+}
+
+input WorkflowSupportChannelConditionInput {
+  supportChannels: [MessageSource!]!
+}
+
+input WorkflowMsTeamsChannelEqualsConditionInput {
+  msTeamsChannelIds: [ID!]!
+}
+
+input WorkflowOutsideBusinessHoursConditionInput {
+  """Leave out to use every schedule in the workspace."""
+  businessHoursScheduleId: ID
+}
+
+input WorkflowPriorityEqualsConditionInput {
+  """0 is urgent, 1 is high, 2 is normal and 3 is low. At least one."""
+  priorities: [Int!]!
+}
+
+input WorkflowSlaPolicyEqualsConditionInput {
+  """At least one."""
+  serviceLevelAgreementPolicyIds: [ID!]!
+}
+
+input WorkflowSlaStatusEqualsConditionInput {
+  """At least one."""
+  statuses: [ServiceLevelAgreementStatus!]!
+
+  """Leave out to match any SLA type."""
+  serviceLevelAgreementTypes: [ServiceLevelAgreementType!]
+}
+
+input WorkflowSlackChannelEqualsConditionInput {
+  slackChannelIds: [ID!]!
+}
+
+input WorkflowSlackEmojiEqualsConditionInput {
+  """Slack short names without colons, such as `eyes`. At least one."""
+  emojis: [String!]!
+}
+
+input WorkflowSlackWorkspaceEqualsConditionInput {
+  slackTeamIds: [ID!]!
+}
+
+input WorkflowStatusDetailEqualsConditionInput {
+  """At least one."""
+  statusDetailTypes: [WorkflowStatusDetailType!]!
+}
+
+"""A thread status a workflow condition can match."""
+enum WorkflowStatusDetailType {
+  CREATED
+  NEW_REPLY
+  THREAD_LINK_UPDATED
+  IN_PROGRESS
+  WAITING_FOR_CUSTOMER
+  WAITING_INDEFINITELY
+  WAITING_FOR_DURATION
+  DONE_MANUALLY_SET
+  IGNORED
+  DONE_AUTOMATICALLY_SET
+  THREAD_DISCUSSION_RESOLVED
+}
+
+input WorkflowSupportEmailEqualsConditionInput {
+  supportEmailAddresses: [String!]!
+}
+
+input WorkflowSurveyResponseEqualsConditionInput {
+  """At least one."""
+  sentiments: [SentimentType!]!
+}
+
+input WorkflowThreadFieldEqualsConditionInput {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  value: WorkflowThreadFieldMatchInput!
+}
+
+"""
+How to match the thread field. One of: send exactly one of these fields and leave the rest out. Send the one for the field's type: `ENUM` fields take `enumEquals` with one of the field's `enumValues`; `STRING` fields `stringEquals` or `stringContains`; `BOOL` fields `booleanEquals`; `NUMBER`, `CURRENCY` and `DATE` fields a comparison.
+"""
+input WorkflowThreadFieldMatchInput @oneOf {
+  stringEquals: String
+  stringContains: String
+  enumEquals: String
+  booleanEquals: Boolean
+  number: WorkflowFieldNumberComparisonInput
+  currency: WorkflowFieldNumberComparisonInput
+  date: WorkflowFieldDateComparisonInput
+}
+
+input WorkflowThreadFieldIsSetConditionInput {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  operator: WorkflowIsSetOperator!
+}
+
+input WorkflowThreadHasLinkConditionInput {
+  """Leave out to match a link to any issue tracker."""
+  sourceTypes: [WorkflowThreadLinkSourceType!]
+}
+
+enum WorkflowThreadLinkSourceType {
+  LINEAR_ISSUE
+  JIRA_ISSUE
+}
+
+input WorkflowThreadOlderThanConditionInput {
+  """In seconds, up to a year."""
+  durationSeconds: Int!
+}
+
+input WorkflowTierEqualsConditionInput {
+  """IDs from the `tiers` query."""
+  tierIds: [ID!]!
+}
+
+input WorkflowTriggerEventEqualsConditionInput {
+  """Matches when the run was started by one of these events. At least one."""
+  triggerEventTypes: [WorkflowTriggerEvent!]!
+}
+
+input WorkflowUserStatusEqualsConditionInput {
+  userTarget: WorkflowUserTargetInput!
+
+  """At least one."""
+  userStatuses: [WorkflowUserStatus!]!
+}
+
+"""
+What starts the workflow. `events` is set only for `EVENTS` and `cron` only for `SCHEDULE`. Examples: `{ type: EVENTS, events: [THREAD_CREATED] }` runs on every new thread; `{ type: MANUAL }` runs only when started through `triggerWorkflow` or a button; `{ type: SCHEDULE, cron: "0 9 * * 1" }` runs Mondays at 09:00 UTC, with no thread.
+"""
+type WorkflowTriggerDetails {
+  type: WorkflowTriggerType!
+
+  """
+  The events that start the workflow, at least one. Required for `EVENTS`.
+  """
+  events: [WorkflowTriggerEvent!]
+
+  """
+  A five-field cron expression, evaluated in UTC. Required for `SCHEDULE`.
+  """
+  cron: String
+}
+
+"""
+One step of a workflow. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. `action` does something; `condition` checks something and goes one of two ways; `branch` checks several conditions in order and takes the first that matches; `wait` pauses; `note` is a comment on the canvas that never runs. Example: `{ action: { stepId: "label", action: { applyLabels: { labelTypeIds: ["lt_..."] } }, nextStepId: null } }`.
+"""
+type WorkflowStepDetails {
+  action: WorkflowActionStepDetails
+  condition: WorkflowConditionStepDetails
+  branch: WorkflowBranchStepDetails
+  wait: WorkflowWaitStepDetails
+  note: WorkflowNoteStepDetails
+}
+
+"""A step that does one thing, then runs `nextStepId`."""
+type WorkflowActionStepDetails {
+  """The step's ID, which other steps and `startStepId` refer to it by."""
+  stepId: ID!
+  name: String
+
+  """How later steps read this step's output, as `steps.<key>`."""
+  key: String
+  action: WorkflowActionDetails!
+
+  """The step to run next. Null ends the run."""
+  nextStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+Runs `trueStepId` when the condition matches and `falseStepId` when it does not. A null step ends the run on that side.
+"""
+type WorkflowConditionStepDetails {
+  """The step's ID, which other steps and `startStepId` refer to it by."""
+  stepId: ID!
+  name: String
+  condition: WorkflowConditionDetails!
+
+  """The step to run when the condition matches. Null ends the run."""
+  trueStepId: ID
+
+  """The step to run when it does not. Null ends the run."""
+  falseStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+Checks each branch's condition in order and runs the first that matches, or `elseStepId` when none does.
+"""
+type WorkflowBranchStepDetails {
+  """The step's ID, which other steps and `startStepId` refer to it by."""
+  stepId: ID!
+  name: String
+
+  """At least one."""
+  branches: [WorkflowBranchDetails!]!
+
+  """The step to run when no branch matches. Null ends the run."""
+  elseStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+type WorkflowBranchDetails {
+  condition: WorkflowConditionDetails!
+
+  """
+  The step to run when this branch is the first that matches. Null ends the run.
+  """
+  nextStepId: ID
+}
+
+"""
+Pauses the run, then runs `completedStepId`. With a `cancelCondition`, the wait ends early as soon as the condition matches and the run continues at `cancelledStepId` instead. Example, wait 30 minutes unless the thread gets a label: `{ stepId: "pause", durationSeconds: 1800, cancelCondition: { threadHasLabels: true }, completedStepId: "next" }`.
+"""
+type WorkflowWaitStepDetails {
+  """The step's ID, which other steps and `startStepId` refer to it by."""
+  stepId: ID!
+  name: String
+
+  """
+  How long to wait, in seconds, up to a year: an hour is 3600 and a day is 86400.
+  """
+  durationSeconds: Int!
+
+  """
+  When set, the wait counts only time while one of these business hours schedules is open. At least one when set.
+  """
+  businessHoursScheduleIds: [ID!]
+
+  """Ends the wait early when it matches."""
+  cancelCondition: WorkflowConditionDetails
+
+  """The step to run when the wait ends. Null ends the run."""
+  completedStepId: ID
+
+  """The step to run when the cancel condition matches. Null ends the run."""
+  cancelledStepId: ID
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+A sticky note on the canvas. It never runs, and no step can point to it.
+"""
+type WorkflowNoteStepDetails {
+  """The step's ID, which other steps and `startStepId` refer to it by."""
+  stepId: ID!
+  name: String
+
+  """Plain text, up to 10000 characters."""
+  text: String!
+
+  """Canvas position."""
+  positionX: Float
+
+  """Canvas position."""
+  positionY: Float
+}
+
+"""
+What an action step does. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. An option without settings reads `true`. Examples: `{ applyLabels: { labelTypeIds: ["lt_..."] } }`, `{ escalateThread: true }`. Which actions a workflow may use depends on its trigger; `workflowCapabilities` lists them.
+"""
+type WorkflowActionDetails {
+  addAdditionalAssignees: WorkflowAddAdditionalAssigneesActionDetails
+  addCustomerToCustomerGroup: WorkflowAddCustomerToCustomerGroupActionDetails
+  addNote: WorkflowAddNoteActionDetails
+  applyLabels: WorkflowApplyLabelsActionDetails
+
+  """Lets AI pick the labels, from the label types not excluded from AI."""
+  applyLabelsWithAi: WorkflowAiTriageActionDetails
+  askSidekick: WorkflowAskSidekickActionDetails
+  assignToAccountFieldUser: WorkflowAssignToAccountFieldUserActionDetails
+  assignToAiAgent: WorkflowAssignToAiAgentActionDetails
+
+  """
+  Assigns the owner of the thread's company. `true` when this is the option set.
+  """
+  assignToCompanyAccountOwner: Boolean @deprecated(reason: "Companies are replaced by accounts.")
+  assignToTeam: WorkflowAssignToTeamActionDetails
+
+  """
+  Assigns the user who started the run. Manual workflows only; does nothing when no user started it. `true` when this is the option set.
+  """
+  assignToTriggerUser: Boolean
+  assignToUser: WorkflowAssignToUserActionDetails
+  changeUserStatus: WorkflowChangeUserStatusActionDetails
+  createInternalNotifications: WorkflowCreateInternalNotificationsActionDetails
+  createTask: WorkflowCreateTaskActionDetails
+
+  """Escalates the thread. `true` when this is the option set."""
+  escalateThread: Boolean
+  hubspotCreateNoteOnCompany: WorkflowHubSpotCreateNoteOnCompanyActionDetails
+  hubspotCreateTicketOnCompany: WorkflowHubSpotCreateTicketOnCompanyActionDetails
+
+  """Locks the thread. `true` when this is the option set."""
+  lockThread: Boolean
+
+  """
+  Marks the thread's customer as spam. `true` when this is the option set.
+  """
+  markCustomerAsSpam: Boolean
+  removeAdditionalAssignees: WorkflowRemoveAdditionalAssigneesActionDetails
+
+  """Removes every additional assignee. `true` when this is the option set."""
+  removeAllAdditionalAssignees: Boolean
+  removeLabels: WorkflowRemoveLabelsActionDetails
+  salesforceCreateNoteOnAccount: WorkflowSalesforceCreateNoteOnAccountActionDetails
+  sendHttpRequest: WorkflowSendHttpRequestActionDetails
+  sendMessage: WorkflowSendMessageActionDetails
+  sendSlackNotification: WorkflowSendSlackNotificationActionDetails
+  setEscalationPath: WorkflowSetEscalationPathActionDetails
+  setPriority: WorkflowSetPriorityActionDetails
+
+  """Lets AI pick the priority."""
+  setPriorityWithAi: WorkflowAiTriageActionDetails
+  setServiceLevelAgreementPolicy: WorkflowSetServiceLevelAgreementPolicyActionDetails
+  setStatus: WorkflowSetStatusActionDetails
+  setThreadField: WorkflowSetThreadFieldActionDetails
+  setThreadTitle: WorkflowSetThreadTitleActionDetails
+  setTier: WorkflowSetTierActionDetails
+  snoozeThread: WorkflowSnoozeThreadActionDetails
+  startEmailDiscussion: WorkflowStartEmailDiscussionActionDetails
+  startSidekickDiscussion: WorkflowStartSidekickDiscussionActionDetails
+  startSlackDiscussion: WorkflowStartSlackDiscussionActionDetails
+  triggerWorkflow: WorkflowTriggerWorkflowActionDetails
+
+  """Removes the thread's assignee. `true` when this is the option set."""
+  unassignThread: Boolean
+}
+
+type WorkflowAddAdditionalAssigneesActionDetails {
+  """IDs from the `users` query. At least one."""
+  userIds: [ID!]!
+}
+
+type WorkflowAddCustomerToCustomerGroupActionDetails {
+  customerGroupIds: [ID!]!
+}
+
+type WorkflowAddNoteActionDetails {
+  """Plain text, up to 5000 characters."""
+  text: String!
+
+  """The same note as markdown, up to 10000 characters."""
+  markdown: String
+  html: String
+}
+
+type WorkflowApplyLabelsActionDetails {
+  """IDs from the `labelTypes` query."""
+  labelTypeIds: [ID!]!
+}
+
+type WorkflowAiTriageActionDetails {
+  """Extra guidance for the AI."""
+  instructions: String
+}
+
+"""Gives Sidekick a bounded task, limited to the tools listed."""
+type WorkflowAskSidekickActionDetails {
+  """The task, as markdown."""
+  markdownContent: String!
+  modelOption: SidekickModelOption
+  workspaceFileIds: [ID!]
+
+  """
+  Tools Sidekick may use for this task. A tool without `params` may be called with any values.
+  """
+  allowedTools: [WorkflowSidekickToolDetails!]
+  allowGithubAccess: Boolean
+
+  """
+  Values Sidekick returns for later steps to read as `steps.<step key>.<variable key>`. At most 20.
+  """
+  outputVariables: [WorkflowStepOutputVariableDetails!]
+}
+
+type WorkflowSidekickToolDetails {
+  service: String!
+  op: String!
+  params: [WorkflowSidekickToolParamDetails!]
+}
+
+type WorkflowSidekickToolParamDetails {
+  name: String!
+
+  """
+  The only values the tool may be called with for this parameter. At least one.
+  """
+  values: [String!]!
+}
+
+type WorkflowStepOutputVariableDetails {
+  """
+  How later steps read the value. Starts with a letter; letters, digits and underscores; at most 64 characters; unique within the step.
+  """
+  key: String!
+
+  """Up to 100 characters."""
+  name: String!
+
+  """What the value holds, up to 500 characters."""
+  description: String
+  type: WorkflowStepOutputVariableTypeDetails!
+}
+
+"""
+The type of an output variable. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. A type without settings reads `true`, e.g. `{ string: true }`. Lists nest at most two deep, e.g. `{ list: { list: { number: true } } }`.
+"""
+type WorkflowStepOutputVariableTypeDetails {
+  """Text. `true` when this is the option set."""
+  string: Boolean
+
+  """A number. `true` when this is the option set."""
+  number: Boolean
+
+  """True or false. `true` when this is the option set."""
+  boolean: Boolean
+
+  """A date and time. `true` when this is the option set."""
+  datetime: Boolean
+
+  """One of these values, 1 to 50 of them, each `value` unique."""
+  enum: [WorkflowStepOutputVariableEnumValueDetails!]
+
+  """The ID of this kind of entity."""
+  reference: WorkflowStepOutputReferenceEntity
+
+  """A list whose items have this type."""
+  list: WorkflowStepOutputVariableTypeDetails
+}
+
+type WorkflowStepOutputVariableEnumValueDetails {
+  value: String!
+  label: String!
+}
+
+"""
+Assigns whoever a user field on the thread's account names, such as the account's CSM.
+"""
+type WorkflowAssignToAccountFieldUserActionDetails {
+  """
+  The ID of a `USER_REFERENCE_TYPE` field from the `accountFieldSchemas` query.
+  """
+  userRefAccountFieldSchemaId: ID!
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+"""Assigns an AI agent: a machine user of type `AI_AGENT`."""
+type WorkflowAssignToAiAgentActionDetails {
+  machineUserId: ID!
+
+  """
+  `LIVE`, the default, lets the agent reply to customers. `SHADOW` lets it work on the thread without replying.
+  """
+  mode: AgentMode
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+type WorkflowAssignToTeamActionDetails {
+  """The team's label type ID."""
+  teamLabelId: ID!
+
+  """
+  The most threads a teammate can hold before the step skips them. At least 1; defaults to 5.
+  """
+  maxCapacity: Int
+}
+
+type WorkflowAssignToUserActionDetails {
+  """An ID from the `users` query."""
+  userId: ID!
+  assignToOfflineUsers: Boolean
+  assignToAwayUsers: Boolean
+}
+
+type WorkflowChangeUserStatusActionDetails {
+  userTarget: WorkflowUserTargetDetails!
+  status: WorkflowUserStatus!
+}
+
+"""
+Who the step acts on. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. Either `userId`, or `threadAssignee: true` for whoever the thread is assigned to.
+"""
+type WorkflowUserTargetDetails {
+  userId: ID
+
+  """The thread's assignee. `true` when this is the option set."""
+  threadAssignee: Boolean
+}
+
+"""
+Notifies teammates in Plain. Name at least one recipient across the lists.
+"""
+type WorkflowCreateInternalNotificationsActionDetails {
+  title: String!
+  description: String!
+
+  """
+  User IDs. A value may be a variable, such as `{{ subjects.thread.assignee.id }}`.
+  """
+  userIds: [ID!]
+
+  """Teams, as label type IDs. Every user with the label is notified."""
+  teamLabelTypeIds: [ID!]
+
+  """
+  User fields on the thread's account, from the `accountFieldSchemas` query. The users they name are notified.
+  """
+  userRefAccountFieldSchemaIds: [ID!]
+
+  """
+  Threads whose assignees are notified. A value may be a variable, such as `{{ subjects.thread.id }}`.
+  """
+  assigneeThreadIds: [ID!]
+}
+
+type WorkflowCreateTaskActionDetails {
+  """Up to 500 characters. May hold variables."""
+  title: String!
+
+  """Up to 10000 characters. May hold variables."""
+  description: String
+  assignedToUserId: ID
+}
+
+type WorkflowHubSpotCreateNoteOnCompanyActionDetails {
+  integrationId: ID!
+  note: WorkflowHubSpotNoteDetails!
+}
+
+type WorkflowHubSpotNoteDetails {
+  body: String!
+}
+
+type WorkflowHubSpotCreateTicketOnCompanyActionDetails {
+  integrationId: ID!
+  ticket: WorkflowHubSpotTicketDetails!
+}
+
+type WorkflowHubSpotTicketDetails {
+  properties: WorkflowHubSpotTicketPropertiesDetails!
+  customProperties: [WorkflowHubSpotTicketCustomPropertyDetails!]
+}
+
+type WorkflowHubSpotTicketPropertiesDetails {
+  subject: String!
+  content: String!
+}
+
+type WorkflowHubSpotTicketCustomPropertyDetails {
+  label: String!
+  value: String!
+}
+
+type WorkflowRemoveAdditionalAssigneesActionDetails {
+  """At least one."""
+  userIds: [ID!]!
+}
+
+type WorkflowRemoveLabelsActionDetails {
+  labelTypeIds: [ID!]!
+}
+
+type WorkflowSalesforceCreateNoteOnAccountActionDetails {
+  integrationId: ID!
+  note: WorkflowSalesforceNoteDetails!
+}
+
+type WorkflowSalesforceNoteDetails {
+  title: String!
+  body: String!
+}
+
+"""
+Sends a JSON POST request. Reads redact `url`, every header `value` and `body`, because they can hold credentials.
+"""
+type WorkflowSendHttpRequestActionDetails {
+  """Must start with `https://`."""
+  url: String!
+  headers: [WorkflowHttpHeaderDetails!]
+
+  """Must be valid JSON."""
+  body: String
+}
+
+type WorkflowHttpHeaderDetails {
+  name: String!
+  value: String!
+}
+
+"""Replies to the customer on the thread."""
+type WorkflowSendMessageActionDetails {
+  """Plain text, up to 5000 characters."""
+  text: String!
+
+  """The same message as markdown, up to 10000 characters."""
+  markdown: String
+  html: String
+}
+
+type WorkflowSendSlackNotificationActionDetails {
+  workspaceSlackIntegrationId: ID!
+  message: WorkflowSlackNotificationMessageDetails!
+}
+
+type WorkflowSlackNotificationMessageDetails {
+  text: String!
+}
+
+type WorkflowSetEscalationPathActionDetails {
+  escalationPathId: ID!
+}
+
+type WorkflowSetPriorityActionDetails {
+  """0 is urgent, 1 is high, 2 is normal and 3 is low."""
+  priority: Int!
+}
+
+type WorkflowSetServiceLevelAgreementPolicyActionDetails {
+  """Null removes the thread's policy."""
+  serviceLevelAgreementPolicyId: ID
+}
+
+type WorkflowSetStatusActionDetails {
+  statusDetail: WorkflowSetStatusDetail!
+}
+
+type WorkflowSetThreadFieldActionDetails {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  value: WorkflowThreadFieldValueToSetDetails!
+}
+
+"""
+The value to set. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. It is the one for the thread field's type.
+"""
+type WorkflowThreadFieldValueToSetDetails {
+  string: String
+
+  """One of the field's `enumValues`."""
+  enum: String
+  boolean: Boolean
+  number: Float
+  currency: Float
+
+  """An ISO 8601 date."""
+  date: String
+}
+
+type WorkflowSetThreadTitleActionDetails {
+  """
+  Up to 200 characters. May hold variables, e.g. `[{{ subjects.customer.fullName }}] {{ subjects.thread.title }}`.
+  """
+  title: String!
+}
+
+type WorkflowSetTierActionDetails {
+  tierId: ID!
+}
+
+type WorkflowSnoozeThreadActionDetails {
+  """How long after the step runs the thread wakes up, in seconds."""
+  offsetSeconds: Int!
+}
+
+"""Starts a discussion about the thread by email."""
+type WorkflowStartEmailDiscussionActionDetails {
+  """The message, as markdown. Up to 6000 characters."""
+  markdownContent: String!
+
+  """At least one."""
+  toAddresses: [String!]!
+  ccAddresses: [String!]
+}
+
+"""Starts a Sidekick conversation about the thread."""
+type WorkflowStartSidekickDiscussionActionDetails {
+  """The first message, as markdown."""
+  markdownContent: String!
+  modelOption: SidekickModelOption
+  workspaceFileIds: [ID!]
+
+  """A custom agent's machine user ID. Null starts Plain's Sidekick."""
+  agentMachineUserId: ID
+}
+
+"""Starts a discussion about the thread in a Slack channel."""
+type WorkflowStartSlackDiscussionActionDetails {
+  """The message, as markdown. Up to 6000 characters."""
+  markdownContent: String!
+
+  """The `id` of a channel from the `connectedSlackChannels` query."""
+  connectedSlackChannelId: ID!
+}
+
+type WorkflowTriggerWorkflowActionDetails {
+  """A manual workflow other than this one."""
+  workflowId: ID!
+}
+
+"""
+What a condition checks. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. Prefer `variableComparison`. The other checks are deprecated for new conditions. Workflows that already use them keep working. Combine checks with `and` and `or`, which take lists, e.g. `{ or: [{ variableComparison: ... }, { variableComparison: ... }] }`. A check without settings reads `true`, e.g. `{ threadIsLocked: true }`.
+"""
+type WorkflowConditionDetails {
+  """Matches when every condition matches."""
+  and: [WorkflowConditionDetails!]
+
+  """Matches when any condition matches."""
+  or: [WorkflowConditionDetails!]
+
+  """
+  Matches when the condition does not. Use a negated `variableComparison` operator instead, such as `NOT_EQUALS`.
+  """
+  not: WorkflowConditionDetails @deprecated(reason: "Use a negated variableComparison operator, such as NOT_EQUALS.")
+
+  """
+  Compares one of the run's variables with a value. The preferred condition.
+  """
+  variableComparison: WorkflowVariableComparisonConditionDetails
+  accountEquals: WorkflowAccountEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  accountFieldEquals: WorkflowAccountFieldEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  accountFieldIsSet: WorkflowAccountFieldIsSetConditionDetails @deprecated(reason: "Use variableComparison.")
+  additionalRecipientsInclude: WorkflowAdditionalRecipientsIncludeConditionDetails @deprecated(reason: "Use variableComparison.")
+  agentStatusEquals: WorkflowAgentStatusEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+
+  """Asks AI whether the thread matches a prompt."""
+  aiWorkflowRuleCondition: WorkflowAiConditionDetails @deprecated(reason: "Use variableComparison.")
+  anyCustomerMessageContains: WorkflowKeywordsConditionDetails @deprecated(reason: "Use variableComparison.")
+  anyMessageContains: WorkflowKeywordsConditionDetails @deprecated(reason: "Use variableComparison.")
+  anyMessageCount: WorkflowMessageCountConditionDetails @deprecated(reason: "Use variableComparison.")
+  anyUserMessageContains: WorkflowKeywordsConditionDetails @deprecated(reason: "Use variableComparison.")
+  assignedTo: WorkflowAssignedToConditionDetails @deprecated(reason: "Use variableComparison.")
+  assigneeInTeam: WorkflowAssigneeInTeamConditionDetails @deprecated(reason: "Use variableComparison.")
+  companyEquals: WorkflowCompanyEqualsConditionDetails @deprecated(reason: "Companies are replaced by accounts. Use accountEquals.")
+  containsLabel: WorkflowContainsLabelConditionDetails @deprecated(reason: "Use variableComparison.")
+  customerCreatedWithin: WorkflowCustomerCreatedWithinConditionDetails @deprecated(reason: "Use variableComparison.")
+  customerEmailIncludes: WorkflowCustomerEmailIncludesConditionDetails @deprecated(reason: "Use variableComparison.")
+  customerEquals: WorkflowCustomerEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+
+  """
+  Matches the customer's first thread. `true` when this is the option set.
+  """
+  customerFirstThread: Boolean @deprecated(reason: "Use variableComparison.")
+  customerMessageCount: WorkflowMessageCountConditionDetails @deprecated(reason: "Use variableComparison.")
+  discordChannelEquals: WorkflowDiscordChannelEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  discordChannelNameContains: WorkflowNameContainsConditionDetails @deprecated(reason: "Use variableComparison.")
+  escalationPathEquals: WorkflowEscalationPathEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  firstMessageActorType: WorkflowMessageActorConditionDetails @deprecated(reason: "Use variableComparison.")
+  fromBroadcast: WorkflowFromBroadcastConditionDetails @deprecated(reason: "Use variableComparison.")
+  lastMessageActorType: WorkflowMessageActorConditionDetails @deprecated(reason: "Use variableComparison.")
+  latestCustomerMessageChannelEquals: WorkflowSupportChannelConditionDetails @deprecated(reason: "Use variableComparison.")
+  msTeamsChannelEquals: WorkflowMsTeamsChannelEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  msTeamsChannelNameContains: WorkflowNameContainsConditionDetails @deprecated(reason: "Use variableComparison.")
+  outsideBusinessHours: WorkflowOutsideBusinessHoursConditionDetails @deprecated(reason: "Use variableComparison.")
+  priorityEquals: WorkflowPriorityEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slaPolicyEquals: WorkflowSlaPolicyEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slaStatusEquals: WorkflowSlaStatusEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slackChannelEquals: WorkflowSlackChannelEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slackChannelNameContains: WorkflowNameContainsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slackEmojiEquals: WorkflowSlackEmojiEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slackWorkspaceEquals: WorkflowSlackWorkspaceEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  slackWorkspaceNameContains: WorkflowNameContainsConditionDetails @deprecated(reason: "Use variableComparison.")
+  statusDetailEquals: WorkflowStatusDetailEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  subjectContains: WorkflowKeywordsConditionDetails @deprecated(reason: "Use variableComparison.")
+  supportChannelEquals: WorkflowSupportChannelConditionDetails @deprecated(reason: "Use variableComparison.")
+  supportEmailEquals: WorkflowSupportEmailEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  surveyResponseEquals: WorkflowSurveyResponseEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+
+  """
+  Matches when the run was started by a new thread. `true` when this is the option set.
+  """
+  threadCreated: Boolean @deprecated(reason: "Use variableComparison.")
+  threadFieldEquals: WorkflowThreadFieldEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  threadFieldIsSet: WorkflowThreadFieldIsSetConditionDetails @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread with an account. `true` when this is the option set."""
+  threadHasAccount: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """
+  Matches a thread with at least one label. `true` when this is the option set.
+  """
+  threadHasLabels: Boolean @deprecated(reason: "Use variableComparison.")
+  threadHasLink: WorkflowThreadHasLinkConditionDetails @deprecated(reason: "Use variableComparison.")
+
+  """Matches a thread with an assignee. `true` when this is the option set."""
+  threadHasPrimaryAssignee: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """Matches a locked thread. `true` when this is the option set."""
+  threadIsLocked: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """
+  Matches a thread merged into another. `true` when this is the option set.
+  """
+  threadIsMergedChild: Boolean @deprecated(reason: "Use variableComparison.")
+
+  """
+  Matches a thread other threads were merged into. `true` when this is the option set.
+  """
+  threadIsMergedParent: Boolean @deprecated(reason: "Use variableComparison.")
+  threadOlderThan: WorkflowThreadOlderThanConditionDetails @deprecated(reason: "Use variableComparison.")
+  tierEquals: WorkflowTierEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  triggerEventEquals: WorkflowTriggerEventEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+  userMessageCount: WorkflowMessageCountConditionDetails @deprecated(reason: "Use variableComparison.")
+  userStatusEquals: WorkflowUserStatusEqualsConditionDetails @deprecated(reason: "Use variableComparison.")
+}
+
+"""
+Compares one of the run's variables with a value. This is the preferred condition: the other condition types are being retired in its favour, and some workspaces can only save `variableComparison`, `and`, `or` and `branch` steps. Example: `{ leftOperand: { variable: { path: "subjects.thread.priority" } }, operator: EQUALS, rightOperand: { value: { enum: "0" } } }`.
+"""
+type WorkflowVariableComparisonConditionDetails {
+  """A `variable`."""
+  leftOperand: WorkflowOperandDetails!
+
+  """Which operators a variable allows depends on its type."""
+  operator: WorkflowComparisonOperator!
+
+  """
+  A `value`. Null for `IS_TRUE`, `IS_FALSE`, `IS_EMPTY` and `IS_NOT_EMPTY`. A `list` for `IS_ONE_OF` and `IS_NOT_ONE_OF`, and a `number` of seconds for `OLDER_THAN_OR_EQUAL` and `NEWER_THAN_OR_EQUAL`.
+  """
+  rightOperand: WorkflowOperandDetails
+}
+
+"""
+One side of a comparison. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input.
+"""
+type WorkflowOperandDetails {
+  variable: WorkflowVariableOperandDetails
+  value: WorkflowVariableValueDetails
+}
+
+type WorkflowVariableOperandDetails {
+  """
+  The variable's full path, e.g. `trigger.thread.priority`, `subjects.customer.email` or `steps.<step key>.<variable key>`.
+  """
+  path: String!
+}
+
+"""
+A value to compare a variable with. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. It is the one for the variable's type.
+"""
+type WorkflowVariableValueDetails {
+  string: String
+  number: Float
+  boolean: Boolean
+
+  """An ISO 8601 date and time with an offset, e.g. `2026-01-31T09:00:00Z`."""
+  datetime: String
+
+  """One of the variable's enum values."""
+  enum: String
+
+  """The ID of the entity the variable refers to."""
+  reference: ID
+
+  """A list of values."""
+  list: [WorkflowVariableValueDetails!]
+}
+
+type WorkflowAccountEqualsConditionDetails {
+  accountIds: [ID!]!
+}
+
+type WorkflowAccountFieldEqualsConditionDetails {
+  """The field's ID from the `accountFieldSchemas` query."""
+  selectedFieldId: ID!
+  value: WorkflowAccountFieldMatchDetails!
+}
+
+"""
+How to match the account field. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. It is the one for the field's type.
+"""
+type WorkflowAccountFieldMatchDetails {
+  stringEquals: String
+  stringContains: String
+  number: WorkflowFieldNumberComparisonDetails
+  booleanEquals: Boolean
+  stringArrayEquals: [String!]
+  datetime: WorkflowFieldDateComparisonDetails
+
+  """Matches when the field names any of these users."""
+  userIds: [ID!]
+
+  """Matches when the field names any of these accounts."""
+  accountIds: [ID!]
+}
+
+type WorkflowFieldNumberComparisonDetails {
+  operator: WorkflowFieldComparisonOperator!
+  value: Float!
+}
+
+type WorkflowFieldDateComparisonDetails {
+  operator: WorkflowFieldComparisonOperator!
+
+  """An ISO 8601 date."""
+  value: String!
+}
+
+type WorkflowAccountFieldIsSetConditionDetails {
+  """The field's ID from the `accountFieldSchemas` query."""
+  selectedFieldId: ID!
+  operator: WorkflowIsSetOperator!
+}
+
+type WorkflowAdditionalRecipientsIncludeConditionDetails {
+  """
+  Matches when an additional recipient's address contains any of these. None may be blank.
+  """
+  additionalRecipientEmails: [String!]!
+}
+
+type WorkflowAgentStatusEqualsConditionDetails {
+  """At least one."""
+  agentStatuses: [AgentStatus!]!
+}
+
+type WorkflowAiConditionDetails {
+  """What to check, up to 2500 characters."""
+  prompt: String!
+}
+
+type WorkflowKeywordsConditionDetails {
+  """Matches when any of the keywords appears."""
+  keywords: [String!]!
+
+  """Defaults to `CONTAINS`."""
+  matchType: WorkflowKeywordMatchType
+}
+
+type WorkflowMessageCountConditionDetails {
+  operator: WorkflowMessageCountOperator!
+
+  """Zero or more."""
+  count: Int!
+}
+
+type WorkflowAssignedToConditionDetails {
+  """At least one."""
+  assignees: [WorkflowAssigneeDetails!]!
+}
+
+type WorkflowAssigneeDetails {
+  entityId: ID!
+  entityType: WorkflowAssigneeType!
+}
+
+type WorkflowAssigneeInTeamConditionDetails {
+  """Teams, as label type IDs. At least one."""
+  teamLabelTypeIds: [ID!]!
+}
+
+type WorkflowCompanyEqualsConditionDetails {
+  companyIds: [ID!]!
+}
+
+type WorkflowContainsLabelConditionDetails {
+  labelTypeIds: [ID!]!
+}
+
+type WorkflowCustomerCreatedWithinConditionDetails {
+  """From 1 to 365."""
+  days: Int!
+}
+
+type WorkflowCustomerEmailIncludesConditionDetails {
+  customerEmails: [String!]!
+}
+
+type WorkflowCustomerEqualsConditionDetails {
+  customerIds: [ID!]!
+}
+
+type WorkflowDiscordChannelEqualsConditionDetails {
+  discordChannelIds: [ID!]!
+}
+
+"""Matches when the name contains this text."""
+type WorkflowNameContainsConditionDetails {
+  value: String!
+}
+
+type WorkflowEscalationPathEqualsConditionDetails {
+  """At least one."""
+  escalationPathIds: [ID!]!
+}
+
+type WorkflowMessageActorConditionDetails {
+  actorType: WorkflowMessageActorType!
+}
+
+type WorkflowFromBroadcastConditionDetails {
+  """Null matches a reply to any broadcast."""
+  broadcastIds: [ID!]
+}
+
+type WorkflowSupportChannelConditionDetails {
+  supportChannels: [MessageSource!]!
+}
+
+type WorkflowMsTeamsChannelEqualsConditionDetails {
+  msTeamsChannelIds: [ID!]!
+}
+
+type WorkflowOutsideBusinessHoursConditionDetails {
+  """Null uses every schedule in the workspace."""
+  businessHoursScheduleId: ID
+}
+
+type WorkflowPriorityEqualsConditionDetails {
+  """0 is urgent, 1 is high, 2 is normal and 3 is low. At least one."""
+  priorities: [Int!]!
+}
+
+type WorkflowSlaPolicyEqualsConditionDetails {
+  """At least one."""
+  serviceLevelAgreementPolicyIds: [ID!]!
+}
+
+type WorkflowSlaStatusEqualsConditionDetails {
+  """At least one."""
+  statuses: [ServiceLevelAgreementStatus!]!
+
+  """Null matches any SLA type."""
+  serviceLevelAgreementTypes: [ServiceLevelAgreementType!]
+}
+
+type WorkflowSlackChannelEqualsConditionDetails {
+  slackChannelIds: [ID!]!
+}
+
+type WorkflowSlackEmojiEqualsConditionDetails {
+  """Slack short names without colons, such as `eyes`. At least one."""
+  emojis: [String!]!
+}
+
+type WorkflowSlackWorkspaceEqualsConditionDetails {
+  slackTeamIds: [ID!]!
+}
+
+type WorkflowStatusDetailEqualsConditionDetails {
+  """At least one."""
+  statusDetailTypes: [WorkflowStatusDetailType!]!
+}
+
+type WorkflowSupportEmailEqualsConditionDetails {
+  supportEmailAddresses: [String!]!
+}
+
+type WorkflowSurveyResponseEqualsConditionDetails {
+  """At least one."""
+  sentiments: [SentimentType!]!
+}
+
+type WorkflowThreadFieldEqualsConditionDetails {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  value: WorkflowThreadFieldMatchDetails!
+}
+
+"""
+How to match the thread field. One of: exactly one of these fields is set and the rest are null. Drop the nulls before sending it back as input. It is the one for the field's type: `ENUM` fields take `enumEquals` with one of the field's `enumValues`; `STRING` fields `stringEquals` or `stringContains`; `BOOL` fields `booleanEquals`; `NUMBER`, `CURRENCY` and `DATE` fields a comparison.
+"""
+type WorkflowThreadFieldMatchDetails {
+  stringEquals: String
+  stringContains: String
+  enumEquals: String
+  booleanEquals: Boolean
+  number: WorkflowFieldNumberComparisonDetails
+  currency: WorkflowFieldNumberComparisonDetails
+  date: WorkflowFieldDateComparisonDetails
+}
+
+type WorkflowThreadFieldIsSetConditionDetails {
+  """The field's `key` from the `threadFieldSchemas` query."""
+  threadFieldKey: String!
+  operator: WorkflowIsSetOperator!
+}
+
+type WorkflowThreadHasLinkConditionDetails {
+  """Null matches a link to any issue tracker."""
+  sourceTypes: [WorkflowThreadLinkSourceType!]
+}
+
+type WorkflowThreadOlderThanConditionDetails {
+  """In seconds, up to a year."""
+  durationSeconds: Int!
+}
+
+type WorkflowTierEqualsConditionDetails {
+  """IDs from the `tiers` query."""
+  tierIds: [ID!]!
+}
+
+type WorkflowTriggerEventEqualsConditionDetails {
+  """Matches when the run was started by one of these events. At least one."""
+  triggerEventTypes: [WorkflowTriggerEvent!]!
+}
+
+type WorkflowUserStatusEqualsConditionDetails {
+  userTarget: WorkflowUserTargetDetails!
+
+  """At least one."""
+  userStatuses: [WorkflowUserStatus!]!
 }
 
 input RestoreWorkflowRevisionAsDraftInput {
@@ -11584,6 +14105,19 @@ type CreateSavedThreadsViewOutput {
   error: MutationError
 }
 
+input BulkCreateSavedThreadsViewsInput {
+  """Between 1 and 25 saved threads views."""
+  savedThreadsViews: [CreateSavedThreadsViewInput!]!
+}
+
+type BulkCreateSavedThreadsViewsOutput {
+  """
+  The created saved threads views, in the same order as the input `savedThreadsViews`. Empty when `error` is set.
+  """
+  savedThreadsViews: [SavedThreadsView!]!
+  error: MutationError
+}
+
 input DeleteSavedThreadsViewInput {
   savedThreadsViewId: ID!
 }
@@ -11813,6 +14347,19 @@ input CreateSnippetInput {
 
 type CreateSnippetOutput {
   snippet: Snippet
+  error: MutationError
+}
+
+input BulkCreateSnippetsInput {
+  """Between 1 and 25 snippets."""
+  snippets: [CreateSnippetInput!]!
+}
+
+type BulkCreateSnippetsOutput {
+  """
+  The created snippets, in the same order as the input `snippets`. Empty when `error` is set.
+  """
+  snippets: [Snippet!]!
   error: MutationError
 }
 
@@ -12048,9 +14595,17 @@ type DeleteBroadcastOutput {
   error: MutationError
 }
 
+"""
+Provide externalFieldId and exactly one value field. Use separate entries for multiple matches.
+"""
 input BroadcastAudienceTenantFieldFilterInput {
   externalFieldId: ID!
   stringValue: String
+
+  """
+  Case-insensitive substring match against a string tenant field. Must be non-empty.
+  """
+  stringContains: String
   booleanValue: Boolean
   numberValue: Float
   stringArrayValue: [String!]
@@ -12058,9 +14613,17 @@ input BroadcastAudienceTenantFieldFilterInput {
   tenantReferenceValues: [String!]
 }
 
+"""
+Provide externalFieldId and exactly one value field. Use separate entries for multiple matches.
+"""
 input BroadcastAudienceAccountFieldFilterInput {
   externalFieldId: ID!
   stringValue: String
+
+  """
+  Case-insensitive substring match against a string account field. Must be non-empty.
+  """
+  stringContains: String
   booleanValue: Boolean
   numberValue: Float
   stringArrayValue: [String!]
@@ -13077,6 +15640,18 @@ type DeleteMachineUserOutput {
   error: MutationError
 }
 
+input SetMyAgentSuggestedPromptsInput {
+  """
+  The full replacement list, up to four ordered prompts. Pass an empty list to clear it.
+  """
+  prompts: [AgentSuggestedPromptInput!]!
+}
+
+type SetMyAgentSuggestedPromptsOutput {
+  machineUser: MachineUser
+  error: MutationError
+}
+
 input UpdateMachineUserInput {
   machineUserId: ID!
   fullName: StringInput
@@ -13883,6 +16458,11 @@ type Mutation {
   createLabelType(input: CreateLabelTypeInput!): CreateLabelTypeOutput!
 
   """
+  Creates up to 25 label types in one call, all or nothing: if any item fails, nothing is created, so fix the error and resend the whole batch. Returns the created label types in input order. Requires the `labelType:create` permission, or `team:create` for a label type of type `TEAM`. An item with `parentLabelTypeId` also requires `labelType:read` on each of its ancestors; without it the whole call fails.
+  """
+  bulkCreateLabelTypes(input: BulkCreateLabelTypesInput!): BulkCreateLabelTypesOutput!
+
+  """
   Archives a label type so it can no longer be applied. Threads that have it keep it. Requires the `labelType:edit` permission, or `team:update` for a team.
   """
   archiveLabelType(input: ArchiveLabelTypeInput!): ArchiveLabelTypeOutput!
@@ -13976,6 +16556,11 @@ type Mutation {
   createSavedThreadsView(input: CreateSavedThreadsViewInput!): CreateSavedThreadsViewOutput!
 
   """
+  Creates up to 25 saved threads views in one call, each taking the same input as `createSavedThreadsView`, and returns them in input order. All or nothing: if any view fails, none are created; fix the error and resend the whole batch. Requires the `savedThreadsView:create` permission. Depending on workspace settings, only admins may create views.
+  """
+  bulkCreateSavedThreadsViews(input: BulkCreateSavedThreadsViewsInput!): BulkCreateSavedThreadsViewsOutput!
+
+  """
   Updates an existing saved threads view. All fields in the input are optional; only the fields you provide will be changed. Depending on workspace settings, only the view's creator or workspace admins may be allowed to edit a view they did not create.
   """
   updateSavedThreadsView(input: UpdateSavedThreadsViewInput!): UpdateSavedThreadsViewOutput!
@@ -14012,6 +16597,11 @@ type Mutation {
   Create a reply snippet. Teammates find it by `name`. `markdown` is an optional rich-text version of `text`. `path` accepts Unicode letters, combining marks, digits 0-9, spaces, and punctuation (- _ & . , ( ) ' + : #); a slash is not allowed because it separates path segments. Requires the `snippet:create` permission.
   """
   createSnippet(input: CreateSnippetInput!): CreateSnippetOutput!
+
+  """
+  Create up to 25 reply snippets in one call, each taking the same input as `createSnippet`, and return them in input order. All or nothing: if any snippet fails, none are created; fix the error and resend the whole batch. Requires the `snippet:create` permission.
+  """
+  bulkCreateSnippets(input: BulkCreateSnippetsInput!): BulkCreateSnippetsOutput!
 
   """
   Soft-delete a snippet: hidden from the picker, still fetchable by ID with `isDeleted: true`. Requires the `snippet:delete` permission.
@@ -14180,6 +16770,11 @@ type Mutation {
   createThreadFieldSchema(input: CreateThreadFieldSchemaInput!): CreateThreadFieldSchemaOutput!
 
   """
+  Creates up to 25 thread fields in one transaction, all or nothing: if any item fails, nothing is created, so fix the error and resend the whole batch. `key` is unique, so resending a batch that was already created fails rather than duplicating it. `dependsOnThreadField` must name a field that already exists: create parent fields first, then dependent fields in a second call. Requires the `threadFieldSchema:create` and `threadFieldSchema:read` permissions.
+  """
+  bulkCreateThreadFieldSchemas(input: BulkCreateThreadFieldSchemasInput!): BulkCreateThreadFieldSchemasOutput!
+
+  """
   Updates a thread field schema; omitted fields are unchanged. `key` and `type` cannot change. Wrapper inputs take `{ value: ... }`, and `{ value: null }` clears, e.g. `dependsOnThreadField: { value: { threadFieldSchemaId, threadFieldSchemaValue } }`. Requires the `threadFieldSchema:edit` permission.
   """
   updateThreadFieldSchema(input: UpdateThreadFieldSchemaInput!): UpdateThreadFieldSchemaOutput!
@@ -14293,6 +16888,33 @@ type Mutation {
   saveWorkflow(input: SaveWorkflowInput!): SaveWorkflowOutput!
 
   """
+  Saves a workflow's name, trigger, start step and steps in one transaction, creating the workflow when `workflowId` is omitted. A save changes the draft only; set `publish` to put it live. At most 60 steps and 100 notes. Requires the `workflowRule:edit` permission. Creating a workflow also needs `workflowRule:create`, and `publish: true` also needs `workflowRule:publish`.
+  
+  How to build one:
+  1. Look up every ID you need first (`labelTypes`, `users`, `machineUsers`, `tiers`, `connectedSlackChannels`, `threadFieldSchemas`, `accountFieldSchemas`). Never invent an ID.
+  2. Give each new step a short `stepId` of your own, such as `is_urgent`. Steps point to the next step by these values (`nextStepId`, `trueStepId`, `falseStepId` and so on), and `startStepId` names the first step. A run starts at `startStepId` and follows the links until one is null.
+  3. An input described as "One of" takes exactly one field: send that field and leave the others out, never as null. An option without settings takes `true`, e.g. `{ lockThread: true }`.
+  4. Prefer `variableComparison` conditions.
+  
+  Example: label every new urgent thread.
+  ```
+  upsertWorkflow(input: {
+    definition: {
+      name: "Label urgent threads"
+      trigger: { type: EVENTS, events: [THREAD_CREATED] }
+      startStepId: "is_urgent"
+      steps: [
+        { condition: { stepId: "is_urgent", condition: { variableComparison: { leftOperand: { variable: { path: "subjects.thread.priority" } }, operator: EQUALS, rightOperand: { value: { enum: "0" } } } }, trueStepId: "label" } }
+        { action: { stepId: "label", action: { applyLabels: { labelTypeIds: ["lt_..."] } } } }
+      ]
+    }
+  }) { workflow { id } editStateVersion error { message } }
+  ```
+  To change a workflow, read it first. In the MCP `workflow` tool, `triggerDetailsJson` and each step's `detailsJson` are this mutation's `definition.trigger` and `steps` entries, JSON-encoded with the null fields left out: parse them and send them back. In the GraphQL API, `triggerDetails` and each step's `details` come back in the shape this mutation takes; drop their null fields first. Either way each step's ID is its `stepId`. A condition you read back keeps the older checks it already holds, but add only `variableComparison` checks: many workspaces accept no other kind in a new condition. Change what you need, and send the whole step list back with `workflowId` and the workflow's `editStateVersion` as `expectedEditStateVersion`: a step left out is deleted. Copy `editStateVersion` as it is; never build one. A `conflict_found` error means the workflow changed since you read it and nothing was saved: read it again, reapply your change, and send the new `editStateVersion`.
+  """
+  upsertWorkflow(input: UpsertWorkflowInput!): UpsertWorkflowOutput!
+
+  """
   Publish the workflow's current draft revision, if it is still the one the user reviewed.
   Publishing the revision that is already live changes nothing. Publishing changes the
   workflow's `editStateVersion`, so read the new one from `workflow` before the next save.
@@ -14396,6 +17018,16 @@ type Mutation {
   Create a new thread starting from a timeline entry of an existing thread, to split off a separate case. Requires the `thread:create` permission.
   """
   forkThread(input: ForkThreadInput!): ForkThreadOutput!
+
+  """
+  Changes a connected Microsoft Teams channel's type or enabled state. Plain only reads messages from enabled `CUSTOMER` channels. It ignores every message in any other channel, including edits and deletions of messages already in Plain. Requires the `connectedMSTeamsChannel:edit` permission.
+  """
+  updateConnectedMSTeamsChannel(input: UpdateConnectedMSTeamsChannelInput!): UpdateConnectedMSTeamsChannelOutput!
+
+  """
+  Updates many connected Microsoft Teams channels in one request. Failures are reported per item. Requires the `connectedMSTeamsChannel:edit` permission.
+  """
+  bulkUpdateConnectedMSTeamsChannels(input: BulkUpdateConnectedMSTeamsChannelsInput!): BulkUpdateConnectedMSTeamsChannelsOutput!
 
   """Changes a connected Slack channel's type or enabled state."""
   updateConnectedSlackChannel(input: UpdateConnectedSlackChannelInput!): UpdateConnectedSlackChannelOutput!
@@ -14531,6 +17163,11 @@ type Mutation {
   Updates a machine user. Set at least one of `fullName`, `publicName`, `description`, `isCustomAgent` or `avatar`. Requires the `machineUser:edit` permission.
   """
   updateMachineUser(input: UpdateMachineUserInput!): UpdateMachineUserOutput!
+
+  """
+  Replace the calling connected agent's starter prompts for new discussions. Requires the `machineUser:edit` permission on that agent.
+  """
+  setMyAgentSuggestedPrompts(input: SetMyAgentSuggestedPromptsInput!): SetMyAgentSuggestedPromptsOutput!
 
   """
   Create an API key for a machine user. The plaintext secret is returned only once in `apiKeySecret` and cannot be retrieved again — store it immediately. You can only grant permissions that you yourself hold; attempting to escalate privileges returns an error. Requires the `apiKey:create` permission.
@@ -14740,6 +17377,16 @@ type Mutation {
   Removes a workspace-level Microsoft Teams integration. Pass the integration's `id` as `integrationId`. Returns the deleted integration.
   """
   deleteWorkspaceMSTeamsIntegration(input: DeleteWorkspaceMSTeamsIntegrationInput!): DeleteWorkspaceMSTeamsIntegrationOutput!
+
+  """
+  Creates a Microsoft Teams channel integration. Its target channel and toggles are settings in the `WORKSPACE_MS_TEAMS_NOTIFICATIONS` scope. Requires a workspace Microsoft Teams integration.
+  """
+  createWorkspaceMSTeamsChannelIntegration(input: CreateWorkspaceMSTeamsChannelIntegrationInput!): CreateWorkspaceMSTeamsChannelIntegrationOutput!
+
+  """
+  Deletes a Microsoft Teams channel integration and its settings. Returns the deleted integration.
+  """
+  deleteWorkspaceMSTeamsChannelIntegration(input: DeleteWorkspaceMSTeamsChannelIntegrationInput!): DeleteWorkspaceMSTeamsChannelIntegrationOutput!
 
   """
   Creates or overwrites a setting at a scope. Set exactly one field of `value`, matching the setting's type.
@@ -15007,6 +17654,11 @@ type Mutation {
   sets agentStatus itself for Sidekick Agent discussions, which this mutation rejects.
   """
   updateDiscussionAgentStatus(input: UpdateDiscussionAgentStatusInput!): UpdateDiscussionAgentStatusOutput!
+
+  """
+  Replace follow-up prompts for an existing discussion. They remain on that discussion across turns until replaced or cleared. Requires threadDiscussion:read and threadDiscussion:edit on the discussion, and the calling agent must be bound to it.
+  """
+  setDiscussionSuggestedPrompts(input: SetDiscussionSuggestedPromptsInput!): SetDiscussionSuggestedPromptsOutput!
 
   """
   Report a tool call made by the discussion's custom agent, keyed by toolCallId. Repeat with the
@@ -15291,6 +17943,11 @@ type Mutation {
   completeServiceAuthorization(input: CompleteServiceAuthorizationInput!): CompleteServiceAuthorizationOutput!
 
   """
+  Create or replace static credentials for a workspace-level service authorization. Omit serviceAuthorizationId to create a new connection, or pass an existing ID to replace its credentials in place.
+  """
+  setServiceAuthorizationCredentials(input: SetServiceAuthorizationCredentialsInput!): SetServiceAuthorizationCredentialsOutput!
+
+  """
   Delete a workspace-level service authorization and revoke the associated credentials. Any import job definitions linked to this authorization are also disabled. This operation is permanent; to reconnect the service, start a new authorization flow.
   """
   deleteServiceAuthorization(input: DeleteServiceAuthorizationInput!): DeleteServiceAuthorizationOutput!
@@ -15408,6 +18065,16 @@ type Mutation {
   Create an import job definition that continuously syncs tenant field schemas, tenants, and customers from a connected external service (Attio, HubSpot, or Salesforce). Only one enabled import job definition can exist per service authorization at a time; calling this when one is already enabled returns an error. Use updateImportJobDefinition to disable an existing definition before creating a new one.
   """
   createImportSync(input: CreateImportSyncInput!): CreateImportSyncOutput!
+
+  """
+  Starts a one-off import of threads, customers or both from the workspace's connected Intercom or Freshdesk integration. Only one import can run per integration at a time; calling this while one is running returns an error. The import runs in the background: follow it with `importJobs`. Requires the `import:create` permission.
+  """
+  createImportJob(input: CreateImportJobInput!): CreateImportJobOutput!
+
+  """
+  Cancels an import that is still running and returns it. Records already imported stay in Plain. An import that has already finished or been cancelled is returned unchanged. Cancelling a sync only stops its current run and the next one still starts on schedule; turn the sync off with `updateImportJobDefinition`. Requires the `import:edit` and `import:read` permissions.
+  """
+  cancelImportJob(input: CancelImportJobInput!): CancelImportJobOutput!
 
   """
   Fetches tenant field schemas from a connected external service (identified by `serviceIntegrationKey`) and upserts them into Plain. The service must already be authorized and connected. Returns the full list of schemas that were imported.
@@ -15735,6 +18402,11 @@ type Mutation {
   Creates a help center article, or updates one when `helpCenterArticleId` is given. `contentHtml` is HTML rendered as is. The slug is lowercased and unique per help center. Always send `status` and `description` (description may be null). Requires the `helpCenterArticle:create` and `helpCenterArticle:edit` permissions, and `helpCenterArticle:publish` to publish an article or to change or unpublish one that is published.
   """
   upsertHelpCenterArticle(input: UpsertHelpCenterArticleInput!): UpsertHelpCenterArticleOutput!
+
+  """
+  Create or update up to 10 help center articles in one call, each taking the same input as `upsertHelpCenterArticle`, and return them in input order. All or nothing: if any article fails, none are written; fix the error and resend the whole batch. For each article, always send `status` (`DRAFT` or `PUBLISHED`) and `description` (may be `null`). Keep the request under 1 MB; send fewer articles when they are long. Requires the permissions of `upsertHelpCenterArticle`, plus `helpCenter:read` on each help center in the batch.
+  """
+  bulkUpsertHelpCenterArticles(input: BulkUpsertHelpCenterArticlesInput!): BulkUpsertHelpCenterArticlesOutput!
 
   """
   Permanently delete a help center article. Requires the helpCenter:edit permission.
@@ -16431,6 +19103,10 @@ input CreateKnowledgeSourceInput {
   """Address of a public page or XML sitemap you have the right to index."""
   url: String!
   labelTypeIds: [ID!]
+
+  """
+  SITEMAP or URL. Help centers and collections are created with their own mutations.
+  """
   type: KnowledgeSourceType!
 }
 
@@ -16461,6 +19137,14 @@ enum KnowledgeSourceType {
   A knowledge source backed by a single URL. Plain fetches and indexes the content of that page.
   """
   URL
+
+  """
+  A help center whose articles Plain AI can use. Listed only while customer facing AI is enabled for it.
+  """
+  HELP_CENTER
+
+  """A collection of knowledge items written from resolved threads."""
+  COLLECTION
 }
 
 type CreateKnowledgeSourceOutput {
@@ -16469,6 +19153,9 @@ type CreateKnowledgeSourceOutput {
 }
 
 input KnowledgeSourcesFilter {
+  """
+  Kind to return. Omit to get sitemaps and URLs; help centers and collections are returned only when requested.
+  """
   type: KnowledgeSourceType
 }
 
@@ -16614,10 +19301,24 @@ type KnowledgeCollectionItem {
 
 type KnowledgeSourceCollection {
   id: ID!
+  type: KnowledgeSourceType!
+
+  """The items in this collection, newest first."""
+  items(first: Int, after: String, last: Int, before: String): KnowledgeCollectionItemConnection!
   createdAt: DateTime!
   createdBy: InternalActor!
   updatedAt: DateTime!
   updatedBy: InternalActor!
+}
+
+type KnowledgeSourceCollectionEdge {
+  cursor: String!
+  node: KnowledgeSourceCollection!
+}
+
+type KnowledgeSourceCollectionConnection {
+  edges: [KnowledgeSourceCollectionEdge!]!
+  pageInfo: PageInfo!
 }
 
 type KnowledgeSuggestion {
@@ -16673,7 +19374,18 @@ type KnowledgeCollectionItemConnection {
   totalCount: Int!
 }
 
-union KnowledgeSource = KnowledgeSourceSitemap | KnowledgeSourceUrl
+union KnowledgeSource = KnowledgeSourceSitemap | KnowledgeSourceUrl | KnowledgeSourceHelpCenter | KnowledgeSourceCollection
+
+"""A help center as a knowledge source. The id is the help center's id."""
+type KnowledgeSourceHelpCenter {
+  id: ID!
+  type: KnowledgeSourceType!
+  helpCenter: HelpCenter!
+  createdAt: DateTime!
+  createdBy: InternalActor!
+  updatedAt: DateTime!
+  updatedBy: InternalActor!
+}
 
 type KnowledgeSourceSitemap {
   id: ID!
@@ -16828,12 +19540,54 @@ type IndexingStatusFailed {
   failedAt: DateTime!
 }
 
+"""
+The content type of a searchKnowledgeSources result. Frozen: it is used only by the deprecated
+searchKnowledgeSources and never gains new values. Use KnowledgeDocumentType with searchKnowledge.
+"""
 enum KnowledgeSourceSearchResultType {
   """A result from a manually indexed document or sitemap-crawled page."""
   INDEXED_DOCUMENT
 
   """A result from a published help center article."""
   HELP_CENTER_ARTICLE
+}
+
+"""
+The kind of knowledge document that searchKnowledge can return. The list of kinds grows as new
+kinds of knowledge become searchable, so clients must handle values they do not know. It overlaps
+KnowledgeSourceCitationType because both name the kinds of knowledge document, but each is
+versioned with the field it belongs to, so a new kind is not added to both at once.
+"""
+enum KnowledgeDocumentType {
+  """An indexed (crawled) document, such as a public documentation page."""
+  INDEXED_DOCUMENT
+
+  """A help center article."""
+  HELP_CENTER_ARTICLE
+
+  """A knowledge collection item."""
+  KNOWLEDGE_COLLECTION_ITEM
+}
+
+input SearchKnowledgeOptions {
+  """
+  Only records with at least one of these label types. Unlabelled records may also match, depending on workspace settings.
+  """
+  labelTypeIds: [ID!]
+
+  """Kinds of document to search. Omit for all kinds."""
+  documentTypes: [KnowledgeDocumentType!]
+}
+
+"""A document matched by searchKnowledge."""
+type KnowledgeSearchResult {
+  """
+  The full extracted text content of the matched document, as indexed by Plain AI.
+  """
+  content: String!
+
+  """The matched knowledge document."""
+  document: KnowledgeDocument!
 }
 
 enum KnowledgeSourceSearchMode {
@@ -16867,8 +19621,14 @@ input SearchKnowledgeSourcesOptions {
   mode: KnowledgeSourceSearchMode
 }
 
+"""
+A result of the deprecated searchKnowledgeSources. Frozen: this union never gains new members, and
+searchKnowledgeSources never returns new kinds of knowledge. Use searchKnowledge and
+KnowledgeSearchResult instead.
+"""
 union KnowledgeSourceSearchResult = IndexedDocumentSearchResult | HelpCenterArticleSearchResult
 
+"""Frozen: a member of KnowledgeSourceSearchResult."""
 type IndexedDocumentSearchResult {
   """
   The full extracted text content of the matched document, as indexed by Plain AI.
@@ -16877,6 +19637,7 @@ type IndexedDocumentSearchResult {
   indexedDocument: IndexedDocument!
 }
 
+"""Frozen: a member of KnowledgeSourceSearchResult."""
 type HelpCenterArticleSearchResult {
   """
   The full extracted text content of the matched article, as indexed by Plain AI.
@@ -17169,6 +19930,20 @@ input SendDiscussionMessageInput {
 
 type SendDiscussionMessageOutput {
   discussionMessage: ThreadDiscussionMessage
+  error: MutationError
+}
+
+input SetDiscussionSuggestedPromptsInput {
+  discussionId: ID!
+
+  """
+  The full replacement list, up to four ordered prompts. Pass an empty list to clear it.
+  """
+  prompts: [AgentSuggestedPromptInput!]!
+}
+
+type SetDiscussionSuggestedPromptsOutput {
+  discussion: ThreadDiscussion
   error: MutationError
 }
 
@@ -19953,10 +22728,12 @@ enum InterpolationVariableGroup {
 }
 
 """
-A variable that Plain fills in when interpolating `{{ key }}` tokens in snippets, auto-responses, bulk replies and workflow actions. Thread field variables (`threadField.<key>`) are not listed here; they are derived from the workspace's thread field schemas.
+A variable that Plain fills in when interpolating `{{ key }}` tokens in snippets, auto-responses, bulk replies and workflow actions, or that a workflow condition can compare. `interpolationVariables` leaves out thread field variables (`threadField.<key>`), which are derived from the workspace's thread field schemas; `workflowVariables` lists them.
 """
 type InterpolationVariable {
-  """The key used inside the braces, e.g. `customer.fullName`."""
+  """
+  The key used inside the braces: short from `interpolationVariables`, e.g. `customer.fullName`, and a full path from `workflowVariables`, e.g. `subjects.customer.fullName`.
+  """
   key: String!
 
   """A short human-readable label for the variable, suitable for a picker."""
@@ -19979,18 +22756,18 @@ type InterpolationVariable {
   type: InterpolationVariableType!
 
   """
-  Whether the variable can have no value. A variable with no value only matches `IS_EMPTY`.
+  Whether the variable can have no value. Always true from `interpolationVariables`.
   """
   isNullable: Boolean!
 
   """
-  The operators a workflow condition can compare this variable with, in display order.
+  The operators a workflow condition can compare this variable with, in display order. A condition takes the full path from `workflowVariables`, not a short key from `interpolationVariables`.
   """
   operators: [WorkflowComparisonOperator!]!
 }
 
 """
-How a workflow condition compares a variable with a value. Every operator except `IS_EMPTY` is false when the variable has no value.
+How a workflow condition compares a variable with a value. A variable with no value matches only `IS_EMPTY` and the negated operators, such as `NOT_EQUALS` and `IS_NOT_ONE_OF`.
 """
 enum WorkflowComparisonOperator {
   EQUALS
@@ -21619,6 +24396,188 @@ type ConnectedMSTeamsChannel {
   When the channel sync first received 410 Gone while reading messages. Cleared after a successful read.
   """
   inaccessibleSince: DateTime
+
+  """
+  The ingestion settings this channel resolves to, and where each comes from: the channel override, else the workspace's `ms_teams/*` value, else the Plain default. Same value as `connectedMSTeamsChannelIngestionSettings`. Requires `connectedMSTeamsChannel:read` and `setting/workspace:read`. A caller who can read the channel but lacks the setting permission gets an error on this field.
+  """
+  ingestionSettings: MSTeamsChannelIngestionSettings
+
+  """
+  Plain only reads messages from enabled `CUSTOMER` channels. It ignores every message in any other channel, including edits and deletions of messages already in Plain.
+  """
+  channelType: ConnectedMSTeamsChannelType!
+
+  """
+  Plain ignores every message in a disabled channel, including edits and deletions of messages already in Plain.
+  """
+  isEnabled: Boolean!
+
+  """
+  The Microsoft Teams channel membership type. Null until Plain learns it, or when Teams returns a type Plain does not know.
+  """
+  membershipType: ConnectedMSTeamsChannelMembershipType
+
+  """
+  Why Plain last failed to get a Microsoft Graph subscription for this channel, or null once it has one or stops needing one. It isn't cleared when the Teams bot is removed from the channel. Without a subscription, Plain does not see reactions in the channel, so `MANUAL` ingestion creates no threads from it.
+  """
+  graphSubscriptionProblem: MSTeamsGraphSubscriptionProblem
+}
+
+enum MSTeamsGraphSubscriptionProblem {
+  """
+  Microsoft refused the permission. The Teams admin has not approved Plain's Microsoft Graph read permission, which affects every channel in the Microsoft Teams organization.
+  """
+  FORBIDDEN
+
+  """
+  Microsoft will not subscribe to this one channel. Reconnecting does not fix it.
+  """
+  NOT_FOUND
+
+  """
+  Creating the subscription keeps failing for another reason, such as a Microsoft outage.
+  """
+  FAILING
+}
+
+type MSTeamsChannelSubscriptionProblem {
+  """
+  Why the channels have no working subscription. Always `FORBIDDEN` for now.
+  """
+  reason: MSTeamsGraphSubscriptionProblem!
+
+  """How many enabled `CUSTOMER` channels have that reason."""
+  channelCount: Int!
+}
+
+enum ConnectedMSTeamsChannelMembershipType {
+  """Every member of the team can see the channel."""
+  STANDARD
+
+  """Only the channel's own members can see it."""
+  PRIVATE
+
+  """
+  Shared with people or teams outside the team, possibly in other organizations.
+  """
+  SHARED
+}
+
+enum ConnectedMSTeamsChannelType {
+  """A channel that Plain tracks for customer support requests."""
+  CUSTOMER
+
+  """
+  Plain ignores every message in this channel, including edits and deletions of messages already in Plain, so it creates no threads from it.
+  """
+  NOTIFICATION
+}
+
+input ConnectedMSTeamsChannelsFilter {
+  channelTypes: [ConnectedMSTeamsChannelType!]
+  isEnabled: BooleanInput
+
+  """Matches channels whose name contains this text, ignoring case."""
+  name: String
+}
+
+input UpdateConnectedMSTeamsChannelInput {
+  connectedMSTeamsChannelId: ID!
+  channelType: ConnectedMSTeamsChannelType
+  isEnabled: BooleanInput
+}
+
+type UpdateConnectedMSTeamsChannelOutput {
+  connectedMSTeamsChannel: ConnectedMSTeamsChannel
+  error: MutationError
+}
+
+input BulkUpdateConnectedMSTeamsChannelsInput {
+  updates: [BulkUpdateConnectedMSTeamsChannelItem!]!
+}
+
+input BulkUpdateConnectedMSTeamsChannelItem {
+  connectedMSTeamsChannelId: ID!
+  channelType: ConnectedMSTeamsChannelType
+  isEnabled: BooleanInput
+}
+
+type BulkUpdateConnectedMSTeamsChannelsOutput {
+  """Per-update results, in the same order as the input list."""
+  results: [BulkUpdateConnectedMSTeamsChannelResult!]!
+
+  """
+  Set to a `bulk_partial_failure` error whenever any per-item update failed. Null only when every item succeeded.
+  """
+  error: MutationError
+}
+
+type BulkUpdateConnectedMSTeamsChannelResult {
+  """
+  The Plain ID of the connected Microsoft Teams channel this result corresponds to.
+  """
+  connectedMSTeamsChannelId: ID!
+
+  """The updated channel. Null when the update failed."""
+  connectedMSTeamsChannel: ConnectedMSTeamsChannel
+
+  """Per-item error. Null when the update succeeded."""
+  error: MutationError
+}
+
+"""How threads are created from Microsoft Teams messages."""
+enum MSTeamsIngestionMode {
+  """Every new conversation creates a thread."""
+  AUTOMATIC
+
+  """
+  A thread is created when someone reacts to a post with the manual ingestion emoji.
+  """
+  MANUAL
+
+  """
+  Threads are only created through the API, with `createThreadFromMSTeamsMessage`.
+  """
+  API_ONLY
+}
+
+"""
+Where a connected Microsoft Teams channel's ingestion setting comes from.
+"""
+enum MSTeamsChannelSettingSource {
+  """The channel's own override."""
+  CHANNEL
+
+  """The workspace value, because the channel has no override."""
+  WORKSPACE
+
+  """
+  The Plain default, because neither the channel nor the workspace has a value.
+  """
+  DEFAULT
+}
+
+"""
+The ingestion settings a connected Microsoft Teams channel resolves to.
+"""
+type MSTeamsChannelIngestionSettings {
+  connectedMSTeamsChannelId: ID!
+
+  """How threads are created from messages in this channel."""
+  mode: MSTeamsIngestionMode!
+  modeSource: MSTeamsChannelSettingSource!
+
+  """
+  The reaction emoji short name that starts a thread, such as `ticket`. Only used when the mode is `MANUAL`.
+  """
+  manualIngestionEmoji: String!
+  manualIngestionEmojiSource: MSTeamsChannelSettingSource!
+
+  """
+  Whether customers' reactions can start a thread, as well as your team's. Only used when the mode is `MANUAL`.
+  """
+  isManualIngestionCustomerEnabled: Boolean!
+  manualIngestionCustomerEnabledSource: MSTeamsChannelSettingSource!
 }
 
 input CreateMyMSTeamsIntegrationInput {
@@ -21654,6 +24613,51 @@ type DeleteWorkspaceMSTeamsIntegrationOutput {
   error: MutationError
 }
 
+type WorkspaceMSTeamsChannelIntegration {
+  id: ID!
+  name: String!
+
+  """
+  The connected Teams channel Plain posts this integration's notifications to.
+  """
+  connectedMSTeamsChannelId: ID!
+  createdAt: DateTime!
+  createdBy: InternalActor!
+  updatedAt: DateTime!
+  updatedBy: InternalActor!
+}
+
+type WorkspaceMSTeamsChannelIntegrationEdge {
+  cursor: String!
+  node: WorkspaceMSTeamsChannelIntegration!
+}
+
+type WorkspaceMSTeamsChannelIntegrationConnection {
+  edges: [WorkspaceMSTeamsChannelIntegrationEdge!]!
+  pageInfo: PageInfo!
+}
+
+input CreateWorkspaceMSTeamsChannelIntegrationInput {
+  name: String!
+
+  """A connected Teams notification channel in this workspace."""
+  connectedMSTeamsChannelId: ID!
+}
+
+type CreateWorkspaceMSTeamsChannelIntegrationOutput {
+  integration: WorkspaceMSTeamsChannelIntegration
+  error: MutationError
+}
+
+input DeleteWorkspaceMSTeamsChannelIntegrationInput {
+  integrationId: ID!
+}
+
+type DeleteWorkspaceMSTeamsChannelIntegrationOutput {
+  integration: WorkspaceMSTeamsChannelIntegration
+  error: MutationError
+}
+
 type WorkspaceMSTeamsIntegration {
   id: ID!
 
@@ -21663,9 +24667,14 @@ type WorkspaceMSTeamsIntegration {
   msTeamsTenantId: ID!
 
   """
-  When true, the workspace admin must re-authorize the integration (e.g. because required permissions have changed).
+  When true, the workspace admin must re-authorize the integration (e.g. because required permissions have changed, or because Microsoft refuses to create Graph subscriptions for a channel).
   """
   isReinstallRequired: Boolean!
+
+  """
+  How many enabled `CUSTOMER` channels in the connected Teams tenant Microsoft refused a Graph subscription for (`FORBIDDEN`), or null when there are none. Without that subscription, Plain can't see emoji reactions, so `MANUAL` ingestion creates no threads there. A Teams admin fixes it by granting Plain's permissions. Requires `connectedMSTeamsChannel:read`.
+  """
+  channelSubscriptionProblem: MSTeamsChannelSubscriptionProblem
   createdAt: DateTime!
   createdBy: InternalActor!
   updatedAt: DateTime!
@@ -22075,6 +25084,36 @@ input CompleteServiceAuthorizationInput {
 }
 
 type CompleteServiceAuthorizationOutput {
+  serviceAuthorization: ServiceAuthorization
+  error: MutationError
+}
+
+enum PosthogRegion {
+  US
+  EU
+}
+
+input SidekickPosthogCredentialsInput {
+  """
+  Write-only PostHog personal API key. Validated on submit and never returned.
+  """
+  apiKey: String!
+  region: PosthogRegion!
+}
+
+input ServiceAuthorizationCredentialsInput @oneOf {
+  sidekickPosthog: SidekickPosthogCredentialsInput
+}
+
+input SetServiceAuthorizationCredentialsInput {
+  """
+  Omit to create a new service authorization; supply an existing ID to replace its credentials in place.
+  """
+  serviceAuthorizationId: ID
+  credentials: ServiceAuthorizationCredentialsInput!
+}
+
+type SetServiceAuthorizationCredentialsOutput {
   serviceAuthorization: ServiceAuthorization
   error: MutationError
 }
@@ -23023,6 +26062,11 @@ type ImportJobDefinition {
   metadata: ImportJobDefinitionMetadata
 
   """
+  Which threads this definition imports. Null if it does not import threads.
+  """
+  threadFilters: ImportJobThreadFilters
+
+  """
   When this import job definition was enabled. Null if it has never been enabled.
   """
   enabledAt: DateTime
@@ -23030,6 +26074,96 @@ type ImportJobDefinition {
   createdBy: InternalActor!
   updatedAt: DateTime!
   updatedBy: InternalActor!
+}
+
+"""
+Which threads an import brings in. A filter that is null does not limit the import.
+"""
+type ImportJobThreadFilters {
+  """Only threads created after this time."""
+  createdAfter: DateTime
+
+  """Only threads created before this time."""
+  createdBefore: DateTime
+
+  """Only threads updated after this time."""
+  updatedAfter: DateTime
+
+  """Only threads updated before this time."""
+  updatedBefore: DateTime
+
+  """
+  Only threads with one of these statuses. Empty when status does not limit the import.
+  """
+  statuses: [ThreadStatus!]!
+
+  """The most threads to import."""
+  maxRecords: Int
+
+  """
+  Whether Plain limited this import to a list of specific threads, which `createImportJob` cannot repeat.
+  """
+  hasThreadIds: Boolean!
+}
+
+input ImportJobThreadFiltersInput {
+  """
+  Only import threads created after this time, as an ISO 8601 date or datetime. Cannot be combined with `updatedAfter` or `updatedBefore`.
+  """
+  createdAfter: String
+
+  """
+  Only import threads created before this time, as an ISO 8601 date or datetime. Cannot be combined with `updatedAfter` or `updatedBefore`.
+  """
+  createdBefore: String
+
+  """
+  Only import threads updated after this time, as an ISO 8601 date or datetime. Cannot be combined with `createdAfter` or `createdBefore`.
+  """
+  updatedAfter: String
+
+  """
+  Only import threads updated before this time, as an ISO 8601 date or datetime. Cannot be combined with `createdAfter` or `createdBefore`.
+  """
+  updatedBefore: String
+
+  """Only `TODO` and `DONE` are supported."""
+  statuses: [ThreadStatus!]
+
+  """The most threads to import. Must be positive."""
+  maxRecords: Int
+}
+
+input CreateImportJobInput {
+  """`intercom` or `freshdesk`."""
+  serviceIntegrationKey: String!
+
+  """At least one of `THREADS` and `CUSTOMERS`."""
+  entityTypes: [ImporterEntityType!]!
+
+  """
+  Leave out to import every thread. Only allowed when `entityTypes` includes `THREADS`.
+  """
+  threadFilters: ImportJobThreadFiltersInput
+}
+
+type CreateImportJobOutput {
+  importJobDefinition: ImportJobDefinition
+
+  """
+  Usually null, because the job is created in the background. Find it later with `importJobs`, filtered by the import job definition ID.
+  """
+  importJob: ImportJob
+  error: MutationError
+}
+
+input CancelImportJobInput {
+  importJobId: ID!
+}
+
+type CancelImportJobOutput {
+  importJob: ImportJob
+  error: MutationError
 }
 
 type CreateImportSyncOutput {
@@ -24933,9 +28067,12 @@ type HelpCenter {
   articleCopyOptions: HelpCenterArticleCopyOptions!
 
   """
-  Whether the AI-powered answer widget is enabled for customers browsing this help center.
+  Legacy master switch for customer-facing AI (Customer Agent, suggested responses, help center AI chat). A customer-facing feature reads this help center only when this is true and its aiAccess key is on.
   """
   isCustomerFacingAiEnabled: Boolean!
+
+  """Which AI features can read this help center's articles."""
+  aiAccess: HelpCenterAiAccess!
 
   """
   Sent word for word by the help center AI when it cannot answer a question. When null, the AI uses its built-in replies.
@@ -25153,6 +28290,33 @@ input HelpCenterThemedImageInput {
   dark: WorkspaceFileInput!
 }
 
+"""Which AI features can read a help center's articles."""
+type HelpCenterAiAccess {
+  """
+  Sidekick, which helps the support team. On whenever any other feature is on.
+  """
+  sidekick: Boolean!
+
+  """The Customer Agent, which replies to customers."""
+  customerAgent: Boolean!
+
+  """Suggested responses drafted for the support team to send to customers."""
+  suggestedResponses: Boolean!
+
+  """The AI chat on the help center."""
+  helpCenterChat: Boolean!
+}
+
+"""
+Which AI features can read a help center's articles. Sidekick is turned on whenever any other feature is on.
+"""
+input HelpCenterAiAccessInput {
+  sidekick: Boolean!
+  customerAgent: Boolean!
+  suggestedResponses: Boolean!
+  helpCenterChat: Boolean!
+}
+
 input CreateHelpCenterInput {
   publicName: String!
   internalName: String!
@@ -25162,7 +28326,16 @@ input CreateHelpCenterInput {
   bodyCustomJs: String
   isChatEnabled: Boolean
   articleCopyOptions: HelpCenterArticleCopyOptionsInput
+
+  """
+  Legacy master switch for customer-facing AI. Sets every aiAccess key to the same value, but once access is set per feature it changes only this flag. Prefer aiAccess. Can't be passed with aiAccess.
+  """
   isCustomerFacingAiEnabled: Boolean
+
+  """
+  Which AI features can read the help center. Can't be passed with isCustomerFacingAiEnabled.
+  """
+  aiAccess: HelpCenterAiAccessInput
   favicon: HelpCenterThemedImageInput
   logo: HelpCenterThemedImageInput
   color: String
@@ -25373,7 +28546,16 @@ input UpdateHelpCenterInput {
   bodyCustomJs: StringInput
   isChatEnabled: Boolean
   articleCopyOptions: UpdateHelpCenterArticleCopyOptionsInput
+
+  """
+  Legacy master switch for customer-facing AI. Sets every aiAccess key to the same value, but once access is set per feature it changes only this flag. Prefer aiAccess. Can't be passed with aiAccess.
+  """
   isCustomerFacingAiEnabled: Boolean
+
+  """
+  Which AI features can read the help center. Can't be passed with isCustomerFacingAiEnabled.
+  """
+  aiAccess: HelpCenterAiAccessInput
 
   """Up to 1000 characters. An empty value clears it."""
   aiNoAnswerMessage: StringInput
@@ -25419,6 +28601,11 @@ input UpsertHelpCenterArticleInput {
   labelTypeIds: [ID!]
 }
 
+input BulkUpsertHelpCenterArticlesInput {
+  """Between 1 and 10 articles."""
+  helpCenterArticles: [UpsertHelpCenterArticleInput!]!
+}
+
 input CreateHelpCenterArticleGroupInput {
   helpCenterId: ID!
   name: String!
@@ -25453,6 +28640,14 @@ type DeleteHelpCenterOutput {
 
 type UpsertHelpCenterArticleOutput {
   helpCenterArticle: HelpCenterArticle
+  error: MutationError
+}
+
+type BulkUpsertHelpCenterArticlesOutput {
+  """
+  The created or updated articles, in the same order as the input `helpCenterArticles`. Empty when `error` is set.
+  """
+  helpCenterArticles: [HelpCenterArticle!]!
   error: MutationError
 }
 
@@ -25558,6 +28753,9 @@ type ImportJob {
   Per-entity-type runs that make up this import job, each tracking progress independently.
   """
   importRuns: [ImportRun!]!
+
+  """The settings this import job was started with."""
+  importJobDefinition: ImportJobDefinition
 }
 
 type ImportJobEdge {
