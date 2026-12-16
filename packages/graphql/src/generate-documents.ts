@@ -76,6 +76,15 @@ const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isToken
 const fieldsOnlyPartlySelectable = new Set([
   "WorkflowStep.details",
   "WorkflowRevisionStep.details",
+  "WorkflowShareLinkStep.details",
+  "WorkflowTemplateStep.details",
+]);
+
+// Default reads of roles and API keys should not depend on the beta statement format.
+const betaPermissionFields = new Set([
+  "Role.permissionStatementsJson",
+  "CustomRole.permissionStatementsJson",
+  "ApiKey.permissionStatementsJson",
 ]);
 
 function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
@@ -83,7 +92,8 @@ function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
   return (
     fieldsNeedingExtraPermission.has(key) ||
     fieldsMakingLiveCalls.has(key) ||
-    fieldsOnlyPartlySelectable.has(key)
+    fieldsOnlyPartlySelectable.has(key) ||
+    betaPermissionFields.has(key)
   );
 }
 
@@ -96,6 +106,7 @@ function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
  */
 const fieldsNeedingExtraPermission = new Set([
   "ConnectedSlackChannel.ingestionSettings",
+  "ConnectedMSTeamsChannel.ingestionSettings",
   "WebhookTarget.machineUser",
 ]);
 
@@ -110,7 +121,9 @@ const MAX_INLINE_DEPTH = 6;
 function isValueObjectType(type: GraphQLNamedType): boolean {
   if (!isObjectType(type)) return false;
   const fields = type.getFields();
+  // Ignore omitted fields when inlining steps, but keep the model for types fetched by ID.
   return Object.values(fields).every((f) => {
+    if (!queryableTypes.has(type.name) && isLeftOutOfSelections(type.name, f.name)) return true;
     const named = unwrapType(f.type);
     return isScalarType(named) || isEnumType(named);
   });
@@ -590,6 +603,7 @@ function generateInlineScalarSelection(type: GraphQLObjectType, indent: string):
   const lines: string[] = [];
 
   for (const [fieldName, field] of Object.entries(fields)) {
+    if (isLeftOutOfSelections(type.name, fieldName)) continue;
     const namedType = unwrapType(field.type);
     if (isScalarType(namedType) || isEnumType(namedType)) {
       lines.push(`${indent}${fieldName}`);
