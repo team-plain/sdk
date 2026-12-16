@@ -1520,6 +1520,7 @@ fragment BroadcastAudienceFields on BroadcastAudience {
     tenantFields {
       externalFieldId
       stringValue
+      stringContains
       booleanValue
       numberValue
       stringArrayValue
@@ -1529,6 +1530,7 @@ fragment BroadcastAudienceFields on BroadcastAudience {
     accountFields {
       externalFieldId
       stringValue
+      stringContains
       booleanValue
       numberValue
       stringArrayValue
@@ -2088,6 +2090,32 @@ fragment BulkCreateThreadLinkResultFields on BulkCreateThreadLinkResult {
 
 fragment BulkDeleteThreadLinkResultFields on BulkDeleteThreadLinkResult {
   threadLinkId
+  error {
+    message
+    type
+    code
+    fields {
+      field
+      message
+      type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
+    }
+  }
+}
+
+fragment BulkUpdateConnectedMSTeamsChannelResultFields on BulkUpdateConnectedMSTeamsChannelResult {
+  connectedMSTeamsChannelId
+  connectedMSTeamsChannel {
+    ...ConnectedMSTeamsChannelFields
+  }
   error {
     message
     type
@@ -3187,6 +3215,10 @@ fragment ConnectedMSTeamsChannelFields on ConnectedMSTeamsChannel {
     unixTimestamp
     iso8601
   }
+  channelType
+  isEnabled
+  membershipType
+  graphSubscriptionProblem
 }
 
 fragment ConnectedSlackChannelFields on ConnectedSlackChannel {
@@ -6883,6 +6915,12 @@ fragment HelpCenterFields on HelpCenter {
     }
   }
   isCustomerFacingAiEnabled
+  aiAccess {
+    sidekick
+    customerAgent
+    suggestedResponses
+    helpCenterChat
+  }
   aiNoAnswerMessage
   aiHumanHandoffButtonLabel
   color
@@ -7393,6 +7431,9 @@ fragment ImportJobFields on ImportJob {
       iso8601
     }
   }
+  importJobDefinition {
+    ...ImportJobDefinitionFields
+  }
 }
 
 fragment ImportJobDefinitionFields on ImportJobDefinition {
@@ -7404,6 +7445,27 @@ fragment ImportJobDefinitionFields on ImportJobDefinition {
       id
       name
     }
+  }
+  threadFilters {
+    createdAfter {
+      unixTimestamp
+      iso8601
+    }
+    createdBefore {
+      unixTimestamp
+      iso8601
+    }
+    updatedAfter {
+      unixTimestamp
+      iso8601
+    }
+    updatedBefore {
+      unixTimestamp
+      iso8601
+    }
+    statuses
+    maxRecords
+    hasThreadIds
   }
   enabledAt {
     unixTimestamp
@@ -8065,6 +8127,10 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              suggestedPrompts {
+                label
+                prompt
+              }
               isAssignableToThreads
               avatar {
                 id
@@ -8328,6 +8394,10 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              suggestedPrompts {
+                label
+                prompt
+              }
               isAssignableToThreads
               avatar {
                 id
@@ -8593,6 +8663,10 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              suggestedPrompts {
+                label
+                prompt
+              }
               isAssignableToThreads
               avatar {
                 id
@@ -8856,6 +8930,10 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              suggestedPrompts {
+                label
+                prompt
+              }
               isAssignableToThreads
               avatar {
                 id
@@ -13639,14 +13717,6 @@ fragment KnowledgeCollectionItemFields on KnowledgeCollectionItem {
   }
   collection {
     id
-    createdAt {
-      unixTimestamp
-      iso8601
-    }
-    updatedAt {
-      unixTimestamp
-      iso8601
-    }
   }
 }
 
@@ -13744,6 +13814,251 @@ fragment KnowledgeGapFeedbackDetailsFields on KnowledgeGapFeedbackDetails {
 
 fragment KnowledgeGapNotificationDetailFields on KnowledgeGapNotificationDetail {
   knowledgeGapId
+}
+
+fragment KnowledgeSearchResultFields on KnowledgeSearchResult {
+  content
+  document {
+    __typename
+    ... on IndexedDocument {
+      id
+      url
+      knowledgeSourceId
+      status {
+        __typename
+        ... on IndexedDocumentStatusIndexed {
+          indexedAt {
+            unixTimestamp
+            iso8601
+          }
+          indexedBy {
+            __typename
+            ... on UserActor {
+              userId
+              user {
+                id
+              }
+            }
+            ... on SystemActor {
+              systemId
+              workflowExecutionId
+              workflow {
+                id
+                name
+              }
+            }
+            ... on MachineUserActor {
+              machineUserId
+              machineUser {
+                id
+              }
+            }
+          }
+        }
+        ... on IndexedDocumentStatusPending {
+          startedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+        ... on IndexedDocumentStatusFailed {
+          reason
+          failedAt {
+            unixTimestamp
+            iso8601
+          }
+        }
+      }
+      createdAt {
+        unixTimestamp
+        iso8601
+      }
+      createdBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      updatedAt {
+        unixTimestamp
+        iso8601
+      }
+      updatedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+    }
+    ... on HelpCenterArticleDocument {
+      id
+      article {
+        id
+      }
+    }
+    ... on KnowledgeCollectionItem {
+      id
+      title
+      markdown
+      reviewStatus
+      approvedAt {
+        unixTimestamp
+        iso8601
+      }
+      approvedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      rejectedAt {
+        unixTimestamp
+        iso8601
+      }
+      rejectedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      createdAt {
+        unixTimestamp
+        iso8601
+      }
+      createdBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      updatedAt {
+        unixTimestamp
+        iso8601
+      }
+      updatedBy {
+        __typename
+        ... on UserActor {
+          userId
+          user {
+            id
+          }
+        }
+        ... on SystemActor {
+          systemId
+          workflowExecutionId
+          workflow {
+            id
+            name
+          }
+        }
+        ... on MachineUserActor {
+          machineUserId
+          machineUser {
+            id
+          }
+        }
+      }
+      suggestion {
+        id
+        createdAt {
+          unixTimestamp
+          iso8601
+        }
+        updatedAt {
+          unixTimestamp
+          iso8601
+        }
+      }
+      collection {
+        id
+      }
+    }
+  }
 }
 
 fragment KnowledgeSourceCitationFields on KnowledgeSourceCitation {
@@ -13990,14 +14305,127 @@ fragment KnowledgeSourceCitationFields on KnowledgeSourceCitation {
       }
       collection {
         id
-        createdAt {
-          unixTimestamp
-          iso8601
-        }
-        updatedAt {
-          unixTimestamp
-          iso8601
-        }
+      }
+    }
+  }
+}
+
+fragment KnowledgeSourceCollectionFields on KnowledgeSourceCollection {
+  id
+  type
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+}
+
+fragment KnowledgeSourceHelpCenterFields on KnowledgeSourceHelpCenter {
+  id
+  type
+  helpCenter {
+    id
+  }
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
       }
     }
   }
@@ -14490,6 +14918,10 @@ fragment MachineUserFields on MachineUser {
   description
   type
   isCustomAgent
+  suggestedPrompts {
+    label
+    prompt
+  }
   isAssignableToThreads
   avatar {
     id
@@ -17063,6 +17495,10 @@ fragment TaskFields on Task {
       description
       type
       isCustomAgent
+      suggestedPrompts {
+        label
+        prompt
+      }
       isAssignableToThreads
       avatar {
         id
@@ -18092,6 +18528,10 @@ fragment ThreadFields on Thread {
       description
       type
       isCustomAgent
+      suggestedPrompts {
+        label
+        prompt
+      }
       isAssignableToThreads
       avatar {
         id
@@ -18359,6 +18799,10 @@ fragment ThreadFields on Thread {
       description
       type
       isCustomAgent
+      suggestedPrompts {
+        label
+        prompt
+      }
       isAssignableToThreads
       avatar {
         id
@@ -18860,6 +19304,10 @@ fragment ThreadDiscussionFields on ThreadDiscussion {
   status
   agentStatus
   agentStatusText
+  suggestedPrompts {
+    label
+    prompt
+  }
   agent {
     id
   }
@@ -22824,6 +23272,10 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          suggestedPrompts {
+            label
+            prompt
+          }
           isAssignableToThreads
           avatar {
             id
@@ -23087,6 +23539,10 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          suggestedPrompts {
+            label
+            prompt
+          }
           isAssignableToThreads
           avatar {
             id
@@ -23352,6 +23808,10 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          suggestedPrompts {
+            label
+            prompt
+          }
           isAssignableToThreads
           avatar {
             id
@@ -23615,6 +24075,10 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          suggestedPrompts {
+            label
+            prompt
+          }
           isAssignableToThreads
           avatar {
             id
@@ -28428,6 +28892,12 @@ fragment WorkflowFields on Workflow {
   id
   name
   trigger
+  triggerDetails {
+    type
+    events
+    cron
+  }
+  triggerDetailsJson
   startStepId
   publishedAt {
     unixTimestamp
@@ -28606,6 +29076,11 @@ fragment WorkflowExecutionFields on WorkflowExecution {
   executedDefinition {
     name
     trigger
+    triggerDetails {
+      type
+      events
+      cron
+    }
     startStepId
     steps {
       id
@@ -28705,6 +29180,11 @@ fragment WorkflowRevisionFields on WorkflowRevision {
   definition {
     name
     trigger
+    triggerDetails {
+      type
+      events
+      cron
+    }
     startStepId
     steps {
       id
@@ -28729,6 +29209,11 @@ fragment WorkflowRevisionFields on WorkflowRevision {
 fragment WorkflowShareLinkFields on WorkflowShareLink {
   name
   trigger
+  triggerDetails {
+    type
+    events
+    cron
+  }
   startStepId
   steps {
     id
@@ -28749,6 +29234,7 @@ fragment WorkflowStepFields on WorkflowStep {
   name
   key
   payload
+  detailsJson
   transitions
   positionX
   positionY
@@ -28826,6 +29312,11 @@ fragment WorkflowTemplateFields on WorkflowTemplate {
   workflows {
     name
     trigger
+    triggerDetails {
+      type
+      events
+      cron
+    }
     startStepId
     steps {
       id
@@ -28856,6 +29347,42 @@ fragment WorkflowTemplateGalleryItemFields on WorkflowTemplateGalleryItem {
   }
 }
 
+fragment WorkOSHubConnectFields on WorkOSHubConnect {
+  status {
+    __typename
+    ... on WorkOSHubConnectStatusNotConnected {
+      candidatesEmptyReason
+    }
+    ... on WorkOSHubConnectStatusConnecting {
+      preview {
+        connectingWorkspaceIds
+        joinWorkOSHubOrganizationId
+        completedAt {
+          unixTimestamp
+          iso8601
+        }
+      }
+      connectStartedAt {
+        unixTimestamp
+        iso8601
+      }
+    }
+    ... on WorkOSHubConnectStatusFailed {
+      failureReason
+      failureMessage
+      isCancelable
+    }
+    ... on WorkOSHubConnectStatusConnected {
+      candidatesEmptyReason
+    }
+  }
+  availableHubs {
+    workOSHubOrganizationId
+    hostWorkspaceId
+    name
+  }
+}
+
 fragment WorkOSHubConnectStatusConnectedFields on WorkOSHubConnectStatusConnected {
   candidatesEmptyReason
 }
@@ -28863,6 +29390,7 @@ fragment WorkOSHubConnectStatusConnectedFields on WorkOSHubConnectStatusConnecte
 fragment WorkOSHubConnectStatusConnectingFields on WorkOSHubConnectStatusConnecting {
   preview {
     connectingWorkspaceIds
+    joinWorkOSHubOrganizationId
     completedAt {
       unixTimestamp
       iso8601
@@ -28890,6 +29418,10 @@ fragment WorkOSHubMembershipFields on WorkOSHubMembership {
     name
   }
   members {
+    id
+    name
+  }
+  otherRegionMembers {
     id
     name
   }
@@ -29446,10 +29978,74 @@ fragment WorkspaceLinearIntegrationFields on WorkspaceLinearIntegration {
   }
 }
 
+fragment WorkspaceMSTeamsChannelIntegrationFields on WorkspaceMSTeamsChannelIntegration {
+  id
+  name
+  connectedMSTeamsChannelId
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+}
+
 fragment WorkspaceMSTeamsIntegrationFields on WorkspaceMSTeamsIntegration {
   id
   msTeamsTenantId
   isReinstallRequired
+  channelSubscriptionProblem {
+    reason
+    channelCount
+  }
   createdAt {
     unixTimestamp
     iso8601
@@ -29980,33 +30576,7 @@ query WorkOSConfiguration {
 
 query WorkOSHubConnect {
   workOSHubConnect {
-    status {
-      __typename
-      ... on WorkOSHubConnectStatusNotConnected {
-        candidatesEmptyReason
-      }
-      ... on WorkOSHubConnectStatusConnecting {
-        preview {
-          connectingWorkspaceIds
-          completedAt {
-            unixTimestamp
-            iso8601
-          }
-        }
-        connectStartedAt {
-          unixTimestamp
-          iso8601
-        }
-      }
-      ... on WorkOSHubConnectStatusFailed {
-        failureReason
-        failureMessage
-        isCancelable
-      }
-      ... on WorkOSHubConnectStatusConnected {
-        candidatesEmptyReason
-      }
-    }
+    ...WorkOSHubConnectFields
   }
 }
 
@@ -30514,6 +31084,7 @@ query PermissionDefinitions {
     permission
     resourceType
     isRecordGrantable
+    conditionKeys
     isBillable
   }
 }
@@ -30530,6 +31101,29 @@ query WorkspaceMSTeamsIntegration {
   }
 }
 
+query WorkspaceMSTeamsChannelIntegrations($first: Int, $after: String, $last: Int, $before: String) {
+  workspaceMSTeamsChannelIntegrations(first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...WorkspaceMSTeamsChannelIntegrationFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+  }
+}
+
+query WorkspaceMSTeamsChannelIntegration($integrationId: ID!) {
+  workspaceMSTeamsChannelIntegration(integrationId: $integrationId) {
+    ...WorkspaceMSTeamsChannelIntegrationFields
+  }
+}
+
 query MyMSTeamsInstallationInfo($redirectUrl: String!) {
   myMSTeamsInstallationInfo(redirectUrl: $redirectUrl) {
     installationUrl
@@ -30542,8 +31136,8 @@ query MyMSTeamsIntegration {
   }
 }
 
-query ConnectedMSTeamsChannels($first: Int, $after: String, $last: Int, $before: String) {
-  connectedMSTeamsChannels(first: $first, after: $after, last: $last, before: $before) {
+query ConnectedMSTeamsChannels($filters: ConnectedMSTeamsChannelsFilter, $first: Int, $after: String, $last: Int, $before: String) {
+  connectedMSTeamsChannels(filters: $filters, first: $first, after: $after, last: $last, before: $before) {
     edges {
       node {
         ...ConnectedMSTeamsChannelFields
@@ -30557,6 +31151,18 @@ query ConnectedMSTeamsChannels($first: Int, $after: String, $last: Int, $before:
       endCursor
     }
     totalCount
+  }
+}
+
+query ConnectedMSTeamsChannelIngestionSettings($connectedMSTeamsChannelId: ID!) {
+  connectedMSTeamsChannelIngestionSettings(connectedMSTeamsChannelId: $connectedMSTeamsChannelId) {
+    connectedMSTeamsChannelId
+    mode
+    modeSource
+    manualIngestionEmoji
+    manualIngestionEmojiSource
+    isManualIngestionCustomerEnabled
+    manualIngestionCustomerEnabledSource
   }
 }
 
@@ -31990,6 +32596,12 @@ query SearchKnowledgeSources($searchQuery: String!, $pageSize: Int, $options: Se
   }
 }
 
+query SearchKnowledge($query: String!, $pageSize: Int, $options: SearchKnowledgeOptions) {
+  searchKnowledge(query: $query, pageSize: $pageSize, options: $options) {
+    ...KnowledgeSearchResultFields
+  }
+}
+
 query SearchPlainHelpCenter($searchQuery: String!, $pageSize: Int) {
   searchPlainHelpCenter(searchQuery: $searchQuery, pageSize: $pageSize) {
     content
@@ -32084,6 +32696,12 @@ query KnowledgeSource($knowledgeSourceId: ID!) {
     ... on KnowledgeSourceUrl {
       ...KnowledgeSourceUrlFields
     }
+    ... on KnowledgeSourceHelpCenter {
+      ...KnowledgeSourceHelpCenterFields
+    }
+    ... on KnowledgeSourceCollection {
+      ...KnowledgeSourceCollectionFields
+    }
   }
 }
 
@@ -32097,6 +32715,12 @@ query KnowledgeSources($first: Int, $after: String, $last: Int, $before: String,
         }
         ... on KnowledgeSourceUrl {
           ...KnowledgeSourceUrlFields
+        }
+        ... on KnowledgeSourceHelpCenter {
+          ...KnowledgeSourceHelpCenterFields
+        }
+        ... on KnowledgeSourceCollection {
+          ...KnowledgeSourceCollectionFields
         }
       }
       cursor
@@ -32131,6 +32755,29 @@ query KnowledgeCollectionItems($first: Int, $after: String, $last: Int, $before:
 query KnowledgeCollectionItem($knowledgeCollectionItemId: ID!) {
   knowledgeCollectionItem(knowledgeCollectionItemId: $knowledgeCollectionItemId) {
     ...KnowledgeCollectionItemFields
+  }
+}
+
+query KnowledgeSourceCollection($knowledgeSourceCollectionId: ID!) {
+  knowledgeSourceCollection(knowledgeSourceCollectionId: $knowledgeSourceCollectionId) {
+    ...KnowledgeSourceCollectionFields
+  }
+}
+
+query KnowledgeSourceCollections($first: Int, $after: String, $last: Int, $before: String) {
+  knowledgeSourceCollections(first: $first, after: $after, last: $last, before: $before) {
+    edges {
+      node {
+        ...KnowledgeSourceCollectionFields
+      }
+      cursor
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
   }
 }
 
@@ -32564,33 +33211,7 @@ mutation UpdateWorkspace($input: UpdateWorkspaceInput!) {
 mutation PreviewWorkOSHubConnect($input: PreviewWorkOSHubConnectInput!) {
   previewWorkOSHubConnect(input: $input) {
     workOSHubConnect {
-      status {
-        __typename
-        ... on WorkOSHubConnectStatusNotConnected {
-          candidatesEmptyReason
-        }
-        ... on WorkOSHubConnectStatusConnecting {
-          preview {
-            connectingWorkspaceIds
-            completedAt {
-              unixTimestamp
-              iso8601
-            }
-          }
-          connectStartedAt {
-            unixTimestamp
-            iso8601
-          }
-        }
-        ... on WorkOSHubConnectStatusFailed {
-          failureReason
-          failureMessage
-          isCancelable
-        }
-        ... on WorkOSHubConnectStatusConnected {
-          candidatesEmptyReason
-        }
-      }
+      ...WorkOSHubConnectFields
     }
     error {
       message
@@ -32608,33 +33229,7 @@ mutation PreviewWorkOSHubConnect($input: PreviewWorkOSHubConnectInput!) {
 mutation ConnectWorkspacesToWorkOSHub($input: ConnectWorkspacesToWorkOSHubInput!) {
   connectWorkspacesToWorkOSHub(input: $input) {
     workOSHubConnect {
-      status {
-        __typename
-        ... on WorkOSHubConnectStatusNotConnected {
-          candidatesEmptyReason
-        }
-        ... on WorkOSHubConnectStatusConnecting {
-          preview {
-            connectingWorkspaceIds
-            completedAt {
-              unixTimestamp
-              iso8601
-            }
-          }
-          connectStartedAt {
-            unixTimestamp
-            iso8601
-          }
-        }
-        ... on WorkOSHubConnectStatusFailed {
-          failureReason
-          failureMessage
-          isCancelable
-        }
-        ... on WorkOSHubConnectStatusConnected {
-          candidatesEmptyReason
-        }
-      }
+      ...WorkOSHubConnectFields
     }
     error {
       message
@@ -32652,33 +33247,7 @@ mutation ConnectWorkspacesToWorkOSHub($input: ConnectWorkspacesToWorkOSHubInput!
 mutation CancelWorkOSHubConnect {
   cancelWorkOSHubConnect {
     workOSHubConnect {
-      status {
-        __typename
-        ... on WorkOSHubConnectStatusNotConnected {
-          candidatesEmptyReason
-        }
-        ... on WorkOSHubConnectStatusConnecting {
-          preview {
-            connectingWorkspaceIds
-            completedAt {
-              unixTimestamp
-              iso8601
-            }
-          }
-          connectStartedAt {
-            unixTimestamp
-            iso8601
-          }
-        }
-        ... on WorkOSHubConnectStatusFailed {
-          failureReason
-          failureMessage
-          isCancelable
-        }
-        ... on WorkOSHubConnectStatusConnected {
-          candidatesEmptyReason
-        }
-      }
+      ...WorkOSHubConnectFields
     }
     error {
       message
@@ -32883,6 +33452,24 @@ mutation UpsertRoleScopes($input: UpsertRoleScopesInput!) {
 mutation CreateLabelType($input: CreateLabelTypeInput!) {
   createLabelType(input: $input) {
     labelType {
+      ...LabelTypeFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation BulkCreateLabelTypes($input: BulkCreateLabelTypesInput!) {
+  bulkCreateLabelTypes(input: $input) {
+    labelTypes {
       ...LabelTypeFields
     }
     error {
@@ -33261,6 +33848,24 @@ mutation CreateSavedThreadsView($input: CreateSavedThreadsViewInput!) {
   }
 }
 
+mutation BulkCreateSavedThreadsViews($input: BulkCreateSavedThreadsViewsInput!) {
+  bulkCreateSavedThreadsViews(input: $input) {
+    savedThreadsViews {
+      ...SavedThreadsViewFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpdateSavedThreadsView($input: UpdateSavedThreadsViewInput!) {
   updateSavedThreadsView(input: $input) {
     savedThreadsView {
@@ -33383,6 +33988,24 @@ mutation DeleteMyFavoritePage($input: DeleteMyFavoritePageInput!) {
 mutation CreateSnippet($input: CreateSnippetInput!) {
   createSnippet(input: $input) {
     snippet {
+      ...SnippetFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation BulkCreateSnippets($input: BulkCreateSnippetsInput!) {
+  bulkCreateSnippets(input: $input) {
+    snippets {
       ...SnippetFields
     }
     error {
@@ -33949,6 +34572,24 @@ mutation CreateThreadFieldSchema($input: CreateThreadFieldSchemaInput!) {
   }
 }
 
+mutation BulkCreateThreadFieldSchemas($input: BulkCreateThreadFieldSchemasInput!) {
+  bulkCreateThreadFieldSchemas(input: $input) {
+    threadFieldSchemas {
+      ...ThreadFieldSchemaFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpdateThreadFieldSchema($input: UpdateThreadFieldSchemaInput!) {
   updateThreadFieldSchema(input: $input) {
     threadFieldSchema {
@@ -34355,6 +34996,32 @@ mutation SaveWorkflow($input: SaveWorkflowInput!) {
   }
 }
 
+mutation UpsertWorkflow($input: UpsertWorkflowInput!) {
+  upsertWorkflow(input: $input) {
+    workflow {
+      ...WorkflowFields
+    }
+    steps {
+      ...WorkflowStepFields
+    }
+    revision {
+      ...WorkflowRevisionFields
+    }
+    editStateVersion
+    isNoOp
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation PublishWorkflowRevision($input: PublishWorkflowRevisionInput!) {
   publishWorkflowRevision(input: $input) {
     workflow {
@@ -34639,6 +35306,42 @@ mutation ForkThread($input: ForkThreadInput!) {
   forkThread(input: $input) {
     thread {
       ...ThreadFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation UpdateConnectedMSTeamsChannel($input: UpdateConnectedMSTeamsChannelInput!) {
+  updateConnectedMSTeamsChannel(input: $input) {
+    connectedMSTeamsChannel {
+      ...ConnectedMSTeamsChannelFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation BulkUpdateConnectedMSTeamsChannels($input: BulkUpdateConnectedMSTeamsChannelsInput!) {
+  bulkUpdateConnectedMSTeamsChannels(input: $input) {
+    results {
+      ...BulkUpdateConnectedMSTeamsChannelResultFields
     }
     error {
       message
@@ -35084,6 +35787,24 @@ mutation DeleteMachineUser($input: DeleteMachineUserInput!) {
 
 mutation UpdateMachineUser($input: UpdateMachineUserInput!) {
   updateMachineUser(input: $input) {
+    machineUser {
+      ...MachineUserFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation SetMyAgentSuggestedPrompts($input: SetMyAgentSuggestedPromptsInput!) {
+  setMyAgentSuggestedPrompts(input: $input) {
     machineUser {
       ...MachineUserFields
     }
@@ -35819,6 +36540,42 @@ mutation DeleteWorkspaceMSTeamsIntegration($input: DeleteWorkspaceMSTeamsIntegra
   deleteWorkspaceMSTeamsIntegration(input: $input) {
     integration {
       ...WorkspaceMSTeamsIntegrationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CreateWorkspaceMSTeamsChannelIntegration($input: CreateWorkspaceMSTeamsChannelIntegrationInput!) {
+  createWorkspaceMSTeamsChannelIntegration(input: $input) {
+    integration {
+      ...WorkspaceMSTeamsChannelIntegrationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation DeleteWorkspaceMSTeamsChannelIntegration($input: DeleteWorkspaceMSTeamsChannelIntegrationInput!) {
+  deleteWorkspaceMSTeamsChannelIntegration(input: $input) {
+    integration {
+      ...WorkspaceMSTeamsChannelIntegrationFields
     }
     error {
       message
@@ -36785,6 +37542,24 @@ mutation UpdateDiscussionAgentStatus($input: UpdateDiscussionAgentStatusInput!) 
   }
 }
 
+mutation SetDiscussionSuggestedPrompts($input: SetDiscussionSuggestedPromptsInput!) {
+  setDiscussionSuggestedPrompts(input: $input) {
+    discussion {
+      ...ThreadDiscussionFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpsertDiscussionToolCall($input: UpsertDiscussionToolCallInput!) {
   upsertDiscussionToolCall(input: $input) {
     toolCall {
@@ -37675,6 +38450,24 @@ mutation CompleteServiceAuthorization($input: CompleteServiceAuthorizationInput!
   }
 }
 
+mutation SetServiceAuthorizationCredentials($input: SetServiceAuthorizationCredentialsInput!) {
+  setServiceAuthorizationCredentials(input: $input) {
+    serviceAuthorization {
+      ...ServiceAuthorizationFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation DeleteServiceAuthorization($input: DeleteServiceAuthorizationInput!) {
   deleteServiceAuthorization(input: $input) {
     error {
@@ -38098,6 +38891,45 @@ mutation CreateImportSync($input: CreateImportSyncInput!) {
   createImportSync(input: $input) {
     importJobDefinition {
       ...ImportJobDefinitionFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CreateImportJob($input: CreateImportJobInput!) {
+  createImportJob(input: $input) {
+    importJobDefinition {
+      ...ImportJobDefinitionFields
+    }
+    importJob {
+      ...ImportJobFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CancelImportJob($input: CancelImportJobInput!) {
+  cancelImportJob(input: $input) {
+    importJob {
+      ...ImportJobFields
     }
     error {
       message
@@ -38966,6 +39798,12 @@ mutation CreateKnowledgeSource($input: CreateKnowledgeSourceInput!) {
       ... on KnowledgeSourceUrl {
         ...KnowledgeSourceUrlFields
       }
+      ... on KnowledgeSourceHelpCenter {
+        ...KnowledgeSourceHelpCenterFields
+      }
+      ... on KnowledgeSourceCollection {
+        ...KnowledgeSourceCollectionFields
+      }
     }
     error {
       message
@@ -39004,6 +39842,12 @@ mutation ReindexKnowledgeSource($input: ReindexKnowledgeSourceInput!) {
       }
       ... on KnowledgeSourceUrl {
         ...KnowledgeSourceUrlFields
+      }
+      ... on KnowledgeSourceHelpCenter {
+        ...KnowledgeSourceHelpCenterFields
+      }
+      ... on KnowledgeSourceCollection {
+        ...KnowledgeSourceCollectionFields
       }
     }
     error {
@@ -39379,6 +40223,24 @@ mutation UpdateHelpCenterIndex($input: UpdateHelpCenterIndexInput!) {
 mutation UpsertHelpCenterArticle($input: UpsertHelpCenterArticleInput!) {
   upsertHelpCenterArticle(input: $input) {
     helpCenterArticle {
+      ...HelpCenterArticleFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation BulkUpsertHelpCenterArticles($input: BulkUpsertHelpCenterArticlesInput!) {
+  bulkUpsertHelpCenterArticles(input: $input) {
+    helpCenterArticles {
       ...HelpCenterArticleFields
     }
     error {
@@ -40182,6 +41044,26 @@ query BusinessHoursScheduleOverrides($businessHoursScheduleId: ID!, $filters: Bu
         startCursor
         endCursor
       }
+    }
+  }
+}
+
+query KnowledgeSourceCollectionItems($knowledgeSourceCollectionId: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+  knowledgeSourceCollection(knowledgeSourceCollectionId: $knowledgeSourceCollectionId) {
+    items(first: $first, after: $after, last: $last, before: $before) {
+      edges {
+        node {
+          ...KnowledgeCollectionItemFields
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+      }
+      totalCount
     }
   }
 }
