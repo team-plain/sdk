@@ -651,6 +651,52 @@ describe("SDK generation", () => {
     expect(code).not.toContain("isTokenValid");
   });
 
+  it("exposes shared steps and template workflows after leaving out step details", () => {
+    const schema = buildSchema(`
+      type Query { shareLink: WorkflowShareLink template: WorkflowTemplate }
+      type WorkflowShareLink { steps: [WorkflowShareLinkStep!]! }
+      type WorkflowShareLinkStep { id: ID! details: WorkflowStepDetails! }
+      type WorkflowTemplate { workflows: [WorkflowTemplateWorkflow!]! }
+      type WorkflowTemplateWorkflow { steps: [WorkflowTemplateStep!]! }
+      type WorkflowTemplateStep { id: ID! details: WorkflowStepDetails! }
+      type WorkflowStepDetails { note: WorkflowNoteStepDetails }
+      type WorkflowNoteStepDetails { text: String! }
+    `);
+    const docs = createDocuments(`
+      fragment WorkflowShareLinkFields on WorkflowShareLink { steps { id } }
+      fragment WorkflowTemplateFields on WorkflowTemplate { workflows { steps { id } } }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain('public readonly steps: WorkflowShareLinkFieldsFragment["steps"]');
+    expect(code).toContain(
+      'public readonly workflows: WorkflowTemplateFieldsFragment["workflows"]',
+    );
+  });
+
+  it("does not expose omitted Teams settings or beta permission JSON on models", () => {
+    const schema = buildSchema(`
+      type Query { myRole: Role }
+      type ConnectedMSTeamsChannel { id: ID! ingestionSettings: MSTeamsChannelIngestionSettings }
+      type MSTeamsChannelIngestionSettings { mode: String! }
+      type Role { id: ID! permissionStatementsJson: String! }
+      type CustomRole { id: ID! permissionStatementsJson: String! }
+      type ApiKey { id: ID! permissionStatementsJson: String! }
+    `);
+    const docs = createDocuments(`
+      fragment ConnectedMSTeamsChannelFields on ConnectedMSTeamsChannel { id }
+      fragment RoleFields on Role { id }
+      fragment CustomRoleFields on CustomRole { id }
+      fragment ApiKeyFields on ApiKey { id }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).not.toContain("ingestionSettings");
+    expect(code).not.toContain("permissionStatementsJson");
+  });
+
   it("leaves out a workflow step's details, which the fragments select only in part", () => {
     const schema = buildSchema(`
       type Query {

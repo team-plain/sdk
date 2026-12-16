@@ -75,6 +75,55 @@ describe("fields left out of the generated documents", () => {
     expect(documents).not.toContain("isTokenValid");
   });
 
+  it("keeps workflow lists when the step details cannot be selected in full", () => {
+    const documents = generateDocuments(`
+      type Query {
+        shareLink: WorkflowShareLink
+        revision: WorkflowRevision
+        execution: WorkflowExecution
+        template: WorkflowTemplate
+      }
+      type WorkflowShareLink { name: String! steps: [WorkflowShareLinkStep!]! }
+      type WorkflowShareLinkStep { id: ID! payload: String! details: WorkflowStepDetails! }
+      type WorkflowRevision { id: ID! definition: WorkflowRevisionDefinition! }
+      type WorkflowExecution { id: ID! executedDefinition: WorkflowRevisionDefinition }
+      type WorkflowRevisionDefinition { name: String! steps: [WorkflowRevisionStep!]! }
+      type WorkflowRevisionStep { id: ID! payload: String! details: WorkflowStepDetails! }
+      type WorkflowTemplate { id: ID! workflows: [WorkflowTemplateWorkflow!]! }
+      type WorkflowTemplateWorkflow { name: String! steps: [WorkflowTemplateStep!]! }
+      type WorkflowTemplateStep { id: ID! payload: String! details: WorkflowStepDetails! }
+      type WorkflowStepDetails { note: WorkflowNoteStepDetails }
+      type WorkflowNoteStepDetails { text: String! }
+    `).replace(/\s+/g, " ");
+
+    expect(documents).toContain("on WorkflowShareLink { name steps { id payload }");
+    expect(documents).toContain("definition { name steps { id payload }");
+    expect(documents).toContain("executedDefinition { name steps { id payload }");
+    expect(documents).toContain("workflows { name steps { id payload }");
+    expect(documents).not.toContain("details {");
+  });
+
+  it("keeps Teams settings available separately and beta permission JSON out of default reads", () => {
+    const documents = generateDocuments(`
+      type Query {
+        connectedMSTeamsChannel: ConnectedMSTeamsChannel
+        connectedMSTeamsChannelIngestionSettings(id: ID!): MSTeamsChannelIngestionSettings
+        myRole: Role
+        customRole: CustomRole
+        apiKey: ApiKey
+      }
+      type ConnectedMSTeamsChannel { id: ID! ingestionSettings: MSTeamsChannelIngestionSettings }
+      type MSTeamsChannelIngestionSettings { mode: String! }
+      type Role { id: ID! permissionStatementsJson: String! }
+      type CustomRole { id: ID! permissionStatementsJson: String! }
+      type ApiKey { id: ID! permissionStatementsJson: String! }
+    `);
+
+    expect(documents).toContain("connectedMSTeamsChannelIngestionSettings(");
+    expect(documents).not.toContain("ingestionSettings {");
+    expect(documents).not.toContain("permissionStatementsJson");
+  });
+
   it("never select a workflow step's details, only its JSON", () => {
     const documents = generateDocuments(`
       type MutationFieldError { field: String! message: String! type: String! }

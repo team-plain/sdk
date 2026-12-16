@@ -120,10 +120,15 @@ function buildTypeQueryMap(schema: GraphQLSchema): Map<string, TypeQueryMapping>
  * These get inlined in selections rather than becoming model classes.
  * Examples: DateTime ({ iso8601, unixTimestamp }), PageInfo.
  */
-function isValueObjectType(type: GraphQLNamedType, _schema: GraphQLSchema): boolean {
+function isValueObjectType(
+  type: GraphQLNamedType,
+  typeQueryMap: ReadonlyMap<string, TypeQueryMapping>,
+): boolean {
   if (!isObjectType(type)) return false;
   const fields = type.getFields();
+  // Ignore omitted fields when inlining steps, but keep the model for types fetched by ID.
   return Object.values(fields).every((f) => {
+    if (!typeQueryMap.has(type.name) && isLeftOutOfSelections(type.name, f.name)) return true;
     const named = getNamedType(f.type);
     return named ? isScalarType(named) || isEnumType(named) : false;
   });
@@ -135,6 +140,7 @@ function isValueObjectType(type: GraphQLNamedType, _schema: GraphQLSchema): bool
  */
 const fieldsNeedingExtraPermission = new Set([
   "ConnectedSlackChannel.ingestionSettings",
+  "ConnectedMSTeamsChannel.ingestionSettings",
   "WebhookTarget.machineUser",
 ]);
 
@@ -150,6 +156,15 @@ const fieldsMakingLiveCalls = new Set(["WorkspaceSlackChannelIntegration.isToken
 const fieldsOnlyPartlySelectable = new Set([
   "WorkflowStep.details",
   "WorkflowRevisionStep.details",
+  "WorkflowShareLinkStep.details",
+  "WorkflowTemplateStep.details",
+]);
+
+// Default reads of roles and API keys should not depend on the beta statement format.
+const betaPermissionFields = new Set([
+  "Role.permissionStatementsJson",
+  "CustomRole.permissionStatementsJson",
+  "ApiKey.permissionStatementsJson",
 ]);
 
 function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
@@ -157,7 +172,8 @@ function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
   return (
     fieldsNeedingExtraPermission.has(key) ||
     fieldsMakingLiveCalls.has(key) ||
-    fieldsOnlyPartlySelectable.has(key)
+    fieldsOnlyPartlySelectable.has(key) ||
+    betaPermissionFields.has(key)
   );
 }
 
@@ -318,14 +334,14 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
     if (!isObjectType(type) || typeQueryMap.has(type.name)) return false;
     return Object.values(type.getFields()).every((f) => {
       const named = getNamedType(f.type);
-      return isScalarType(named) || isEnumType(named) || isValueObjectType(named, schema);
+      return isScalarType(named) || isEnumType(named) || isValueObjectType(named, typeQueryMap);
     });
   }
 
   function hasSimpleField(type: GraphQLObjectType): boolean {
     return Object.values(type.getFields()).some((f) => {
       const named = getNamedType(f.type);
-      return isScalarType(named) || isEnumType(named) || isValueObjectType(named, schema);
+      return isScalarType(named) || isEnumType(named) || isValueObjectType(named, typeQueryMap);
     });
   }
 
@@ -338,7 +354,7 @@ export const plugin: PluginFunction = (schema: GraphQLSchema, documents: Types.D
       return { name, kind: "skip", hasRequiredArgs };
     }
 
-    if (isValueObjectType(namedType, schema)) {
+    if (isValueObjectType(namedType, typeQueryMap)) {
       return { name, kind: "valueObject", hasRequiredArgs };
     }
     if (isScalarType(namedType) || isEnumType(namedType)) {
