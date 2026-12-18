@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   AuthenticationError,
+  NetworkError,
   PlainClient,
   type PlainClientOptions,
   PlainError,
   PlainGraphQLClient,
   type PlainGraphQLClientOptions,
   type PlainOidcClientOptions,
+  RateLimitError,
 } from "../index.js";
 import { errorResponse, getRequestHeaders, graphqlResponse, mockFetch } from "./helpers.js";
 
@@ -152,6 +154,65 @@ describe("OIDC workload identity", () => {
     expect(getRequestHeaders(fetchMock, 4).Authorization).toBe("Bearer second-access-token");
   });
 
+  it.each([
+    [400, "invalid_client", "Plain client ID and region"],
+    [401, "invalid_client", "Plain client ID and region"],
+    [400, "invalid_grant", "workload identity and audience"],
+  ] as const)(
+    "reports HTTP %i %s without exposing response details",
+    async (status, code, hint) => {
+      const fetchMock = mockFetch();
+      fetchMock.mockResolvedValueOnce(
+        errorResponse(status, { error: code, error_description: "signed.subject.token" }),
+      );
+      const client = new PlainGraphQLClient({ oidc, retry: { maxRetries: 1 } });
+      const error = await client.request(query).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(AuthenticationError);
+      expect(error).toMatchObject({ code, message: expect.stringContaining(hint) });
+      expect(String(error)).not.toContain("signed.subject.token");
+      expect(JSON.stringify(error)).not.toContain("signed.subject.token");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([400, 503])("handles non-JSON exchange failures (HTTP %i)", async (status) => {
+    const fetchMock = mockFetch();
+    fetchMock.mockResolvedValueOnce(new Response("signed.subject.token", { status }));
+    const client = new PlainGraphQLClient({ oidc });
+    const error = await client.request(query).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(status === 400 ? AuthenticationError : NetworkError);
+    expect(error).toMatchObject({ message: `OIDC token exchange failed (HTTP ${status})` });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the exchange rate limit without retrying by default", async () => {
+    const fetchMock = mockFetch();
+    fetchMock.mockResolvedValueOnce(
+      new Response("signed.subject.token", { status: 429, headers: { "Retry-After": "3" } }),
+    );
+    const error = await new PlainGraphQLClient({ oidc }).request(query).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(RateLimitError);
+    expect(error).toMatchObject({ retryAfterSeconds: 3 });
+    expect(String(error)).not.toContain("signed.subject.token");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a rate-limited exchange before sending the mutation once", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const fetchMock = mockFetch();
+    fetchMock
+      .mockResolvedValueOnce(errorResponse(429))
+      .mockResolvedValueOnce(Response.json(accessToken))
+      .mockResolvedValueOnce(graphqlResponse({ deleteCustomer: { error: null } }));
+    const client = new PlainClient({ oidc, retry: { maxRetries: 1 } });
+    await client.mutation.deleteCustomer({ input: { customerId: "c_1" } });
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      "/oauth/token",
+      "/oauth/token",
+      "/graphql/v1",
+    ]);
+  });
+
   it("never exposes callback or transport errors", async () => {
     const fetchMock = mockFetch();
     const getSubjectToken = vi
@@ -165,7 +226,7 @@ describe("OIDC workload identity", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockRejectedValueOnce(new Error("secret"));
     await expect(client.request(query)).rejects.toEqual(
-      new AuthenticationError("Could not reach the OIDC token endpoint"),
+      new NetworkError("Could not reach the OIDC token endpoint"),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

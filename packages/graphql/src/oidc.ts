@@ -1,4 +1,5 @@
-import { AuthenticationError, PlainError } from "./error.js";
+import { AuthenticationError, NetworkError, PlainError, RateLimitError } from "./error.js";
+import { numericHeader } from "./retry.js";
 import type { PlainOidcClientOptions } from "./types.js";
 
 const REFRESH_MARGIN_MS = 30_000;
@@ -69,11 +70,10 @@ async function exchangeToken(
       subject_token: subjectToken,
     }),
   }).catch(() => {
-    throw new AuthenticationError("Could not reach the OIDC token endpoint");
+    throw new NetworkError("Could not reach the OIDC token endpoint");
   });
   if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined);
-    throw new AuthenticationError(`OIDC token exchange failed (HTTP ${response.status})`);
+    throw await exchangeError(response);
   }
 
   const token = await response.json().catch(() => null);
@@ -93,4 +93,31 @@ async function exchangeToken(
     throw new AuthenticationError("OIDC access token is too close to expiry");
   }
   return { value: token.access_token, refreshAt };
+}
+
+async function exchangeError(response: Response): Promise<PlainError> {
+  const message = `OIDC token exchange failed (HTTP ${response.status})`;
+  if (response.status === 400 || response.status === 401) {
+    const body = await response.json().catch(() => null);
+    if (body?.error === "invalid_client") {
+      return new AuthenticationError("Check your Plain client ID and region", "invalid_client");
+    }
+    if (body?.error === "invalid_grant") {
+      return new AuthenticationError(
+        "Plain rejected the OIDC token. Check the workload identity and audience",
+        "invalid_grant",
+      );
+    }
+    return new AuthenticationError(message);
+  }
+
+  await response.body?.cancel().catch(() => undefined);
+  if (response.status === 429) {
+    return new RateLimitError(
+      message,
+      numericHeader(response, "retry-after"),
+      numericHeader(response, "x-ratelimit-limit"),
+    );
+  }
+  return response.status >= 500 ? new NetworkError(message) : new AuthenticationError(message);
 }

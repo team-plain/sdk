@@ -16,7 +16,7 @@ export interface PlainClientOptions extends ClientOptions {
 
 export interface PlainOidcClientOptions extends ClientOptions {
   oidc: {
-    // Copy the Client ID from the machine user's settings.
+    // Copy the Plain client ID from the machine user's settings.
     clientId: string;
     // Called on the first request and whenever the Plain access token needs renewal.
     getSubjectToken: () => Promise<string>;

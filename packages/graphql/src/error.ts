@@ -6,9 +6,12 @@ export class PlainError extends Error {
 }
 
 export class AuthenticationError extends PlainError {
-  constructor(message: string) {
+  readonly code?: "invalid_client" | "invalid_grant";
+
+  constructor(message: string, code?: AuthenticationError["code"]) {
     super(message);
     this.name = "AuthenticationError";
+    this.code = code;
   }
 }
 

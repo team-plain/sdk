@@ -20,7 +20,7 @@ const client = new PlainClient({ apiKey: "plainApiKey_xxx" });
 
 ### OIDC workload identity
 
-A workload with an OIDC identity can call Plain as a machine user without storing an API key. Create a federated credential on the machine user and restrict its trust policy to the intended workload. Use its **Client ID** as `oidc.clientId`. The ID is safe to store as a configuration variable. The identity provider must issue a signed token with the audience configured on that credential.
+A workload with an OIDC identity can call Plain as a machine user without storing an API key. Create a federated credential on the machine user and restrict it to the intended workload. Copy its **Plain client ID** into `oidc.clientId` and use its **OIDC audience** when requesting a signed token from your identity provider. Both values are safe to store as configuration variables.
 
 For example, grant your GitHub Actions job permission to request an ID token and pass the client ID and audience as repository variables.
 
@@ -53,7 +53,9 @@ console.log(workspace.id);
 
 Both `PlainClient` and `PlainGraphQLClient` accept this configuration. Use **one client per workload identity**. Each client exchanges the subject token for a short-lived Plain access token on its first request, caches it in memory and renews it on demand within 30 seconds of expiry. Concurrent requests share one exchange.
 
-If an exchange fails, the SDK throws `AuthenticationError` before sending the GraphQL request. A GraphQL HTTP 401 discards the rejected token and fails the operation. The next request obtains a fresh token.
+If the exchange fails, the SDK stops before sending the GraphQL request. For an `AuthenticationError`, check `error.code` when available. `invalid_client` points to the Plain client ID or region. For `invalid_grant`, check the workload identity and audience. Rate limits and connectivity or server failures use `RateLimitError` and `NetworkError` respectively.
+
+A GraphQL HTTP 401 discards the rejected token and fails the operation. The next request obtains a fresh token.
 
 ### Regions
 
