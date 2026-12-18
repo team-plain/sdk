@@ -18,6 +18,43 @@ import { PlainClient } from "@team-plain/graphql";
 const client = new PlainClient({ apiKey: "plainApiKey_xxx" });
 ```
 
+### OIDC workload identity
+
+A workload with an OIDC identity can call Plain as a machine user without storing an API key. Create a federated credential on the machine user and restrict its trust policy to the intended workload. Use its **Client ID** (`fedCred_…`) as `oidc.clientId`. The ID is safe to store as a configuration variable. The identity provider must issue a signed token with the audience configured on that credential.
+
+For example, grant your GitHub Actions job permission to request an ID token and pass the client ID and audience as repository variables.
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+env:
+  PLAIN_OIDC_CLIENT_ID: ${{ vars.PLAIN_OIDC_CLIENT_ID }}
+  PLAIN_OIDC_AUDIENCE: ${{ vars.PLAIN_OIDC_AUDIENCE }}
+```
+
+In the job's Node.js script, use `@actions/core` to request a fresh token whenever the SDK calls `getSubjectToken`.
+
+```ts
+import { getIDToken } from "@actions/core";
+import { PlainClient } from "@team-plain/graphql";
+
+const client = new PlainClient({
+  region: "uk",
+  oidc: {
+    clientId: process.env.PLAIN_OIDC_CLIENT_ID!,
+    getSubjectToken: () => getIDToken(process.env.PLAIN_OIDC_AUDIENCE!),
+  },
+});
+
+const workspace = await client.query.myWorkspace();
+console.log(workspace.id);
+```
+
+Both `PlainClient` and `PlainGraphQLClient` accept this configuration. Use **one client per workload identity**. Each client exchanges the subject token for a short-lived Plain access token on its first request, caches it in memory and renews it on demand within 30 seconds of expiry. Concurrent requests share one exchange.
+
+If an exchange fails, the SDK throws `AuthenticationError` before sending the GraphQL request. A GraphQL HTTP 401 discards the rejected token and fails the operation. The next request obtains a fresh token.
+
 ### Regions
 
 The SDK defaults to Plain's UK region (`https://core-api.uk.plain.com/graphql/v1`). For US workspaces, pass `region: "us"` to target `https://core-api.us.plain.com/graphql/v1`:
@@ -31,7 +68,7 @@ const client = new PlainClient({
 });
 ```
 
-To point the client at a custom endpoint, pass `apiUrl` directly (it takes precedence over `region`).
+With API key authentication, `apiUrl` overrides `region`. OIDC uses the selected Plain region for both the token exchange and GraphQL, rejects custom endpoints and blocks redirects.
 
 ### Query
 
