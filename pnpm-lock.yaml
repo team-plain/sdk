@@ -74,8 +74,8 @@ importers:
         specifier: ^8.0.4
         version: 8.0.4(graphql@17.1.0)
       '@graphql-inspector/core':
-        specifier: ^8.2.0
-        version: 8.2.0(graphql@17.1.0)
+        specifier: ^9.1.0
+        version: 9.1.0(graphql@17.1.0)
       '@team-plain/graphql-codegen-plugin':
         specifier: workspace:*
         version: link:../graphql-codegen-plugin
@@ -518,9 +518,9 @@ packages:
     resolution: {integrity: sha512-Ypn7B005C1gGxTn8b0cgM7YkEHkH2gmqy78O6Xd/Dx81lGqLk/TXh3IxgiBRlYOoaqgfjqsS12a/vNrVRxAoJQ==}
     engines: {node: '>=20.0.0'}
 
-  '@graphql-inspector/core@8.2.0':
-    resolution: {integrity: sha512-yQgBy+1a+P5cYrP+k3aipSQfo0mfA++eH7RSU/uSW2OHssaGbyeg3O5V023AgnlrbeAeG4zkqdLJr8P93pwYIA==}
-    engines: {node: '>=18.0.0'}
+  '@graphql-inspector/core@9.1.0':
+    resolution: {integrity: sha512-YqcK0sa1EDlS4Vmob9Lypa7sxo0InUTJvP2z4pQ1KKJ8tEE7hAtQFqzH4+cFxQqaHC7/3HpnOVAmBrpX/NQkgw==}
+    engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
 
@@ -3057,7 +3057,7 @@ snapshots:
 
   '@graphql-hive/signal@2.1.0': {}
 
-  '@graphql-inspector/core@8.2.0(graphql@17.1.0)':
+  '@graphql-inspector/core@9.1.0(graphql@17.1.0)':
     dependencies:
       dependency-graph: 1.0.0
       graphql: 17.1.0
