@@ -20,7 +20,7 @@ const client = new PlainClient({ apiKey: "plainApiKey_xxx" });
 
 ### OIDC workload identity
 
-A workload with an OIDC identity can call Plain as a machine user without storing an API key. Create a federated credential on the machine user and restrict its trust policy to the intended workload. Use its **Client ID** (`fedCred_…`) as `oidc.clientId`. The ID is safe to store as a configuration variable. The identity provider must issue a signed token with the audience configured on that credential.
+A workload with an OIDC identity can call Plain as a machine user without storing an API key. Create a federated credential on the machine user and restrict its trust policy to the intended workload. Use its **Client ID** as `oidc.clientId`. The ID is safe to store as a configuration variable. The identity provider must issue a signed token with the audience configured on that credential.
 
 For example, grant your GitHub Actions job permission to request an ID token and pass the client ID and audience as repository variables.
 

@@ -17,6 +17,7 @@ A monorepo of Plain's TypeScript packages: `@team-plain/graphql`, `@team-plain/u
 - The codegen plugin uses `toCgPascalCase()` to match `@graphql-codegen`'s naming, which splits acronyms: `MSTeams` becomes `MsTeams`.
 
 ## Rules
+- Before publishing, check the diff and PR description for private links and backend details outside the public API, because this repository and its edit history are public. [agent]
 - Add a changeset with `pnpm changeset` for any change that should ship to npm, picking the affected packages (`@team-plain/graphql`, `@team-plain/ui-components` or `@team-plain/webhooks`) and committing the generated `.changeset/*.md` file, because without one the change is never released. The codegen plugin is internal and doesn't appear in the picker. [agent]
 - Don't edit `_generated_*` files or `packages/webhooks/src/webhook-schema.ts` by hand; regenerate them with `pnpm --filter @team-plain/graphql codegen` or `pnpm --filter @team-plain/webhooks codegen`, because they are generated from the schemas. [lint: CI "Check generated files are up to date", `_generated_*` only]
 - In ESM packages, import CJS packages such as `ajv` and `ajv-formats` with named imports where they exist (`import { Ajv } from "ajv"`), or cast the default import, because under `module: "nodenext"` a default import can resolve to the module namespace. Example: `packages/webhooks/src/parse.ts`. [agent]

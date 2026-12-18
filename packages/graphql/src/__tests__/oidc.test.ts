@@ -11,11 +11,11 @@ import {
 import { errorResponse, getRequestHeaders, graphqlResponse, mockFetch } from "./helpers.js";
 
 const oidc = {
-  clientId: "fedCred_01JABCDEFGHJKMNPQRSTVWXYZ1",
+  clientId: "example-client",
   getSubjectToken: async () => "signed.subject.token",
 };
 const accessToken = {
-  access_token: "plainWifTok_first",
+  access_token: "first-access-token",
   issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
   token_type: "Bearer",
   expires_in: 60,
@@ -74,7 +74,7 @@ describe("OIDC workload identity", () => {
       const [graphqlUrl, request] = fetchMock.mock.calls[1];
       expect(graphqlUrl).toBe(`${origin}/graphql/v1`);
       expect(request?.redirect).toBe("error");
-      expect(getRequestHeaders(fetchMock, 1).Authorization).toBe("Bearer plainWifTok_first");
+      expect(getRequestHeaders(fetchMock, 1).Authorization).toBe("Bearer first-access-token");
       expect(request?.body).not.toContain("signed.subject.token");
       expect(JSON.stringify(client)).not.toContain(accessToken.access_token);
     },
@@ -89,7 +89,7 @@ describe("OIDC workload identity", () => {
       .mockResolvedValueOnce(graphqlResponse(data))
       .mockResolvedValueOnce(graphqlResponse(data))
       .mockResolvedValueOnce(graphqlResponse(data))
-      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "plainWifTok_second" }))
+      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "second-access-token" }))
       .mockResolvedValueOnce(graphqlResponse(data))
       .mockResolvedValueOnce(graphqlResponse(data));
     const client = new PlainGraphQLClient({ oidc: { ...oidc, getSubjectToken } });
@@ -98,21 +98,21 @@ describe("OIDC workload identity", () => {
     vi.advanceTimersByTime(29_999);
     await client.request(query);
     expect(getSubjectToken).toHaveBeenCalledTimes(1);
-    expect(getRequestHeaders(fetchMock, 3).Authorization).toBe("Bearer plainWifTok_first");
+    expect(getRequestHeaders(fetchMock, 3).Authorization).toBe("Bearer first-access-token");
     vi.advanceTimersByTime(1);
     await Promise.all([client.request(query), client.request(query)]);
     expect(getSubjectToken).toHaveBeenCalledTimes(2);
     expect((fetchMock.mock.calls[4][1]!.body as URLSearchParams).get("subject_token")).toBe(
       "second",
     );
-    expect(getRequestHeaders(fetchMock, 5).Authorization).toBe("Bearer plainWifTok_second");
-    expect(getRequestHeaders(fetchMock, 6).Authorization).toBe("Bearer plainWifTok_second");
+    expect(getRequestHeaders(fetchMock, 5).Authorization).toBe("Bearer second-access-token");
+    expect(getRequestHeaders(fetchMock, 6).Authorization).toBe("Bearer second-access-token");
   });
 
   it.each([
     { region: "uk", clientId: oidc.clientId },
     { region: "us", clientId: oidc.clientId },
-    { region: "uk", clientId: "fedCred_other" },
+    { region: "uk", clientId: "other-client" },
   ] as const)(
     "isolates concurrent clients even with shared configuration (%o)",
     async ({ region, clientId }) => {
@@ -120,15 +120,15 @@ describe("OIDC workload identity", () => {
       fetchMock
         .mockResolvedValueOnce(Response.json(accessToken))
         .mockResolvedValueOnce(
-          Response.json({ ...accessToken, access_token: "plainWifTok_second" }),
+          Response.json({ ...accessToken, access_token: "second-access-token" }),
         )
         .mockResolvedValueOnce(graphqlResponse(data))
         .mockResolvedValueOnce(graphqlResponse(data));
       const first = new PlainGraphQLClient({ oidc });
       const second = new PlainGraphQLClient({ oidc: { ...oidc, clientId }, region });
       await Promise.all([first.request(query), second.request(query)]);
-      expect(getRequestHeaders(fetchMock, 2).Authorization).toBe("Bearer plainWifTok_first");
-      expect(getRequestHeaders(fetchMock, 3).Authorization).toBe("Bearer plainWifTok_second");
+      expect(getRequestHeaders(fetchMock, 2).Authorization).toBe("Bearer first-access-token");
+      expect(getRequestHeaders(fetchMock, 3).Authorization).toBe("Bearer second-access-token");
     },
   );
 
@@ -139,7 +139,7 @@ describe("OIDC workload identity", () => {
       .mockResolvedValueOnce(Response.json(accessToken))
       .mockResolvedValueOnce(graphqlResponse(data))
       .mockResolvedValueOnce(errorResponse(400, { error: "signed.subject.token" }))
-      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "plainWifTok_second" }))
+      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "second-access-token" }))
       .mockResolvedValueOnce(graphqlResponse(data));
     const client = new PlainGraphQLClient({ oidc });
     await client.request(query);
@@ -149,7 +149,7 @@ describe("OIDC workload identity", () => {
     );
     expect(fetchMock).toHaveBeenCalledTimes(3);
     await client.request(query);
-    expect(getRequestHeaders(fetchMock, 4).Authorization).toBe("Bearer plainWifTok_second");
+    expect(getRequestHeaders(fetchMock, 4).Authorization).toBe("Bearer second-access-token");
   });
 
   it("never exposes callback or transport errors", async () => {
@@ -193,7 +193,7 @@ describe("OIDC workload identity", () => {
       .mockResolvedValueOnce(Response.json(accessToken))
       .mockReturnValueOnce(late.promise)
       .mockResolvedValueOnce(errorResponse(401))
-      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "plainWifTok_second" }))
+      .mockResolvedValueOnce(Response.json({ ...accessToken, access_token: "second-access-token" }))
       .mockResolvedValueOnce(graphqlResponse(data))
       .mockResolvedValueOnce(graphqlResponse(data));
     const client = new PlainClient({ oidc, retry: { maxRetries: 2 } });
@@ -206,6 +206,6 @@ describe("OIDC workload identity", () => {
     late.resolve(errorResponse(401));
     await expect(earlier).rejects.toThrow(AuthenticationError);
     await client.query.myWorkspace();
-    expect(getRequestHeaders(fetchMock, 5).Authorization).toBe("Bearer plainWifTok_second");
+    expect(getRequestHeaders(fetchMock, 5).Authorization).toBe("Bearer second-access-token");
   });
 });
