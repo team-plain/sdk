@@ -31,7 +31,7 @@ Each package is published to npm on its own, so install only what you need.
 
 ## Installation
 
-Requires Node.js 24 or later. Every published package ships both ESM and CJS builds.
+Requires Node.js 26 or later. Every published package ships both ESM and CJS builds.
 
 ```bash
 npm install @team-plain/graphql

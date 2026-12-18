@@ -4,7 +4,7 @@ Thanks for your interest in contributing! This is a monorepo containing Plain's 
 
 ## Prerequisites
 
-- **Node 24+**
+- **Node 26+**
 - **pnpm**
 
 ```bash
@@ -25,7 +25,7 @@ pnpm build
 
 These are important to understand before contributing:
 
-- **Node 24+. ESM and CJS.** Publishable packages ship both ESM and CJS builds: `tsc` emits ESM and types, tsdown emits CJS.
+- **Node 26+. ESM and CJS.** Publishable packages ship both ESM and CJS builds: `tsc` emits ESM and types, tsdown emits CJS.
 - **Generated files are committed.** The `_generated_*` files are checked in so consumers don't need to run codegen. CI checks they match the committed schema.
 
 ### SDK-specific
