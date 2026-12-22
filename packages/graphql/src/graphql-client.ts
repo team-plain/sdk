@@ -32,9 +32,7 @@ export interface GraphQLResponse<TData> {
  * or the query text itself.
  */
 export type GraphQLDocument<TData = unknown, TVariables = Record<string, unknown>> =
-  | TypedDocumentNode<TData, TVariables>
-  | DocumentTypeDecoration<TData, TVariables>
-  | string;
+  TypedDocumentNode<TData, TVariables> | DocumentTypeDecoration<TData, TVariables> | string;
 
 export interface PlainGraphQLClientOptions {
   apiKey: string;

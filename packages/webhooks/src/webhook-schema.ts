@@ -63,35 +63,15 @@ export type Component =
   | ComponentContainer;
 export type ComponentTextSize = "S" | "M" | "L" | "UNKNOWN_COMPONENT_TEXT_SIZE";
 export type ComponentTextColor =
-  | "NORMAL"
-  | "MUTED"
-  | "SUCCESS"
-  | "WARNING"
-  | "ERROR"
-  | "UNKNOWN_COMPONENT_TEXT_COLOR";
+  "NORMAL" | "MUTED" | "SUCCESS" | "WARNING" | "ERROR" | "UNKNOWN_COMPONENT_TEXT_COLOR";
 export type ComponentPlainTextSize = "S" | "M" | "L" | "UNKNOWN_COMPONENT_PLAIN_TEXT_SIZE";
 export type ComponentPlainTextColor =
-  | "NORMAL"
-  | "MUTED"
-  | "SUCCESS"
-  | "WARNING"
-  | "ERROR"
-  | "UNKNOWN_COMPONENT_PLAIN_TEXT_COLOR";
+  "NORMAL" | "MUTED" | "SUCCESS" | "WARNING" | "ERROR" | "UNKNOWN_COMPONENT_PLAIN_TEXT_COLOR";
 export type ComponentSpacerSize = "XS" | "S" | "M" | "L" | "XL" | "UNKNOWN_COMPONENT_SPACER_SIZE";
 export type ComponentDividerSpacingSize =
-  | "XS"
-  | "S"
-  | "M"
-  | "L"
-  | "XL"
-  | "UNKNOWN_COMPONENT_DIVIDER_SPACING_SIZE";
+  "XS" | "S" | "M" | "L" | "XL" | "UNKNOWN_COMPONENT_DIVIDER_SPACING_SIZE";
 export type ComponentBadgeColor =
-  | "GREY"
-  | "GREEN"
-  | "YELLOW"
-  | "RED"
-  | "BLUE"
-  | "UNKNOWN_COMPONENT_BADGE_COLOR";
+  "GREY" | "GREEN" | "YELLOW" | "RED" | "BLUE" | "UNKNOWN_COMPONENT_BADGE_COLOR";
 export type NullableDatetime = Datetime | null;
 export type NullableInternalActor = InternalActor | null;
 export type ComponentRowContent =
