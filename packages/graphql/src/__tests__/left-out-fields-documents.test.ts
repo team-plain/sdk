@@ -103,6 +103,17 @@ describe("fields left out of the generated documents", () => {
     expect(documents).not.toContain("details {");
   });
 
+  it("leaves the machine user allow list out of default reads", () => {
+    const documents = generateDocuments(`
+      type Query { machineUser(machineUserId: ID!): MachineUser }
+      type MachineUser { id: ID! fullName: String! usageAllowList: AgentUsageAllowList }
+      type AgentUsageAllowList { userIds: [ID!]! }
+    `);
+
+    expect(documents).toContain("fullName");
+    expect(documents).not.toContain("usageAllowList");
+  });
+
   it("keeps Teams settings available separately and beta permission JSON out of default reads", () => {
     const documents = generateDocuments(`
       type Query {

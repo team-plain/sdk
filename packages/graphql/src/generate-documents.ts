@@ -107,6 +107,7 @@ function isLeftOutOfSelections(typeName: string, fieldName: string): boolean {
 const fieldsNeedingExtraPermission = new Set([
   "ConnectedSlackChannel.ingestionSettings",
   "ConnectedMSTeamsChannel.ingestionSettings",
+  "MachineUser.usageAllowList",
   "WebhookTarget.machineUser",
 ]);
 

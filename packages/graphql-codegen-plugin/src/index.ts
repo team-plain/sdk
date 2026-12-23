@@ -141,6 +141,7 @@ function isValueObjectType(
 const fieldsNeedingExtraPermission = new Set([
   "ConnectedSlackChannel.ingestionSettings",
   "ConnectedMSTeamsChannel.ingestionSettings",
+  "MachineUser.usageAllowList",
   "WebhookTarget.machineUser",
 ]);
 
