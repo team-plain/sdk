@@ -622,6 +622,25 @@ describe("SDK generation", () => {
     expect(code).not.toContain("ingestionSettings");
   });
 
+  it("leaves the allow list that needs machineUser:edit off the machine user model", () => {
+    const schema = buildSchema(`
+      type Query { machineUser(machineUserId: ID!): MachineUser }
+      type MachineUser { id: ID! fullName: String! usageAllowList: AgentUsageAllowList }
+      type AgentUsageAllowList { userIds: [ID!]! }
+    `);
+    const docs = createDocuments(`
+      fragment MachineUserFields on MachineUser { id, fullName }
+      query MachineUser($machineUserId: ID!) {
+        machineUser(machineUserId: $machineUserId) { ...MachineUserFields }
+      }
+    `);
+
+    const code = generate(schema, docs);
+
+    expect(code).toContain("public readonly fullName");
+    expect(code).not.toContain("usageAllowList");
+  });
+
   it("leaves out a field that calls a third party when selected", () => {
     const schema = buildSchema(`
       type Query {
