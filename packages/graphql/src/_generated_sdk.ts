@@ -24,6 +24,7 @@ import {
   AiFeedbackDocument,
   AiToneRulesDocument,
   AnswerSidekickQuestionDocument,
+  AppendDiscussionReplyDocument,
   ApproveKnowledgeCollectionItemDocument,
   ArchiveLabelTypeDocument,
   ArchiveServiceLevelAgreementPolicyDocument,
@@ -49,6 +50,7 @@ import {
   BulkCreateThreadLinksDocument,
   BulkDeleteThreadLinksDocument,
   BulkJoinSlackChannelsDocument,
+  BulkUpdateConnectedMsTeamsChannelIngestionSettingsDocument,
   BulkUpdateConnectedMsTeamsChannelsDocument,
   BulkUpdateConnectedSlackChannelsDocument,
   BulkUpdateSlackChannelSettingsDocument,
@@ -79,6 +81,7 @@ import {
   ChatAppsDocument,
   CompaniesDocument,
   CompanyDocument,
+  CompleteIntegrationAuthorizationDocument,
   CompleteServiceAuthorizationDocument,
   CompleteSidekickMcpServerConnectionDocument,
   ConnectWorkspacesToWorkOsHubDocument,
@@ -227,6 +230,7 @@ import {
   DeleteHelpCenterArticleDocument,
   DeleteHelpCenterArticleGroupDocument,
   DeleteHelpCenterDocument,
+  DeleteIndexedDocumentDocument,
   DeleteKnowledgeCollectionItemDocument,
   DeleteKnowledgeSourceDocument,
   DeleteLinearAppIntegrationDocument,
@@ -294,6 +298,7 @@ import {
   EscalationPathDocument,
   EscalationPathsDocument,
   ExportWorkflowTemplateDocument,
+  FinishDiscussionReplyDocument,
   ForkThreadDocument,
   GenerateAiToneRulesFromDescriptionDocument,
   GenerateHelpCenterArticleDocument,
@@ -301,6 +306,7 @@ import {
   GeneratedReplyStateDocument,
   GetMsTeamsMembersForChannelDocument,
   GithubUserAuthIntegrationDocument,
+  GithubUserAuthorizationDocument,
   HelpCenterAiConversationDocument,
   HelpCenterAiConversationsDocument,
   HelpCenterArticleBySlugDocument,
@@ -411,9 +417,13 @@ import {
   RemoveCustomerFromAccountsDocument,
   RemoveCustomerFromCustomerGroupsDocument,
   RemoveCustomerFromTenantsDocument,
+  RemoveGithubUserAuthorizationDocument,
   RemoveLabelsDocument,
   RemoveLabelsFromUserDocument,
   RemoveMembersFromTierDocument,
+  RemoveMyServiceAuthorizationDocument,
+  RemoveServiceAuthorizationDocument,
+  RemoveSidekickMcpServerDocument,
   RemoveTenantFieldSchemaMappingDocument,
   RemoveUserFromActiveBillingRotaDocument,
   RemoveWorkspaceAlternateSupportEmailAddressDocument,
@@ -472,9 +482,11 @@ import {
   SetCustomerTenantsDocument,
   SetDiscussionSuggestedPromptsDocument,
   SetDiscussionTitleDocument,
-  SetMyAgentSuggestedPromptsDocument,
+  SetMyAgentCapabilitiesDocument,
   SetServiceAuthorizationCredentialsDocument,
+  SetSidekickMcpServerCredentialsDocument,
   SetSlackAutoJoinRulesDocument,
+  SetThreadAgentWorkingDocument,
   SettingDocument,
   SetupAccountFieldSchemaMappingDocument,
   SetupTenantFieldSchemaMappingDocument,
@@ -498,6 +510,8 @@ import {
   SnippetDocument,
   SnippetsDocument,
   SnoozeThreadDocument,
+  StartDiscussionReplyDocument,
+  StartIntegrationAuthorizationDocument,
   StartServiceAuthorizationDocument,
   StopAgentSessionTurnDocument,
   StopDiscussionTurnDocument,
@@ -776,6 +790,8 @@ import type {
   AnswerSidekickQuestionMutationVariables,
   ApiKeyFieldsFragment,
   ApiKnowledgeGapSignalFieldsFragment,
+  AppendDiscussionReplyMutation,
+  AppendDiscussionReplyMutationVariables,
   ApproveKnowledgeCollectionItemMutation,
   ApproveKnowledgeCollectionItemMutationVariables,
   ApprovedAgentFieldsFragment,
@@ -850,6 +866,9 @@ import type {
   BulkDeleteThreadLinksMutationVariables,
   BulkJoinSlackChannelsMutation,
   BulkJoinSlackChannelsMutationVariables,
+  BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutation,
+  BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutationVariables,
+  BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment,
   BulkUpdateConnectedMsTeamsChannelResultFieldsFragment,
   BulkUpdateConnectedMsTeamsChannelsMutation,
   BulkUpdateConnectedMsTeamsChannelsMutationVariables,
@@ -923,6 +942,8 @@ import type {
   CompanyQuery,
   CompanyQueryVariables,
   CompanyTierMembershipFieldsFragment,
+  CompleteIntegrationAuthorizationMutation,
+  CompleteIntegrationAuthorizationMutationVariables,
   CompleteServiceAuthorizationMutation,
   CompleteServiceAuthorizationMutationVariables,
   CompleteSidekickMcpServerConnectionMutation,
@@ -1258,6 +1279,8 @@ import type {
   DeleteHelpCenterArticleMutationVariables,
   DeleteHelpCenterMutation,
   DeleteHelpCenterMutationVariables,
+  DeleteIndexedDocumentMutation,
+  DeleteIndexedDocumentMutationVariables,
   DeleteKnowledgeCollectionItemMutation,
   DeleteKnowledgeCollectionItemMutationVariables,
   DeleteKnowledgeSourceMutation,
@@ -1405,6 +1428,8 @@ import type {
   ExportWorkflowTemplateMutation,
   ExportWorkflowTemplateMutationVariables,
   FavoritePageFieldsFragment,
+  FinishDiscussionReplyMutation,
+  FinishDiscussionReplyMutationVariables,
   FirstResolutionTimeServiceLevelAgreementFieldsFragment,
   FirstResponseTimeServiceLevelAgreementFieldsFragment,
   ForkThreadMutation,
@@ -1423,6 +1448,8 @@ import type {
   GetMsTeamsMembersForChannelQueryVariables,
   GithubUserAuthIntegrationFieldsFragment,
   GithubUserAuthIntegrationQuery,
+  GithubUserAuthorizationFieldsFragment,
+  GithubUserAuthorizationQuery,
   HelpCenterAiConversationFieldsFragment,
   HelpCenterAiConversationMessageEntryFieldsFragment,
   HelpCenterAiConversationQuery,
@@ -1507,6 +1534,7 @@ import type {
   IndexingStatusFailedFieldsFragment,
   IndexingStatusIndexedFieldsFragment,
   IndexingStatusPendingFieldsFragment,
+  IntegrationAuthorizationSessionFieldsFragment,
   IntegrationReauthRequiredNotificationDetailFieldsFragment,
   InternalNotificationFieldsFragment,
   InterpolationVariableFieldsFragment,
@@ -1687,12 +1715,19 @@ import type {
   RemoveCustomerFromCustomerGroupsMutationVariables,
   RemoveCustomerFromTenantsMutation,
   RemoveCustomerFromTenantsMutationVariables,
+  RemoveGithubUserAuthorizationMutation,
   RemoveLabelsFromUserMutation,
   RemoveLabelsFromUserMutationVariables,
   RemoveLabelsMutation,
   RemoveLabelsMutationVariables,
   RemoveMembersFromTierMutation,
   RemoveMembersFromTierMutationVariables,
+  RemoveMyServiceAuthorizationMutation,
+  RemoveMyServiceAuthorizationMutationVariables,
+  RemoveServiceAuthorizationMutation,
+  RemoveServiceAuthorizationMutationVariables,
+  RemoveSidekickMcpServerMutation,
+  RemoveSidekickMcpServerMutationVariables,
   RemoveTenantFieldSchemaMappingMutation,
   RemoveTenantFieldSchemaMappingMutationVariables,
   RemoveUserFromActiveBillingRotaMutation,
@@ -1816,12 +1851,16 @@ import type {
   SetDiscussionSuggestedPromptsMutationVariables,
   SetDiscussionTitleMutation,
   SetDiscussionTitleMutationVariables,
-  SetMyAgentSuggestedPromptsMutation,
-  SetMyAgentSuggestedPromptsMutationVariables,
+  SetMyAgentCapabilitiesMutation,
+  SetMyAgentCapabilitiesMutationVariables,
   SetServiceAuthorizationCredentialsMutation,
   SetServiceAuthorizationCredentialsMutationVariables,
+  SetSidekickMcpServerCredentialsMutation,
+  SetSidekickMcpServerCredentialsMutationVariables,
   SetSlackAutoJoinRulesMutation,
   SetSlackAutoJoinRulesMutationVariables,
+  SetThreadAgentWorkingMutation,
+  SetThreadAgentWorkingMutationVariables,
   SettingQuery,
   SettingQueryVariables,
   SetupAccountFieldSchemaMappingMutation,
@@ -1879,6 +1918,10 @@ import type {
   SnippetsQueryVariables,
   SnoozeThreadMutation,
   SnoozeThreadMutationVariables,
+  StartDiscussionReplyMutation,
+  StartDiscussionReplyMutationVariables,
+  StartIntegrationAuthorizationMutation,
+  StartIntegrationAuthorizationMutationVariables,
   StartServiceAuthorizationMutation,
   StartServiceAuthorizationMutationVariables,
   StopAgentSessionTurnMutation,
@@ -3809,6 +3852,24 @@ export class BulkDeleteThreadLinkResultModel {
     this._data = data;
     this.error = data.error;
     this.threadLinkId = data.threadLinkId;
+  }
+}
+
+export class BulkUpdateConnectedMSTeamsChannelIngestionSettingsResultModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment;
+  public readonly __typename = "BulkUpdateConnectedMSTeamsChannelIngestionSettingsResult" as const;
+
+  public readonly connectedMSTeamsChannelId: BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment["connectedMSTeamsChannelId"];
+  public readonly error: BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment["error"];
+  public readonly ingestionSettings: BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment["ingestionSettings"];
+
+  constructor(client: PlainGraphQLClient, data: BulkUpdateConnectedMsTeamsChannelIngestionSettingsResultFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.connectedMSTeamsChannelId = data.connectedMSTeamsChannelId;
+    this.error = data.error;
+    this.ingestionSettings = data.ingestionSettings;
   }
 }
 
@@ -6125,6 +6186,7 @@ export class EmailModel {
   public readonly __typename = "Email" as const;
 
   public readonly category: EmailFieldsFragment["category"];
+  public readonly contentFormat: EmailFieldsFragment["contentFormat"];
   public readonly createdAt: EmailFieldsFragment["createdAt"];
   public readonly from: EmailFieldsFragment["from"];
   public readonly id: EmailFieldsFragment["id"];
@@ -6142,6 +6204,7 @@ export class EmailModel {
     this._client = client;
     this._data = data;
     this.category = data.category;
+    this.contentFormat = data.contentFormat;
     this.createdAt = data.createdAt;
     this.from = data.from;
     this.id = data.id;
@@ -6228,12 +6291,14 @@ export class EmailEntryModel {
 
   public readonly authenticity: EmailEntryFieldsFragment["authenticity"];
   public readonly category: EmailEntryFieldsFragment["category"];
+  public readonly contentFormat: EmailEntryFieldsFragment["contentFormat"];
   public readonly emailId: EmailEntryFieldsFragment["emailId"];
   public readonly from: EmailEntryFieldsFragment["from"];
   public readonly fullMarkdownContent: EmailEntryFieldsFragment["fullMarkdownContent"];
   public readonly fullTextContent: EmailEntryFieldsFragment["fullTextContent"];
   public readonly hasMoreMarkdownContent: EmailEntryFieldsFragment["hasMoreMarkdownContent"];
   public readonly hasMoreTextContent: EmailEntryFieldsFragment["hasMoreTextContent"];
+  public readonly htmlContent: EmailEntryFieldsFragment["htmlContent"];
   public readonly isStartOfThread: EmailEntryFieldsFragment["isStartOfThread"];
   public readonly markdownContent: EmailEntryFieldsFragment["markdownContent"];
   public readonly receivedAt: EmailEntryFieldsFragment["receivedAt"];
@@ -6248,12 +6313,14 @@ export class EmailEntryModel {
     this._data = data;
     this.authenticity = data.authenticity;
     this.category = data.category;
+    this.contentFormat = data.contentFormat;
     this.emailId = data.emailId;
     this.from = data.from;
     this.fullMarkdownContent = data.fullMarkdownContent;
     this.fullTextContent = data.fullTextContent;
     this.hasMoreMarkdownContent = data.hasMoreMarkdownContent;
     this.hasMoreTextContent = data.hasMoreTextContent;
+    this.htmlContent = data.htmlContent;
     this.isStartOfThread = data.isStartOfThread;
     this.markdownContent = data.markdownContent;
     this.receivedAt = data.receivedAt;
@@ -6731,6 +6798,44 @@ export class GithubUserAuthIntegrationModel {
   }
 }
 
+export class GithubUserAuthorizationModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: GithubUserAuthorizationFieldsFragment;
+  public readonly __typename = "GithubUserAuthorization" as const;
+
+  public readonly createdAt: GithubUserAuthorizationFieldsFragment["createdAt"];
+  public readonly githubUsername: GithubUserAuthorizationFieldsFragment["githubUsername"];
+  public readonly id: GithubUserAuthorizationFieldsFragment["id"];
+  public readonly updatedAt: GithubUserAuthorizationFieldsFragment["updatedAt"];
+  public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+  public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
+
+  constructor(client: PlainGraphQLClient, data: GithubUserAuthorizationFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.createdAt = data.createdAt;
+    this.githubUsername = data.githubUsername;
+    this.id = data.id;
+    this.updatedAt = data.updatedAt;
+    this.createdBy = (() => {
+    switch ((data.createdBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.createdBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.createdBy as any);
+      case "UserActor": return new UserActorModel(client, data.createdBy as any);
+      default: return data.createdBy as any;
+    }
+  })();
+    this.updatedBy = (() => {
+    switch ((data.updatedBy as any).__typename) {
+      case "MachineUserActor": return new MachineUserActorModel(client, data.updatedBy as any);
+      case "SystemActor": return new SystemActorModel(client, data.updatedBy as any);
+      case "UserActor": return new UserActorModel(client, data.updatedBy as any);
+      default: return data.updatedBy as any;
+    }
+  })();
+  }
+}
+
 export class HelpCenterModel {
   protected _client: PlainGraphQLClient;
   protected _data: HelpCenterFieldsFragment;
@@ -6945,6 +7050,7 @@ export class HelpCenterArticleModel {
   public readonly editorUrl: HelpCenterArticleFieldsFragment["editorUrl"];
   public readonly icon: HelpCenterArticleFieldsFragment["icon"];
   public readonly id: HelpCenterArticleFieldsFragment["id"];
+  public readonly publicCitationUrl: HelpCenterArticleFieldsFragment["publicCitationUrl"];
   public readonly slug: HelpCenterArticleFieldsFragment["slug"];
   public readonly status: HelpCenterArticleFieldsFragment["status"];
   public readonly statusChangedAt: HelpCenterArticleFieldsFragment["statusChangedAt"];
@@ -6964,6 +7070,7 @@ export class HelpCenterArticleModel {
     this.editorUrl = data.editorUrl;
     this.icon = data.icon;
     this.id = data.id;
+    this.publicCitationUrl = data.publicCitationUrl;
     this.slug = data.slug;
     this.status = data.status;
     this.statusChangedAt = data.statusChangedAt;
@@ -7569,6 +7676,24 @@ export class IndexingStatusPendingModel {
     this._client = client;
     this._data = data;
     this.startedAt = data.startedAt;
+  }
+}
+
+export class IntegrationAuthorizationSessionModel {
+  protected _client: PlainGraphQLClient;
+  protected _data: IntegrationAuthorizationSessionFieldsFragment;
+  public readonly __typename = "IntegrationAuthorizationSession" as const;
+
+  public readonly authorizationUrl: IntegrationAuthorizationSessionFieldsFragment["authorizationUrl"];
+  public readonly expiresAt: IntegrationAuthorizationSessionFieldsFragment["expiresAt"];
+  public readonly id: IntegrationAuthorizationSessionFieldsFragment["id"];
+
+  constructor(client: PlainGraphQLClient, data: IntegrationAuthorizationSessionFieldsFragment) {
+    this._client = client;
+    this._data = data;
+    this.authorizationUrl = data.authorizationUrl;
+    this.expiresAt = data.expiresAt;
+    this.id = data.id;
   }
 }
 
@@ -8465,9 +8590,11 @@ export class MachineUserModel {
   public readonly fullName: MachineUserFieldsFragment["fullName"];
   public readonly id: MachineUserFieldsFragment["id"];
   public readonly isAssignableToThreads: MachineUserFieldsFragment["isAssignableToThreads"];
+  public readonly isAvailableToViewer: MachineUserFieldsFragment["isAvailableToViewer"];
   public readonly isCustomAgent: MachineUserFieldsFragment["isCustomAgent"];
   public readonly isDeleted: MachineUserFieldsFragment["isDeleted"];
   public readonly publicName: MachineUserFieldsFragment["publicName"];
+  public readonly skills: MachineUserFieldsFragment["skills"];
   public readonly suggestedPrompts: MachineUserFieldsFragment["suggestedPrompts"];
   public readonly type: MachineUserFieldsFragment["type"];
   public readonly updatedAt: MachineUserFieldsFragment["updatedAt"];
@@ -8485,9 +8612,11 @@ export class MachineUserModel {
     this.fullName = data.fullName;
     this.id = data.id;
     this.isAssignableToThreads = data.isAssignableToThreads;
+    this.isAvailableToViewer = data.isAvailableToViewer;
     this.isCustomAgent = data.isCustomAgent;
     this.isDeleted = data.isDeleted;
     this.publicName = data.publicName;
+    this.skills = data.skills;
     this.suggestedPrompts = data.suggestedPrompts;
     this.type = data.type;
     this.updatedAt = data.updatedAt;
@@ -11383,6 +11512,8 @@ export class ThreadDiscussionMessageEntryPayloadModel {
 
   public readonly isFinal: ThreadDiscussionMessageEntryPayloadFieldsFragment["isFinal"];
   public readonly slackBlocks: ThreadDiscussionMessageEntryPayloadFieldsFragment["slackBlocks"];
+  public readonly streamStatus: ThreadDiscussionMessageEntryPayloadFieldsFragment["streamStatus"];
+  public readonly suggestedReplies: ThreadDiscussionMessageEntryPayloadFieldsFragment["suggestedReplies"];
   public readonly text: ThreadDiscussionMessageEntryPayloadFieldsFragment["text"];
   public readonly type: ThreadDiscussionMessageEntryPayloadFieldsFragment["type"];
 
@@ -11391,6 +11522,8 @@ export class ThreadDiscussionMessageEntryPayloadModel {
     this._data = data;
     this.isFinal = data.isFinal;
     this.slackBlocks = data.slackBlocks;
+    this.streamStatus = data.streamStatus;
+    this.suggestedReplies = data.suggestedReplies;
     this.text = data.text;
     this.type = data.type;
   }
@@ -13422,6 +13555,7 @@ export class WorkflowTemplateModel {
   public readonly id: WorkflowTemplateFieldsFragment["id"];
   public readonly isFeatured: WorkflowTemplateFieldsFragment["isFeatured"];
   public readonly tags: WorkflowTemplateFieldsFragment["tags"];
+  public readonly teams: WorkflowTemplateFieldsFragment["teams"];
   public readonly title: WorkflowTemplateFieldsFragment["title"];
   public readonly workflows: WorkflowTemplateFieldsFragment["workflows"];
 
@@ -13435,6 +13569,7 @@ export class WorkflowTemplateModel {
     this.id = data.id;
     this.isFeatured = data.isFeatured;
     this.tags = data.tags;
+    this.teams = data.teams;
     this.title = data.title;
     this.workflows = data.workflows;
   }
@@ -13452,6 +13587,7 @@ export class WorkflowTemplateGalleryItemModel {
   public readonly id: WorkflowTemplateGalleryItemFieldsFragment["id"];
   public readonly isFeatured: WorkflowTemplateGalleryItemFieldsFragment["isFeatured"];
   public readonly tags: WorkflowTemplateGalleryItemFieldsFragment["tags"];
+  public readonly teams: WorkflowTemplateGalleryItemFieldsFragment["teams"];
   public readonly title: WorkflowTemplateGalleryItemFieldsFragment["title"];
 
   constructor(client: PlainGraphQLClient, data: WorkflowTemplateGalleryItemFieldsFragment) {
@@ -13464,6 +13600,7 @@ export class WorkflowTemplateGalleryItemModel {
     this.id = data.id;
     this.isFeatured = data.isFeatured;
     this.tags = data.tags;
+    this.teams = data.teams;
     this.title = data.title;
   }
 }
@@ -13722,6 +13859,7 @@ export class WorkspaceDiscordIntegrationModel {
   public readonly integrationId: WorkspaceDiscordIntegrationFieldsFragment["integrationId"];
   public readonly name: WorkspaceDiscordIntegrationFieldsFragment["name"];
   public readonly updatedAt: WorkspaceDiscordIntegrationFieldsFragment["updatedAt"];
+  public readonly webhookBrokenAt: WorkspaceDiscordIntegrationFieldsFragment["webhookBrokenAt"];
   public readonly webhookUrl: WorkspaceDiscordIntegrationFieldsFragment["webhookUrl"];
   public readonly createdBy: MachineUserActorModel | SystemActorModel | UserActorModel;
   public readonly updatedBy: MachineUserActorModel | SystemActorModel | UserActorModel;
@@ -13733,6 +13871,7 @@ export class WorkspaceDiscordIntegrationModel {
     this.integrationId = data.integrationId;
     this.name = data.name;
     this.updatedAt = data.updatedAt;
+    this.webhookBrokenAt = data.webhookBrokenAt;
     this.webhookUrl = data.webhookUrl;
     this.createdBy = (() => {
     switch ((data.createdBy as any).__typename) {
@@ -14025,6 +14164,7 @@ export class WorkspaceMSTeamsIntegrationModel {
   public readonly channelSubscriptionProblem: WorkspaceMsTeamsIntegrationFieldsFragment["channelSubscriptionProblem"];
   public readonly createdAt: WorkspaceMsTeamsIntegrationFieldsFragment["createdAt"];
   public readonly id: WorkspaceMsTeamsIntegrationFieldsFragment["id"];
+  public readonly isAdminConsentMissing: WorkspaceMsTeamsIntegrationFieldsFragment["isAdminConsentMissing"];
   public readonly isReinstallRequired: WorkspaceMsTeamsIntegrationFieldsFragment["isReinstallRequired"];
   public readonly msTeamsTenantId: WorkspaceMsTeamsIntegrationFieldsFragment["msTeamsTenantId"];
   public readonly updatedAt: WorkspaceMsTeamsIntegrationFieldsFragment["updatedAt"];
@@ -14037,6 +14177,7 @@ export class WorkspaceMSTeamsIntegrationModel {
     this.channelSubscriptionProblem = data.channelSubscriptionProblem;
     this.createdAt = data.createdAt;
     this.id = data.id;
+    this.isAdminConsentMissing = data.isAdminConsentMissing;
     this.isReinstallRequired = data.isReinstallRequired;
     this.msTeamsTenantId = data.msTeamsTenantId;
     this.updatedAt = data.updatedAt;
@@ -14308,7 +14449,9 @@ export interface PlainSdkQueries {
   generatedReplies(variables: GeneratedRepliesQueryVariables): Promise<GeneratedReplyModel[]>;
   generatedReplyState(variables: GeneratedReplyStateQueryVariables): Promise<NonNullable<GeneratedReplyStateQuery["generatedReplyState"]>>;
   getMSTeamsMembersForChannel(variables: GetMsTeamsMembersForChannelQueryVariables): Promise<MSTeamsChannelMembersModel>;
+  /** @deprecated Use githubUserAuthorization instead. */
   githubUserAuthIntegration(): Promise<GithubUserAuthIntegrationModel>;
+  githubUserAuthorization(): Promise<GithubUserAuthorizationModel>;
   helpCenter(variables: HelpCenterQueryVariables): Promise<HelpCenterModel>;
   helpCenterAiConversation(variables: HelpCenterAiConversationQueryVariables): Promise<HelpCenterAiConversationModel>;
   helpCenterAiConversations(variables: HelpCenterAiConversationsQueryVariables): Promise<PlainConnection<HelpCenterAiConversationModel>>;
@@ -14529,6 +14672,7 @@ export interface PlainSdkMutations {
   addUserToActiveBillingRota(variables: AddUserToActiveBillingRotaMutationVariables): Promise<AddUserToActiveBillingRotaMutation["addUserToActiveBillingRota"]>;
   addWorkspaceAlternateSupportEmailAddress(variables: AddWorkspaceAlternateSupportEmailAddressMutationVariables): Promise<AddWorkspaceAlternateSupportEmailAddressMutation["addWorkspaceAlternateSupportEmailAddress"]>;
   answerSidekickQuestion(variables: AnswerSidekickQuestionMutationVariables): Promise<AnswerSidekickQuestionMutation["answerSidekickQuestion"]>;
+  appendDiscussionReply(variables: AppendDiscussionReplyMutationVariables): Promise<AppendDiscussionReplyMutation["appendDiscussionReply"]>;
   approveKnowledgeCollectionItem(variables: ApproveKnowledgeCollectionItemMutationVariables): Promise<ApproveKnowledgeCollectionItemMutation["approveKnowledgeCollectionItem"]>;
   archiveLabelType(variables: ArchiveLabelTypeMutationVariables): Promise<ArchiveLabelTypeMutation["archiveLabelType"]>;
   archiveServiceLevelAgreementPolicy(variables: ArchiveServiceLevelAgreementPolicyMutationVariables): Promise<ArchiveServiceLevelAgreementPolicyMutation["archiveServiceLevelAgreementPolicy"]>;
@@ -14542,6 +14686,7 @@ export interface PlainSdkMutations {
   bulkCreateThreadLinks(variables: BulkCreateThreadLinksMutationVariables): Promise<BulkCreateThreadLinksMutation["bulkCreateThreadLinks"]>;
   bulkDeleteThreadLinks(variables: BulkDeleteThreadLinksMutationVariables): Promise<BulkDeleteThreadLinksMutation["bulkDeleteThreadLinks"]>;
   bulkJoinSlackChannels(variables: BulkJoinSlackChannelsMutationVariables): Promise<BulkJoinSlackChannelsMutation["bulkJoinSlackChannels"]>;
+  bulkUpdateConnectedMSTeamsChannelIngestionSettings(variables: BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutation["bulkUpdateConnectedMSTeamsChannelIngestionSettings"]>;
   bulkUpdateConnectedMSTeamsChannels(variables: BulkUpdateConnectedMsTeamsChannelsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelsMutation["bulkUpdateConnectedMSTeamsChannels"]>;
   bulkUpdateConnectedSlackChannels(variables: BulkUpdateConnectedSlackChannelsMutationVariables): Promise<BulkUpdateConnectedSlackChannelsMutation["bulkUpdateConnectedSlackChannels"]>;
   bulkUpdateSlackChannelSettings(variables: BulkUpdateSlackChannelSettingsMutationVariables): Promise<BulkUpdateSlackChannelSettingsMutation["bulkUpdateSlackChannelSettings"]>;
@@ -14559,6 +14704,7 @@ export interface PlainSdkMutations {
   changeThreadDiscussionStatus(variables: ChangeThreadDiscussionStatusMutationVariables): Promise<ChangeThreadDiscussionStatusMutation["changeThreadDiscussionStatus"]>;
   changeThreadPriority(variables: ChangeThreadPriorityMutationVariables): Promise<ChangeThreadPriorityMutation["changeThreadPriority"]>;
   changeUserStatus(variables: ChangeUserStatusMutationVariables): Promise<ChangeUserStatusMutation["changeUserStatus"]>;
+  completeIntegrationAuthorization(variables: CompleteIntegrationAuthorizationMutationVariables): Promise<CompleteIntegrationAuthorizationMutation["completeIntegrationAuthorization"]>;
   completeServiceAuthorization(variables: CompleteServiceAuthorizationMutationVariables): Promise<CompleteServiceAuthorizationMutation["completeServiceAuthorization"]>;
   completeSidekickMcpServerConnection(variables: CompleteSidekickMcpServerConnectionMutationVariables): Promise<CompleteSidekickMcpServerConnectionMutation["completeSidekickMcpServerConnection"]>;
   connectWorkspacesToWorkOSHub(variables: ConnectWorkspacesToWorkOsHubMutationVariables): Promise<ConnectWorkspacesToWorkOsHubMutation["connectWorkspacesToWorkOSHub"]>;
@@ -14589,6 +14735,7 @@ export interface PlainSdkMutations {
   createDiscussion(variables: CreateDiscussionMutationVariables): Promise<CreateDiscussionMutation["createDiscussion"]>;
   createEmailPreviewUrl(variables: CreateEmailPreviewUrlMutationVariables): Promise<CreateEmailPreviewUrlMutation["createEmailPreviewUrl"]>;
   createEscalationPath(variables: CreateEscalationPathMutationVariables): Promise<CreateEscalationPathMutation["createEscalationPath"]>;
+  /** @deprecated Use startIntegrationAuthorization and completeIntegrationAuthorization for GitHub consent. */
   createGithubUserAuthIntegration(variables: CreateGithubUserAuthIntegrationMutationVariables): Promise<CreateGithubUserAuthIntegrationMutation["createGithubUserAuthIntegration"]>;
   createHelpCenter(variables: CreateHelpCenterMutationVariables): Promise<CreateHelpCenterMutation["createHelpCenter"]>;
   createHelpCenterArticleGroup(variables: CreateHelpCenterArticleGroupMutationVariables): Promise<CreateHelpCenterArticleGroupMutation["createHelpCenterArticleGroup"]>;
@@ -14680,10 +14827,12 @@ export interface PlainSdkMutations {
   deleteDashboard(variables: DeleteDashboardMutationVariables): Promise<DeleteDashboardMutation["deleteDashboard"]>;
   deleteEmailSuppression(variables: DeleteEmailSuppressionMutationVariables): Promise<DeleteEmailSuppressionMutation["deleteEmailSuppression"]>;
   deleteEscalationPath(variables: DeleteEscalationPathMutationVariables): Promise<DeleteEscalationPathMutation["deleteEscalationPath"]>;
+  /** @deprecated Use removeGithubUserAuthorization instead. */
   deleteGithubUserAuthIntegration(): Promise<DeleteGithubUserAuthIntegrationMutation["deleteGithubUserAuthIntegration"]>;
   deleteHelpCenter(variables: DeleteHelpCenterMutationVariables): Promise<DeleteHelpCenterMutation["deleteHelpCenter"]>;
   deleteHelpCenterArticle(variables: DeleteHelpCenterArticleMutationVariables): Promise<DeleteHelpCenterArticleMutation["deleteHelpCenterArticle"]>;
   deleteHelpCenterArticleGroup(variables: DeleteHelpCenterArticleGroupMutationVariables): Promise<DeleteHelpCenterArticleGroupMutation["deleteHelpCenterArticleGroup"]>;
+  deleteIndexedDocument(variables: DeleteIndexedDocumentMutationVariables): Promise<DeleteIndexedDocumentMutation["deleteIndexedDocument"]>;
   deleteKnowledgeCollectionItem(variables: DeleteKnowledgeCollectionItemMutationVariables): Promise<DeleteKnowledgeCollectionItemMutation["deleteKnowledgeCollectionItem"]>;
   deleteKnowledgeSource(variables: DeleteKnowledgeSourceMutationVariables): Promise<DeleteKnowledgeSourceMutation["deleteKnowledgeSource"]>;
   deleteLinearAppIntegration(): Promise<DeleteLinearAppIntegrationMutation["deleteLinearAppIntegration"]>;
@@ -14692,17 +14841,20 @@ export interface PlainSdkMutations {
   deleteMyFavoritePage(variables: DeleteMyFavoritePageMutationVariables): Promise<DeleteMyFavoritePageMutation["deleteMyFavoritePage"]>;
   deleteMyLinearIntegration(): Promise<DeleteMyLinearIntegrationMutation["deleteMyLinearIntegration"]>;
   deleteMyMSTeamsIntegration(): Promise<DeleteMyMsTeamsIntegrationMutation["deleteMyMSTeamsIntegration"]>;
+  /** @deprecated Use removeMyServiceAuthorization instead. */
   deleteMyServiceAuthorization(variables: DeleteMyServiceAuthorizationMutationVariables): Promise<DeleteMyServiceAuthorizationMutation["deleteMyServiceAuthorization"]>;
   deleteMySlackIntegration(): Promise<DeleteMySlackIntegrationMutation["deleteMySlackIntegration"]>;
   deleteNote(variables: DeleteNoteMutationVariables): Promise<DeleteNoteMutation["deleteNote"]>;
   deleteOAuthApp(variables: DeleteOAuthAppMutationVariables): Promise<DeleteOAuthAppMutation["deleteOAuthApp"]>;
   deleteQueuedAgentSessionMessage(variables: DeleteQueuedAgentSessionMessageMutationVariables): Promise<DeleteQueuedAgentSessionMessageMutation["deleteQueuedAgentSessionMessage"]>;
   deleteSavedThreadsView(variables: DeleteSavedThreadsViewMutationVariables): Promise<DeleteSavedThreadsViewMutation["deleteSavedThreadsView"]>;
+  /** @deprecated Use removeServiceAuthorization instead. */
   deleteServiceAuthorization(variables: DeleteServiceAuthorizationMutationVariables): Promise<DeleteServiceAuthorizationMutation["deleteServiceAuthorization"]>;
   deleteServiceLevelAgreement(variables: DeleteServiceLevelAgreementMutationVariables): Promise<DeleteServiceLevelAgreementMutation["deleteServiceLevelAgreement"]>;
   deleteServiceLevelAgreementPolicy(variables: DeleteServiceLevelAgreementPolicyMutationVariables): Promise<DeleteServiceLevelAgreementPolicyMutation["deleteServiceLevelAgreementPolicy"]>;
   deleteSetting(variables: DeleteSettingMutationVariables): Promise<DeleteSettingMutation["deleteSetting"]>;
   deleteSidekickCustomSkill(variables: DeleteSidekickCustomSkillMutationVariables): Promise<DeleteSidekickCustomSkillMutation["deleteSidekickCustomSkill"]>;
+  /** @deprecated Use removeSidekickMcpServer instead. */
   deleteSidekickMcpServer(variables: DeleteSidekickMcpServerMutationVariables): Promise<DeleteSidekickMcpServerMutation["deleteSidekickMcpServer"]>;
   deleteSnippet(variables: DeleteSnippetMutationVariables): Promise<DeleteSnippetMutation["deleteSnippet"]>;
   deleteTask(variables: DeleteTaskMutationVariables): Promise<DeleteTaskMutation["deleteTask"]>;
@@ -14746,6 +14898,7 @@ export interface PlainSdkMutations {
   enableOAuthApp(variables: EnableOAuthAppMutationVariables): Promise<EnableOAuthAppMutation["enableOAuthApp"]>;
   escalateThread(variables: EscalateThreadMutationVariables): Promise<EscalateThreadMutation["escalateThread"]>;
   exportWorkflowTemplate(variables: ExportWorkflowTemplateMutationVariables): Promise<ExportWorkflowTemplateMutation["exportWorkflowTemplate"]>;
+  finishDiscussionReply(variables: FinishDiscussionReplyMutationVariables): Promise<FinishDiscussionReplyMutation["finishDiscussionReply"]>;
   forkThread(variables: ForkThreadMutationVariables): Promise<ForkThreadMutation["forkThread"]>;
   generateAiToneRulesFromDescription(variables: GenerateAiToneRulesFromDescriptionMutationVariables): Promise<GenerateAiToneRulesFromDescriptionMutation["generateAiToneRulesFromDescription"]>;
   generateHelpCenterArticle(variables: GenerateHelpCenterArticleMutationVariables): Promise<GenerateHelpCenterArticleMutation["generateHelpCenterArticle"]>;
@@ -14793,9 +14946,13 @@ export interface PlainSdkMutations {
   removeCustomerFromCustomerGroups(variables: RemoveCustomerFromCustomerGroupsMutationVariables): Promise<RemoveCustomerFromCustomerGroupsMutation["removeCustomerFromCustomerGroups"]>;
   /** @deprecated Use removeCustomerFromAccounts instead */
   removeCustomerFromTenants(variables: RemoveCustomerFromTenantsMutationVariables): Promise<RemoveCustomerFromTenantsMutation["removeCustomerFromTenants"]>;
+  removeGithubUserAuthorization(): Promise<RemoveGithubUserAuthorizationMutation["removeGithubUserAuthorization"]>;
   removeLabels(variables: RemoveLabelsMutationVariables): Promise<RemoveLabelsMutation["removeLabels"]>;
   removeLabelsFromUser(variables: RemoveLabelsFromUserMutationVariables): Promise<RemoveLabelsFromUserMutation["removeLabelsFromUser"]>;
   removeMembersFromTier(variables: RemoveMembersFromTierMutationVariables): Promise<RemoveMembersFromTierMutation["removeMembersFromTier"]>;
+  removeMyServiceAuthorization(variables: RemoveMyServiceAuthorizationMutationVariables): Promise<RemoveMyServiceAuthorizationMutation["removeMyServiceAuthorization"]>;
+  removeServiceAuthorization(variables: RemoveServiceAuthorizationMutationVariables): Promise<RemoveServiceAuthorizationMutation["removeServiceAuthorization"]>;
+  removeSidekickMcpServer(variables: RemoveSidekickMcpServerMutationVariables): Promise<RemoveSidekickMcpServerMutation["removeSidekickMcpServer"]>;
   /** @deprecated Use removeAccountFieldSchemaMapping instead */
   removeTenantFieldSchemaMapping(variables: RemoveTenantFieldSchemaMappingMutationVariables): Promise<RemoveTenantFieldSchemaMappingMutation["removeTenantFieldSchemaMapping"]>;
   removeUserFromActiveBillingRota(variables: RemoveUserFromActiveBillingRotaMutationVariables): Promise<RemoveUserFromActiveBillingRotaMutation["removeUserFromActiveBillingRota"]>;
@@ -14836,14 +14993,18 @@ export interface PlainSdkMutations {
   setCustomerTenants(variables: SetCustomerTenantsMutationVariables): Promise<SetCustomerTenantsMutation["setCustomerTenants"]>;
   setDiscussionSuggestedPrompts(variables: SetDiscussionSuggestedPromptsMutationVariables): Promise<SetDiscussionSuggestedPromptsMutation["setDiscussionSuggestedPrompts"]>;
   setDiscussionTitle(variables: SetDiscussionTitleMutationVariables): Promise<SetDiscussionTitleMutation["setDiscussionTitle"]>;
-  setMyAgentSuggestedPrompts(variables: SetMyAgentSuggestedPromptsMutationVariables): Promise<SetMyAgentSuggestedPromptsMutation["setMyAgentSuggestedPrompts"]>;
+  setMyAgentCapabilities(variables: SetMyAgentCapabilitiesMutationVariables): Promise<SetMyAgentCapabilitiesMutation["setMyAgentCapabilities"]>;
   setServiceAuthorizationCredentials(variables: SetServiceAuthorizationCredentialsMutationVariables): Promise<SetServiceAuthorizationCredentialsMutation["setServiceAuthorizationCredentials"]>;
+  setSidekickMcpServerCredentials(variables: SetSidekickMcpServerCredentialsMutationVariables): Promise<SetSidekickMcpServerCredentialsMutation["setSidekickMcpServerCredentials"]>;
   setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]>;
+  setThreadAgentWorking(variables: SetThreadAgentWorkingMutationVariables): Promise<SetThreadAgentWorkingMutation["setThreadAgentWorking"]>;
   setupAccountFieldSchemaMapping(variables: SetupAccountFieldSchemaMappingMutationVariables): Promise<SetupAccountFieldSchemaMappingMutation["setupAccountFieldSchemaMapping"]>;
   /** @deprecated Use setupAccountFieldSchemaMapping instead */
   setupTenantFieldSchemaMapping(variables: SetupTenantFieldSchemaMappingMutationVariables): Promise<SetupTenantFieldSchemaMappingMutation["setupTenantFieldSchemaMapping"]>;
   shareThreadToUserInSlack(variables: ShareThreadToUserInSlackMutationVariables): Promise<ShareThreadToUserInSlackMutation["shareThreadToUserInSlack"]>;
   snoozeThread(variables: SnoozeThreadMutationVariables): Promise<SnoozeThreadMutation["snoozeThread"]>;
+  startDiscussionReply(variables: StartDiscussionReplyMutationVariables): Promise<StartDiscussionReplyMutation["startDiscussionReply"]>;
+  startIntegrationAuthorization(variables: StartIntegrationAuthorizationMutationVariables): Promise<StartIntegrationAuthorizationMutation["startIntegrationAuthorization"]>;
   startServiceAuthorization(variables: StartServiceAuthorizationMutationVariables): Promise<StartServiceAuthorizationMutation["startServiceAuthorization"]>;
   stopAgentSessionTurn(variables: StopAgentSessionTurnMutationVariables): Promise<StopAgentSessionTurnMutation["stopAgentSessionTurn"]>;
   stopDiscussionTurn(variables: StopDiscussionTurnMutationVariables): Promise<StopDiscussionTurnMutation["stopDiscussionTurn"]>;
@@ -15713,6 +15874,7 @@ export class PlainSdk {
       return new MSTeamsChannelMembersModel(_client, response.getMSTeamsMembersForChannel);
     },
 
+    /** @deprecated Use githubUserAuthorization instead. */
     async githubUserAuthIntegration(): Promise<GithubUserAuthIntegrationModel> {
       const response = await _client.request<GithubUserAuthIntegrationQuery, Record<string, never>>(
         GithubUserAuthIntegrationDocument
@@ -15721,6 +15883,16 @@ export class PlainSdk {
         throw new Error("githubUserAuthIntegration not found");
       }
       return new GithubUserAuthIntegrationModel(_client, response.githubUserAuthIntegration);
+    },
+
+    async githubUserAuthorization(): Promise<GithubUserAuthorizationModel> {
+      const response = await _client.request<GithubUserAuthorizationQuery, Record<string, never>>(
+        GithubUserAuthorizationDocument
+      );
+      if (!response.githubUserAuthorization) {
+        throw new Error("githubUserAuthorization not found");
+      }
+      return new GithubUserAuthorizationModel(_client, response.githubUserAuthorization);
     },
 
     async helpCenter(variables: HelpCenterQueryVariables): Promise<HelpCenterModel> {
@@ -17708,6 +17880,13 @@ export class PlainSdk {
       return response.answerSidekickQuestion;
     },
 
+    async appendDiscussionReply(variables: AppendDiscussionReplyMutationVariables): Promise<AppendDiscussionReplyMutation["appendDiscussionReply"]> {
+      const response = await _client.request<AppendDiscussionReplyMutation, AppendDiscussionReplyMutationVariables>(
+        AppendDiscussionReplyDocument, variables
+      );
+      return response.appendDiscussionReply;
+    },
+
     async approveKnowledgeCollectionItem(variables: ApproveKnowledgeCollectionItemMutationVariables): Promise<ApproveKnowledgeCollectionItemMutation["approveKnowledgeCollectionItem"]> {
       const response = await _client.request<ApproveKnowledgeCollectionItemMutation, ApproveKnowledgeCollectionItemMutationVariables>(
         ApproveKnowledgeCollectionItemDocument, variables
@@ -17797,6 +17976,13 @@ export class PlainSdk {
         BulkJoinSlackChannelsDocument, variables
       );
       return response.bulkJoinSlackChannels;
+    },
+
+    async bulkUpdateConnectedMSTeamsChannelIngestionSettings(variables: BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutation["bulkUpdateConnectedMSTeamsChannelIngestionSettings"]> {
+      const response = await _client.request<BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutation, BulkUpdateConnectedMsTeamsChannelIngestionSettingsMutationVariables>(
+        BulkUpdateConnectedMsTeamsChannelIngestionSettingsDocument, variables
+      );
+      return response.bulkUpdateConnectedMSTeamsChannelIngestionSettings;
     },
 
     async bulkUpdateConnectedMSTeamsChannels(variables: BulkUpdateConnectedMsTeamsChannelsMutationVariables): Promise<BulkUpdateConnectedMsTeamsChannelsMutation["bulkUpdateConnectedMSTeamsChannels"]> {
@@ -17916,6 +18102,13 @@ export class PlainSdk {
         ChangeUserStatusDocument, variables
       );
       return response.changeUserStatus;
+    },
+
+    async completeIntegrationAuthorization(variables: CompleteIntegrationAuthorizationMutationVariables): Promise<CompleteIntegrationAuthorizationMutation["completeIntegrationAuthorization"]> {
+      const response = await _client.request<CompleteIntegrationAuthorizationMutation, CompleteIntegrationAuthorizationMutationVariables>(
+        CompleteIntegrationAuthorizationDocument, variables
+      );
+      return response.completeIntegrationAuthorization;
     },
 
     async completeServiceAuthorization(variables: CompleteServiceAuthorizationMutationVariables): Promise<CompleteServiceAuthorizationMutation["completeServiceAuthorization"]> {
@@ -18122,6 +18315,7 @@ export class PlainSdk {
       return response.createEscalationPath;
     },
 
+    /** @deprecated Use startIntegrationAuthorization and completeIntegrationAuthorization for GitHub consent. */
     async createGithubUserAuthIntegration(variables: CreateGithubUserAuthIntegrationMutationVariables): Promise<CreateGithubUserAuthIntegrationMutation["createGithubUserAuthIntegration"]> {
       const response = await _client.request<CreateGithubUserAuthIntegrationMutation, CreateGithubUserAuthIntegrationMutationVariables>(
         CreateGithubUserAuthIntegrationDocument, variables
@@ -18735,6 +18929,7 @@ export class PlainSdk {
       return response.deleteEscalationPath;
     },
 
+    /** @deprecated Use removeGithubUserAuthorization instead. */
     async deleteGithubUserAuthIntegration(): Promise<DeleteGithubUserAuthIntegrationMutation["deleteGithubUserAuthIntegration"]> {
       const response = await _client.request<DeleteGithubUserAuthIntegrationMutation, Record<string, never>>(
         DeleteGithubUserAuthIntegrationDocument
@@ -18761,6 +18956,13 @@ export class PlainSdk {
         DeleteHelpCenterArticleGroupDocument, variables
       );
       return response.deleteHelpCenterArticleGroup;
+    },
+
+    async deleteIndexedDocument(variables: DeleteIndexedDocumentMutationVariables): Promise<DeleteIndexedDocumentMutation["deleteIndexedDocument"]> {
+      const response = await _client.request<DeleteIndexedDocumentMutation, DeleteIndexedDocumentMutationVariables>(
+        DeleteIndexedDocumentDocument, variables
+      );
+      return response.deleteIndexedDocument;
     },
 
     async deleteKnowledgeCollectionItem(variables: DeleteKnowledgeCollectionItemMutationVariables): Promise<DeleteKnowledgeCollectionItemMutation["deleteKnowledgeCollectionItem"]> {
@@ -18819,6 +19021,7 @@ export class PlainSdk {
       return response.deleteMyMSTeamsIntegration;
     },
 
+    /** @deprecated Use removeMyServiceAuthorization instead. */
     async deleteMyServiceAuthorization(variables: DeleteMyServiceAuthorizationMutationVariables): Promise<DeleteMyServiceAuthorizationMutation["deleteMyServiceAuthorization"]> {
       const response = await _client.request<DeleteMyServiceAuthorizationMutation, DeleteMyServiceAuthorizationMutationVariables>(
         DeleteMyServiceAuthorizationDocument, variables
@@ -18861,6 +19064,7 @@ export class PlainSdk {
       return response.deleteSavedThreadsView;
     },
 
+    /** @deprecated Use removeServiceAuthorization instead. */
     async deleteServiceAuthorization(variables: DeleteServiceAuthorizationMutationVariables): Promise<DeleteServiceAuthorizationMutation["deleteServiceAuthorization"]> {
       const response = await _client.request<DeleteServiceAuthorizationMutation, DeleteServiceAuthorizationMutationVariables>(
         DeleteServiceAuthorizationDocument, variables
@@ -18896,6 +19100,7 @@ export class PlainSdk {
       return response.deleteSidekickCustomSkill;
     },
 
+    /** @deprecated Use removeSidekickMcpServer instead. */
     async deleteSidekickMcpServer(variables: DeleteSidekickMcpServerMutationVariables): Promise<DeleteSidekickMcpServerMutation["deleteSidekickMcpServer"]> {
       const response = await _client.request<DeleteSidekickMcpServerMutation, DeleteSidekickMcpServerMutationVariables>(
         DeleteSidekickMcpServerDocument, variables
@@ -19177,6 +19382,13 @@ export class PlainSdk {
         ExportWorkflowTemplateDocument, variables
       );
       return response.exportWorkflowTemplate;
+    },
+
+    async finishDiscussionReply(variables: FinishDiscussionReplyMutationVariables): Promise<FinishDiscussionReplyMutation["finishDiscussionReply"]> {
+      const response = await _client.request<FinishDiscussionReplyMutation, FinishDiscussionReplyMutationVariables>(
+        FinishDiscussionReplyDocument, variables
+      );
+      return response.finishDiscussionReply;
     },
 
     async forkThread(variables: ForkThreadMutationVariables): Promise<ForkThreadMutation["forkThread"]> {
@@ -19484,6 +19696,13 @@ export class PlainSdk {
       return response.removeCustomerFromTenants;
     },
 
+    async removeGithubUserAuthorization(): Promise<RemoveGithubUserAuthorizationMutation["removeGithubUserAuthorization"]> {
+      const response = await _client.request<RemoveGithubUserAuthorizationMutation, Record<string, never>>(
+        RemoveGithubUserAuthorizationDocument
+      );
+      return response.removeGithubUserAuthorization;
+    },
+
     async removeLabels(variables: RemoveLabelsMutationVariables): Promise<RemoveLabelsMutation["removeLabels"]> {
       const response = await _client.request<RemoveLabelsMutation, RemoveLabelsMutationVariables>(
         RemoveLabelsDocument, variables
@@ -19503,6 +19722,27 @@ export class PlainSdk {
         RemoveMembersFromTierDocument, variables
       );
       return response.removeMembersFromTier;
+    },
+
+    async removeMyServiceAuthorization(variables: RemoveMyServiceAuthorizationMutationVariables): Promise<RemoveMyServiceAuthorizationMutation["removeMyServiceAuthorization"]> {
+      const response = await _client.request<RemoveMyServiceAuthorizationMutation, RemoveMyServiceAuthorizationMutationVariables>(
+        RemoveMyServiceAuthorizationDocument, variables
+      );
+      return response.removeMyServiceAuthorization;
+    },
+
+    async removeServiceAuthorization(variables: RemoveServiceAuthorizationMutationVariables): Promise<RemoveServiceAuthorizationMutation["removeServiceAuthorization"]> {
+      const response = await _client.request<RemoveServiceAuthorizationMutation, RemoveServiceAuthorizationMutationVariables>(
+        RemoveServiceAuthorizationDocument, variables
+      );
+      return response.removeServiceAuthorization;
+    },
+
+    async removeSidekickMcpServer(variables: RemoveSidekickMcpServerMutationVariables): Promise<RemoveSidekickMcpServerMutation["removeSidekickMcpServer"]> {
+      const response = await _client.request<RemoveSidekickMcpServerMutation, RemoveSidekickMcpServerMutationVariables>(
+        RemoveSidekickMcpServerDocument, variables
+      );
+      return response.removeSidekickMcpServer;
     },
 
     /** @deprecated Use removeAccountFieldSchemaMapping instead */
@@ -19773,11 +20013,11 @@ export class PlainSdk {
       return response.setDiscussionTitle;
     },
 
-    async setMyAgentSuggestedPrompts(variables: SetMyAgentSuggestedPromptsMutationVariables): Promise<SetMyAgentSuggestedPromptsMutation["setMyAgentSuggestedPrompts"]> {
-      const response = await _client.request<SetMyAgentSuggestedPromptsMutation, SetMyAgentSuggestedPromptsMutationVariables>(
-        SetMyAgentSuggestedPromptsDocument, variables
+    async setMyAgentCapabilities(variables: SetMyAgentCapabilitiesMutationVariables): Promise<SetMyAgentCapabilitiesMutation["setMyAgentCapabilities"]> {
+      const response = await _client.request<SetMyAgentCapabilitiesMutation, SetMyAgentCapabilitiesMutationVariables>(
+        SetMyAgentCapabilitiesDocument, variables
       );
-      return response.setMyAgentSuggestedPrompts;
+      return response.setMyAgentCapabilities;
     },
 
     async setServiceAuthorizationCredentials(variables: SetServiceAuthorizationCredentialsMutationVariables): Promise<SetServiceAuthorizationCredentialsMutation["setServiceAuthorizationCredentials"]> {
@@ -19787,11 +20027,25 @@ export class PlainSdk {
       return response.setServiceAuthorizationCredentials;
     },
 
+    async setSidekickMcpServerCredentials(variables: SetSidekickMcpServerCredentialsMutationVariables): Promise<SetSidekickMcpServerCredentialsMutation["setSidekickMcpServerCredentials"]> {
+      const response = await _client.request<SetSidekickMcpServerCredentialsMutation, SetSidekickMcpServerCredentialsMutationVariables>(
+        SetSidekickMcpServerCredentialsDocument, variables
+      );
+      return response.setSidekickMcpServerCredentials;
+    },
+
     async setSlackAutoJoinRules(variables: SetSlackAutoJoinRulesMutationVariables): Promise<SetSlackAutoJoinRulesMutation["setSlackAutoJoinRules"]> {
       const response = await _client.request<SetSlackAutoJoinRulesMutation, SetSlackAutoJoinRulesMutationVariables>(
         SetSlackAutoJoinRulesDocument, variables
       );
       return response.setSlackAutoJoinRules;
+    },
+
+    async setThreadAgentWorking(variables: SetThreadAgentWorkingMutationVariables): Promise<SetThreadAgentWorkingMutation["setThreadAgentWorking"]> {
+      const response = await _client.request<SetThreadAgentWorkingMutation, SetThreadAgentWorkingMutationVariables>(
+        SetThreadAgentWorkingDocument, variables
+      );
+      return response.setThreadAgentWorking;
     },
 
     async setupAccountFieldSchemaMapping(variables: SetupAccountFieldSchemaMappingMutationVariables): Promise<SetupAccountFieldSchemaMappingMutation["setupAccountFieldSchemaMapping"]> {
@@ -19821,6 +20075,20 @@ export class PlainSdk {
         SnoozeThreadDocument, variables
       );
       return response.snoozeThread;
+    },
+
+    async startDiscussionReply(variables: StartDiscussionReplyMutationVariables): Promise<StartDiscussionReplyMutation["startDiscussionReply"]> {
+      const response = await _client.request<StartDiscussionReplyMutation, StartDiscussionReplyMutationVariables>(
+        StartDiscussionReplyDocument, variables
+      );
+      return response.startDiscussionReply;
+    },
+
+    async startIntegrationAuthorization(variables: StartIntegrationAuthorizationMutationVariables): Promise<StartIntegrationAuthorizationMutation["startIntegrationAuthorization"]> {
+      const response = await _client.request<StartIntegrationAuthorizationMutation, StartIntegrationAuthorizationMutationVariables>(
+        StartIntegrationAuthorizationDocument, variables
+      );
+      return response.startIntegrationAuthorization;
     },
 
     async startServiceAuthorization(variables: StartServiceAuthorizationMutationVariables): Promise<StartServiceAuthorizationMutation["startServiceAuthorization"]> {

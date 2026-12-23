@@ -959,6 +959,34 @@ input AgentSuggestedPromptInput {
   prompt: String!
 }
 
+input AgentCapabilitiesSuggestedPromptInput {
+  """
+  The message sent as the person when they choose the prompt, up to 500 characters.
+  """
+  prompt: String!
+
+  """
+  Button label, up to 50 characters. Required when prompt is longer than 50 characters; otherwise defaults to prompt when omitted.
+  """
+  label: String
+}
+
+type AgentSkill {
+  """URL-safe slug used in the Sidekick composer as /name."""
+  name: String!
+
+  """Short help text shown in the / autocomplete menu when present."""
+  description: String
+}
+
+input AgentSkillInput {
+  """URL-safe slug, up to 255 characters and unique within this list."""
+  name: String!
+
+  """Menu description, up to 400 characters."""
+  description: String
+}
+
 type ThreadDiscussion {
   id: ID!
 
@@ -1317,12 +1345,28 @@ type ThreadDiscussionMessageEntryPayload {
   isFinal: Boolean!
 
   """
+  Lifecycle of a connected agent's streamed reply. Null for other messages.
+  """
+  streamStatus: DiscussionReplyStreamStatus
+
+  """
   Slack Block Kit blocks (https://api.slack.com/block-kit) sent with this
   message, if any. JSON-encoded array of blocks. Null when the message was
   sent as plain markdown. The Plain UI renders a placeholder + a link to the
   Slack message instead of rendering the blocks natively.
   """
   slackBlocks: String
+
+  """
+  The draft replies to the customer an agent sent with this message, if any.
+  """
+  suggestedReplies: [String!]
+}
+
+enum DiscussionReplyStreamStatus {
+  STREAMING
+  FINISHED
+  INCOMPLETE
 }
 
 """PENDING while in flight, then SUCCESS or ERROR (final)."""
@@ -2127,6 +2171,7 @@ type WorkflowStep {
   Examples: `{"version":1,"type":"apply_labels","labelTypeIds":["lt_..."]}`, `{"version":1,"type":"else_if","conditions":[...]}`.
   `apply_labels` and `set_priority` also accept an AI-triage mode (`{"version":1,"type":"apply_labels","aiTriage":true}` / `{"version":1,"type":"set_priority","aiTriage":true}`) where the AI picks the labels (from label types not excluded from AI) or the priority instead of a fixed value.
   Payloads embed workspace-specific IDs (label type IDs, user IDs, tier IDs, etc.), which are not portable: copying a payload into another workspace references IDs that do not exist there and the step silently applies nothing.
+  A `send_http_request` action's header values are write-only: reads return each one as `__PLAIN_MASKED_SECRET__`, and sending that value back for the same header on the same step keeps the saved value.
   """
   payload: String!
 
@@ -2521,6 +2566,7 @@ type SavedThreadsViewFilterThreadLinkSource {
 
 type ThreadsDisplayOptions {
   hasStatus: Boolean!
+  hasPriority: Boolean!
   hasCustomer: Boolean!
   hasCompany: Boolean! @deprecated(reason: "Use hasAccounts instead")
   hasPreviewText: Boolean!
@@ -5050,7 +5096,21 @@ enum EmailSendStatus {
   FAILED
 }
 
+enum MessageContentFormat {
+  UNKNOWN
+  TEXT
+  MARKDOWN
+  HTML
+}
+
 type EmailEntry {
+  """
+  Sanitized HTML for the latest message with inline attachment references and no quoted replies.
+  """
+  htmlContent: String
+
+  """Original body format, or UNKNOWN if it was not recorded."""
+  contentFormat: MessageContentFormat
   emailId: ID!
   to: EmailParticipant!
   from: EmailParticipant!
@@ -5556,9 +5616,24 @@ type MachineUser {
   isCustomAgent: Boolean!
 
   """
+  Whether the current viewer is allowed to use this agent under its usage restrictions.
+  """
+  isAvailableToViewer: Boolean!
+
+  """
+  The users, roles and custom roles allowed to use this custom agent. Null when unrestricted. Requires machineUser:edit.
+  """
+  usageAllowList: AgentUsageAllowList
+
+  """
   Starter prompts the connected agent set for new discussions, in display order.
   """
   suggestedPrompts: [AgentSuggestedPrompt!]!
+
+  """
+  Skills the connected agent exposes for / autocomplete in Sidekick, in display order.
+  """
+  skills: [AgentSkill!]!
 
   """
   False when custom-agent pricing is on for the workspace and this machine user is neither a custom agent nor the Customer Agent. Such a machine user cannot be assigned to a thread. True means the agent rule does not refuse this machine user; other gates, such as credits, can still refuse an assignment.
@@ -5592,6 +5667,15 @@ type MachineUserEdge {
 type MachineUserConnection {
   edges: [MachineUserEdge!]!
   pageInfo: PageInfo!
+}
+
+"""
+The workspace users, roles and custom roles allowed to use a custom agent.
+"""
+type AgentUsageAllowList {
+  userIds: [ID!]!
+  roleIds: [ID!]!
+  customRoleIds: [ID!]!
 }
 
 """Identifies a connected agent template."""
@@ -6494,6 +6578,11 @@ type WorkspaceDiscordIntegration {
   The Discord incoming webhook URL used to post messages to the target channel.
   """
   webhookUrl: String!
+
+  """
+  When Discord first rejected the webhook URL or reported that the webhook no longer exists, or null while it works. Notifications to a broken webhook are dropped; create a new integration with a working webhook URL to fix it.
+  """
+  webhookBrokenAt: DateTime
   createdAt: DateTime!
   createdBy: InternalActor!
   updatedAt: DateTime!
@@ -6584,6 +6673,17 @@ type WorkspaceLinearInstallationInfo {
 }
 
 type GithubUserAuthIntegration {
+  id: ID!
+
+  """The GitHub username (login) of the connected GitHub account."""
+  githubUsername: String!
+  createdAt: DateTime!
+  createdBy: InternalActor!
+  updatedAt: DateTime!
+  updatedBy: InternalActor!
+}
+
+type GithubUserAuthorization {
   id: ID!
 
   """The GitHub username (login) of the connected GitHub account."""
@@ -7140,7 +7240,12 @@ type Query {
   workspaceLinearInstallationInfo(redirectUrl: String!): WorkspaceLinearInstallationInfo!
 
   """The current user's GitHub auth integration, or null."""
-  githubUserAuthIntegration: GithubUserAuthIntegration
+  githubUserAuthIntegration: GithubUserAuthIntegration @deprecated(reason: "Use githubUserAuthorization instead.")
+
+  """
+  The signed-in user's GitHub authorization for creating issues, or null if disconnected.
+  """
+  githubUserAuthorization: GithubUserAuthorization
 
   """
   Returns the workspace's Cursor integration, or null if none has been configured.
@@ -8247,11 +8352,13 @@ type Query {
   sidekickToolArgOptions(source: SidekickToolArgOptionSource!, parent: ID, query: String, first: Int, after: String): SidekickToolArgOptionsPage!
 
   """
-  All AI-generated clusters of similar threads, largest first. `variant` picks the clustering run; omit it for the default. Beta: may change without notice.
+  Up to 20 visible AI-generated clusters of similar threads, largest first. `variant` picks the clustering run; omit it for the default. Requires the `thread:read` permission. Beta: may change without notice.
   """
   threadClusters(variant: String): [ThreadCluster!]!
 
-  """A thread cluster by ID, or null. Beta: may change without notice."""
+  """
+  A thread cluster by ID, or null if the cluster is missing or not visible to you. Requires the `thread:read` permission. Beta: may change without notice.
+  """
   threadCluster(id: ID!): ThreadCluster
 
   """
@@ -8284,7 +8391,13 @@ type Query {
   Lists the workspace's knowledge sources, one kind per request. Without a filter, returns sitemaps and URLs only. Pass `type: HELP_CENTER` or `type: COLLECTION` for those kinds.
   """
   knowledgeSources(first: Int, after: String, last: Int, before: String, filters: KnowledgeSourcesFilter): KnowledgeSourceConnection!
+
+  """
+  Lists the workspace's knowledge items, the articles in its knowledge collection.
+  """
   knowledgeCollectionItems(first: Int, after: String, last: Int, before: String, filters: KnowledgeCollectionItemsFilter, sortBy: KnowledgeCollectionItemsSort): KnowledgeCollectionItemConnection!
+
+  """A knowledge item by ID, or null."""
   knowledgeCollectionItem(knowledgeCollectionItemId: ID!): KnowledgeCollectionItem
 
   """
@@ -8756,7 +8869,7 @@ type ThreadCluster {
   updatedBy: Actor!
 
   """
-  The threads that belong to this cluster, each annotated with their semantic distance from the cluster centroid.
+  The threads in this cluster that you can read, each annotated with its semantic distance from the cluster centroid.
   """
   threads: [MinimalThreadWithDistance!]!
 }
@@ -10805,6 +10918,11 @@ type WorkflowTemplate {
   tags: [String!]!
 
   """
+  The teams the template is for, e.g. `Support`. Empty when it isn't aimed at a particular team.
+  """
+  teams: [String!]!
+
+  """
   Whether the gallery should highlight this template. Editorial, so it carries no meaning to the workflow engine.
   """
   isFeatured: Boolean!
@@ -10865,6 +10983,11 @@ type WorkflowTemplateGalleryItem {
   title: String!
   content: [WorkflowTemplateContentBlock!]!
   tags: [String!]!
+
+  """
+  The teams the template is for, e.g. `Support`. Empty when it isn't aimed at a particular team.
+  """
+  teams: [String!]!
 
   """
   Whether the gallery should highlight this template. Editorial, so it carries no meaning to the workflow engine.
@@ -14031,6 +14154,7 @@ type UpdateNoteOutput {
 
 input ThreadsDisplayOptionsInput {
   hasStatus: Boolean!
+  hasPriority: Boolean
   hasCustomer: Boolean!
   hasCompany: Boolean @deprecated(reason: "Use hasAccounts instead")
   hasPreviewText: Boolean!
@@ -15213,6 +15337,11 @@ input SendNewEmailInput {
   subject: String!
   textContent: String!
   markdownContent: String
+
+  """
+  The email body as HTML, either a fragment or a whole document. Plain sanitizes it before sending, so use inline styles: scripts, event handlers, forms and everything in `<head>`, including `<style>` blocks, are removed. Images must use `http:`, `https:`, or `cid:<attachmentId>@plain.com` for an attachment listed in `attachmentIds`, which is then sent inline. `textContent` is still required and is sent as the plain-text version. Cannot be combined with `markdownContent`. At most 80,000 bytes.
+  """
+  htmlContent: String
   attachmentIds: [ID!]
   additionalRecipients: [EmailParticipantInput!]
   hiddenRecipients: [EmailParticipantInput!]
@@ -15241,6 +15370,11 @@ input ReplyToEmailInput {
   subject: String
   textContent: String!
   markdownContent: String
+
+  """
+  The email body as HTML, either a fragment or a whole document. Plain sanitizes it before sending, so use inline styles: scripts, event handlers, forms and everything in `<head>`, including `<style>` blocks, are removed. Images must use `http:`, `https:`, or `cid:<attachmentId>@plain.com` for an attachment listed in `attachmentIds`, which is then sent inline. `textContent` is still required and is sent as the plain-text version. Cannot be combined with `markdownContent`. At most 80,000 bytes.
+  """
+  htmlContent: String
   attachmentIds: [ID!]
   additionalRecipients: [EmailParticipantInput!]
   hiddenRecipients: [EmailParticipantInput!]
@@ -15263,6 +15397,8 @@ enum EmailCategory {
 }
 
 type Email {
+  """Original body format, or UNKNOWN if it was not recorded."""
+  contentFormat: MessageContentFormat
   id: ID!
   thread: Thread
   customer: Customer!
@@ -15640,14 +15776,19 @@ type DeleteMachineUserOutput {
   error: MutationError
 }
 
-input SetMyAgentSuggestedPromptsInput {
+input SetMyAgentCapabilitiesInput {
   """
-  The full replacement list, up to four ordered prompts. Pass an empty list to clear it.
+  Replaces the agent's skills when set. Omit to leave unchanged; pass an empty list to clear.
   """
-  prompts: [AgentSuggestedPromptInput!]!
+  skills: [AgentSkillInput!]
+
+  """
+  Replaces the agent's starter prompts when set. Omit to leave unchanged; pass an empty list to clear.
+  """
+  suggestedPrompts: [AgentCapabilitiesSuggestedPromptInput!]
 }
 
-type SetMyAgentSuggestedPromptsOutput {
+type SetMyAgentCapabilitiesOutput {
   machineUser: MachineUser
   error: MutationError
 }
@@ -15666,6 +15807,22 @@ input UpdateMachineUserInput {
   """
   isCustomAgent: BooleanInput
   avatar: WorkspaceFileInput
+
+  """
+  Replaces a custom agent's starter prompts with up to four ordered prompts. Pass an empty list to clear them; omit or pass null to leave them unchanged. Any caller with `machineUser:edit` on this machine user can set them; a machine user that isn't a custom agent gets `action_not_allowed`.
+  """
+  suggestedPrompts: [AgentSuggestedPromptInput!]
+
+  """
+  Replaces who may use this custom agent. Omit to leave the list unchanged. Pass null to let everyone use it. An empty list denies everyone. Any caller with `machineUser:edit` on this machine user can set it; a machine user that isn't a custom agent gets `action_not_allowed`.
+  """
+  usageAllowList: AgentUsageAllowListInput
+}
+
+input AgentUsageAllowListInput {
+  userIds: [ID!]!
+  roleIds: [ID!]!
+  customRoleIds: [ID!]!
 }
 
 type UpdateMachineUserOutput {
@@ -16418,7 +16575,7 @@ type Mutation {
   deleteUser(input: DeleteUserInput!): DeleteUserOutput!
 
   """
-  Assigns a role to a user in the workspace. Supply exactly one of `roleKey` (for built-in roles) or `customRoleId` (for custom roles) — not both. You can also set `usingBillingRotaSeat` to control whether the user occupies a billable seat on the billing rota. Requires the `roles:assign` permission.
+  Replaces a user's current role. Supply either `roleKey` for a built-in role or `customRoleId` for a custom role. Requires `roles:assign` and `billingSeat:read`. Assigning a custom role also requires `roles:read`. Giving or removing Admin requires `roleAdmin:assign`, and giving or removing Owner requires `roleOwner:assign`. Set `usingBillingRotaSeat` to change whether the user occupies a seat on the billing rota.
   """
   assignRolesToUser(input: AssignRolesToUserInput!): AssignRolesToUserOutput!
 
@@ -16428,12 +16585,12 @@ type Mutation {
   assignRoleToUsers(input: AssignRoleToUsersInput!): AssignRoleToUsersOutput!
 
   """
-  Creates a new custom role in the workspace. Custom roles inherit the Support permissions by default; set `permissionsPreset` to `VIEWER` to inherit the Viewer role. By default, a custom role uses a member seat if it allows any permission the Viewer role lacks, and a viewer seat otherwise. Thread visibility can be further limited using `upsertRoleScopes`. Requires the `roles:create` permission and the `custom_roles` billing entitlement.
+  Creates a custom role. Passing only `name` gives the role Support permissions and a member seat. Set `permissionsPreset` to `VIEWER` to inherit Viewer permissions. To start without a base role, omit `permissionsPreset` and supply `permissionStatements`, `isAssignableToThread`, and `isAssignableToTask`. By default, the role uses the least expensive seat its permissions allow. Use `upsertRoleScopes` to limit thread visibility. Requires the `roles:create` permission and the `custom_roles` billing entitlement.
   """
   createCustomRole(input: CreateCustomRoleInput!): CreateCustomRoleOutput!
 
   """
-  Updates the name and/or description of an existing custom role. Only the fields provided in the input are changed. Requires the `roles:edit` permission.
+  Updates only the supplied fields of a custom role. Omit `permissionStatements` to keep the current statements. Supplying a list replaces all statements, and an empty list removes all overrides. Changing permissions preserves the current seat unless you also set `requiresBillableSeat`. Requires the `roles:edit` permission.
   """
   updateCustomRole(input: UpdateCustomRoleInput!): UpdateCustomRoleOutput!
 
@@ -16443,7 +16600,7 @@ type Mutation {
   updateRolePriorityOrder(input: UpdateRolePriorityOrderInput!): UpdateRolePriorityOrderOutput!
 
   """
-  Permanently deletes a custom role by its ID. Returns the ID of the deleted role on success. Fails with `action_not_allowed` while any user still holds the role: move them to another role or remove them from the workspace first. Requires the `roles:edit` permission.
+  Permanently deletes a custom role and returns its ID. If the role still has members, the mutation returns `action_not_allowed`. Move them to another role or remove them from the workspace first. Requires the `roles:delete` permission.
   """
   deleteCustomRole(input: DeleteCustomRoleInput!): DeleteCustomRoleOutput!
 
@@ -16538,7 +16695,7 @@ type Mutation {
   deleteThreadLink(input: DeleteThreadLinkInput!): DeleteThreadLinkOutput!
 
   """
-  Add an internal note to a thread, visible only to your team. Requires the `note:create` permission.
+  Add an internal note to a thread, visible only to your team. Always provide `threadId` (`th_…`) and the thread's `customerId` (`c_…`). For a ref like `T-1234`, call `threadByRef` first to get both IDs. Requires the `note:create` permission.
   """
   createNote(input: CreateNoteInput!): CreateNoteOutput!
 
@@ -16854,8 +17011,9 @@ type Mutation {
   createWorkflowShareLink(input: CreateWorkflowShareLinkInput!): CreateWorkflowShareLinkOutput!
 
   """
-  Build the files for publishing a workflow as a template; writes nothing. Requires the
-  `workflowRule:create` permission.
+  Returns the workflow as JSON template files with Plain IDs replaced. HTTP request URLs and
+  bodies are included as-is; header values read as `__PLAIN_MASKED_SECRET__`, which installs
+  reject, so replace them before publishing. Writes nothing. Requires `workflowRule:create`.
   """
   exportWorkflowTemplate(input: ExportWorkflowTemplateInput!): ExportWorkflowTemplateOutput!
 
@@ -16946,6 +17104,7 @@ type Mutation {
   """
   Send a chat message on behalf of a customer into an existing CHAT-channel thread. Use this in a
   headless portal integration to forward messages written by the customer in your own UI into Plain.
+  The sender must be the thread's customer or belong to the thread's account.
   Unlike `sendChat`, `threadId` is required and the caller must be authenticated as a machine user.
   An optional `timestamp` (ISO 8601, must be in the past) allows backdating messages when backfilling.
   Requires the `chat:create` permission and the headless-portal billing entitlement.
@@ -17028,6 +17187,11 @@ type Mutation {
   Updates many connected Microsoft Teams channels in one request. Failures are reported per item. Requires the `connectedMSTeamsChannel:edit` permission.
   """
   bulkUpdateConnectedMSTeamsChannels(input: BulkUpdateConnectedMSTeamsChannelsInput!): BulkUpdateConnectedMSTeamsChannelsOutput!
+
+  """
+  Sets how connected Microsoft Teams channels create threads, or restores their workspace defaults. Requires `setting/workspace:edit` and `setting/workspace:read`.
+  """
+  bulkUpdateConnectedMSTeamsChannelIngestionSettings(input: BulkUpdateConnectedMSTeamsChannelIngestionSettingsInput!): BulkUpdateConnectedMSTeamsChannelIngestionSettingsOutput!
 
   """Changes a connected Slack channel's type or enabled state."""
   updateConnectedSlackChannel(input: UpdateConnectedSlackChannelInput!): UpdateConnectedSlackChannelOutput!
@@ -17160,14 +17324,14 @@ type Mutation {
   deleteMachineUser(input: DeleteMachineUserInput!): DeleteMachineUserOutput!
 
   """
-  Updates a machine user. Set at least one of `fullName`, `publicName`, `description`, `isCustomAgent` or `avatar`. Requires the `machineUser:edit` permission.
+  Updates a machine user. Set at least one of `fullName`, `publicName`, `description`, `isCustomAgent`, `avatar`, `suggestedPrompts` or `usageAllowList`. Requires the `machineUser:edit` permission.
   """
   updateMachineUser(input: UpdateMachineUserInput!): UpdateMachineUserOutput!
 
   """
-  Replace the calling connected agent's starter prompts for new discussions. Requires the `machineUser:edit` permission on that agent.
+  Replace the calling connected agent's skills and/or starter prompts. Omit a list to leave it unchanged; pass an empty list to clear it. Requires the `machineUser:edit` permission on that agent.
   """
-  setMyAgentSuggestedPrompts(input: SetMyAgentSuggestedPromptsInput!): SetMyAgentSuggestedPromptsOutput!
+  setMyAgentCapabilities(input: SetMyAgentCapabilitiesInput!): SetMyAgentCapabilitiesOutput!
 
   """
   Create an API key for a machine user. The plaintext secret is returned only once in `apiKeySecret` and cannot be retrieved again — store it immediately. You can only grant permissions that you yourself hold; attempting to escalate privileges returns an error. Requires the `apiKey:create` permission.
@@ -17341,12 +17505,17 @@ type Mutation {
   """
   Connects the currently authenticated user's Plain account to their GitHub account using a Nango OAuth session. Requires the 'githubUserAuthIntegration:create' permission.
   """
-  createGithubUserAuthIntegration(input: CreateGithubUserAuthIntegrationInput!): CreateGithubUserAuthIntegrationOutput!
+  createGithubUserAuthIntegration(input: CreateGithubUserAuthIntegrationInput!): CreateGithubUserAuthIntegrationOutput! @deprecated(reason: "Use startIntegrationAuthorization and completeIntegrationAuthorization for GitHub consent.")
 
   """
   Disconnects the currently authenticated user's GitHub integration, removing their stored credentials. Requires the 'githubUserAuthIntegration:delete' permission.
   """
-  deleteGithubUserAuthIntegration: DeleteGithubUserAuthIntegrationOutput!
+  deleteGithubUserAuthIntegration: DeleteGithubUserAuthIntegrationOutput! @deprecated(reason: "Use removeGithubUserAuthorization instead.")
+
+  """
+  Disconnect the signed-in user’s GitHub account and remove their stored credentials.
+  """
+  removeGithubUserAuthorization: RemoveGithubUserAuthorizationOutput!
 
   """
   Creates a Cursor integration for the workspace using the provided API token. Only one integration can be active at a time; call `deleteWorkspaceCursorIntegration` before creating a new one. Requires the `workspaceCursorIntegration:create` permission.
@@ -17518,7 +17687,7 @@ type Mutation {
   removeAdditionalAssignees(input: RemoveAdditionalAssigneesInput!): RemoveAdditionalAssigneesOutput!
 
   """
-  Snoozes a thread for `durationSeconds`, or until the customer replies (`statusDetail: WAITING_FOR_CUSTOMER`). New activity or the timer unsnoozes it.
+  Snoozes a thread for `durationSeconds`, or until the customer replies (`statusDetail: WAITING_FOR_CUSTOMER`). New activity or the timer unsnoozes it. Send `durationSeconds` only with the default `statusDetail: WAITING_FOR_DURATION`, where it's required; omit it for `WAITING_FOR_CUSTOMER` and `WAITING_INDEFINITELY`.
   """
   snoozeThread(input: SnoozeThreadInput!): SnoozeThreadOutput!
 
@@ -17582,6 +17751,11 @@ type Mutation {
   Sets a thread's AI agent status: IN_PROGRESS when an agent takes over, HANDED_OFF to a human, HANDLED when resolved.
   """
   updateThreadAgentStatus(input: UpdateThreadAgentStatusInput!): UpdateThreadAgentStatusOutput!
+
+  """
+  Shows the customer a working indicator in the chat widget, saying the AI agent assigned to their thread is working on it, with an optional status line. It lasts 60 seconds, so call it again within that time to keep it showing. Only an AI agent (a machine user) can call it, and only the one that is the thread's primary assignee can set it: for any other agent, or once the agent has handed off or handled the thread, it does nothing and returns no error. Requires the `thread:setAgentStatus` permission.
+  """
+  setThreadAgentWorking(input: SetThreadAgentWorkingInput!): SetThreadAgentWorkingOutput!
 
   """
   Accepts or rejects an AI-suggested action from a thread's catchup summary. Requires the `generatedReply:edit` permission.
@@ -17649,6 +17823,21 @@ type Mutation {
   sendDiscussionMessage(input: SendDiscussionMessageInput!): SendDiscussionMessageOutput!
 
   """
+  Starts a reply stream for a prompt in an open in-app discussion. Only the bound connected agent may call this.
+  """
+  startDiscussionReply(input: StartDiscussionReplyInput!): StartDiscussionReplyOutput!
+
+  """
+  Appends markdown to a connected agent's reply stream. Wait for each append to succeed before sending the next.
+  """
+  appendDiscussionReply(input: AppendDiscussionReplyInput!): AppendDiscussionReplyOutput!
+
+  """
+  Finishes a connected agent's reply stream and publishes its final message.
+  """
+  finishDiscussionReply(input: FinishDiscussionReplyInput!): FinishDiscussionReplyOutput!
+
+  """
   Report what an agent the workspace built is doing on a discussion. Only that agent may call this:
   Plain runs no session for it, so without a report the discussion looks permanently idle. Plain
   sets agentStatus itself for Sidekick Agent discussions, which this mutation rejects.
@@ -17692,9 +17881,9 @@ type Mutation {
   """
   Stop the in-flight turn of an in-app discussion answered by an agent the workspace built. Plain
   runs nothing for that agent, so it records the stop and emits discussion.turn_stop_requested for
-  the agent to act on. It also sets the discussion's agentStatus to IDLE, unless an approval or
-  question is still waiting on a person. Sidekick Agent turns are stopped with stopAgentSessionTurn
-  instead.
+  the agent to act on. It dismisses an open question and sets the discussion's agentStatus to IDLE
+  unless an approval is still waiting on a person. Sidekick Agent turns are stopped with
+  stopAgentSessionTurn instead.
   """
   stopDiscussionTurn(input: StopDiscussionTurnInput!): StopDiscussionTurnOutput!
 
@@ -17933,6 +18122,16 @@ type Mutation {
   deleteCompany(input: DeleteCompanyInput!): DeleteCompanyOutput! @deprecated(reason: "Use deleteAccount instead")
 
   """
+  Begin interactive consent in the current workspace. Open the returned URL in the initiating browser.
+  """
+  startIntegrationAuthorization(input: StartIntegrationAuthorizationInput!): StartIntegrationAuthorizationOutput!
+
+  """
+  Submit the provider callback once, as the user who started the session.
+  """
+  completeIntegrationAuthorization(input: CompleteIntegrationAuthorizationInput!): CompleteIntegrationAuthorizationOutput!
+
+  """
   Begin the OAuth authorization flow for a third-party service integration. Returns connection details including a serviceAuthorizationId and an HMAC digest that must be passed to the authorization URL to securely link the callback back to this workspace. After the user completes the OAuth flow in the third-party service, call completeServiceAuthorization to finalize the connection.
   """
   startServiceAuthorization(input: StartServiceAuthorizationInput!): StartServiceAuthorizationOutput!
@@ -17950,12 +18149,22 @@ type Mutation {
   """
   Delete a workspace-level service authorization and revoke the associated credentials. Any import job definitions linked to this authorization are also disabled. This operation is permanent; to reconnect the service, start a new authorization flow.
   """
-  deleteServiceAuthorization(input: DeleteServiceAuthorizationInput!): DeleteServiceAuthorizationOutput!
+  deleteServiceAuthorization(input: DeleteServiceAuthorizationInput!): DeleteServiceAuthorizationOutput! @deprecated(reason: "Use removeServiceAuthorization instead.")
+
+  """
+  Remove a workspace authorization, revoke its credentials and disable linked import jobs. Reconnecting requires a new authorization.
+  """
+  removeServiceAuthorization(input: RemoveServiceAuthorizationInput!): RemoveServiceAuthorizationOutput!
 
   """
   Delete the current user's personal service authorization credentials (currently supported for Jira only). This removes the user's personal OAuth token but leaves the workspace-level Jira authorization intact. The primary Jira token cannot be deleted; another user must first become the primary before this user's token can be removed.
   """
-  deleteMyServiceAuthorization(input: DeleteMyServiceAuthorizationInput!): DeleteMyServiceAuthorizationOutput!
+  deleteMyServiceAuthorization(input: DeleteMyServiceAuthorizationInput!): DeleteMyServiceAuthorizationOutput! @deprecated(reason: "Use removeMyServiceAuthorization instead.")
+
+  """
+  Remove the signed-in user's Jira grant while keeping the workspace authorization. The primary user must transfer ownership first.
+  """
+  removeMyServiceAuthorization(input: RemoveMyServiceAuthorizationInput!): RemoveMyServiceAuthorizationOutput!
 
   """
   Updates which GitHub repositories Sidekick Agent has access to and the operating instructions (workspace-level and per-repo) that guide its behavior. Replaces the full repo selection — omitting a repo removes it. Requires the GitHub service authorization to exist first.
@@ -18007,9 +18216,14 @@ type Mutation {
   deleteSidekickCustomSkill(input: DeleteSidekickCustomSkillInput!): DeleteSidekickCustomSkillOutput!
 
   """
-  Register a custom (customer-owned) MCP server for Sidekick Agent and mint a Nango Connect session for in-browser OAuth consent. The server is created in an unreachable state; call completeSidekickMcpServerConnection after consent to discover its tools and mark it connected.
+  Register a custom MCP server. When a Nango session is returned, authorize and call completeSidekickMcpServerConnection. For API-key servers without a session, call setSidekickMcpServerCredentials.
   """
   createSidekickMcpServer(input: CreateSidekickMcpServerInput!): CreateSidekickMcpServerOutput!
+
+  """
+  Connect or rotate an API-key MCP server using the parameter names registered at creation.
+  """
+  setSidekickMcpServerCredentials(input: SetSidekickMcpServerCredentialsInput!): SetSidekickMcpServerCredentialsOutput!
 
   """
   Complete a custom MCP server connection after the admin finishes the in-browser OAuth consent: stores the Nango connection, discovers the server's tools (tools/list), persists the snapshot, and marks the server connected.
@@ -18024,7 +18238,12 @@ type Mutation {
   """
   Delete a custom MCP server and best-effort revoke its Nango connection. Idempotent: deleting an unknown server is a no-op success.
   """
-  deleteSidekickMcpServer(input: DeleteSidekickMcpServerInput!): DeleteSidekickMcpServerOutput!
+  deleteSidekickMcpServer(input: DeleteSidekickMcpServerInput!): DeleteSidekickMcpServerOutput! @deprecated(reason: "Use removeSidekickMcpServer instead.")
+
+  """
+  Permanently remove a custom MCP server and its saved configuration. Removing an unknown server succeeds without changes.
+  """
+  removeSidekickMcpServer(input: RemoveSidekickMcpServerInput!): RemoveSidekickMcpServerOutput!
 
   """
   Re-discover a custom MCP server's tools (tools/list) and reconcile the cached snapshot: newly-appeared tools start in the "ask" (approval-required) state.
@@ -18067,7 +18286,7 @@ type Mutation {
   createImportSync(input: CreateImportSyncInput!): CreateImportSyncOutput!
 
   """
-  Starts a one-off import of threads, customers or both from the workspace's connected Intercom or Freshdesk integration. Only one import can run per integration at a time; calling this while one is running returns an error. The import runs in the background: follow it with `importJobs`. Requires the `import:create` permission.
+  Starts a one-off import of threads, customers or both from the workspace's connected Intercom, Freshdesk, Help Scout, Zendesk or Front integration. Only one import can run per integration at a time; calling this while one is running returns an error. The import runs in the background: follow it with `importJobs`. Requires the `import:create` permission.
   """
   createImportJob(input: CreateImportJobInput!): CreateImportJobOutput!
 
@@ -18287,6 +18506,11 @@ type Mutation {
   createIndexedDocument(input: CreateIndexedDocumentInput!): CreateIndexedDocumentOutput!
 
   """
+  Remove one indexed document from its knowledge source and from Plain AI's index. Idempotent: an unknown or already deleted ID succeeds. A sitemap knowledge source adds the URL back on its next sync if the sitemap still lists it.
+  """
+  deleteIndexedDocument(input: DeleteIndexedDocumentInput!): DeleteIndexedDocumentOutput!
+
+  """
   Record teammate feedback (thumbs up or down, optional comment) on a suggested reply. Requires the `generatedReply:edit` permission.
   """
   updateGeneratedReply(input: UpdateGeneratedReplyInput!): UpdateGeneratedReplyOutput!
@@ -18317,10 +18541,20 @@ type Mutation {
   Re-index a knowledge source now instead of waiting for the weekly re-index. Its status resets to pending and indexing runs asynchronously. Requires Plain AI to be enabled.
   """
   reindexKnowledgeSource(input: ReindexKnowledgeSourceInput!): ReindexKnowledgeSourceOutput!
+
+  """Approve a knowledge item so Plain AI can use it."""
   approveKnowledgeCollectionItem(input: ApproveKnowledgeCollectionItemInput!): ApproveKnowledgeCollectionItemOutput!
+
+  """Reject a knowledge item so Plain AI does not use it."""
   rejectKnowledgeCollectionItem(input: RejectKnowledgeCollectionItemInput!): RejectKnowledgeCollectionItemOutput!
+
+  """Create a knowledge item in the workspace's knowledge collection."""
   createKnowledgeCollectionItem(input: CreateKnowledgeCollectionItemInput!): CreateKnowledgeCollectionItemOutput!
+
+  """Update a knowledge item's title, content or review status."""
   updateKnowledgeCollectionItem(input: UpdateKnowledgeCollectionItemInput!): UpdateKnowledgeCollectionItemOutput!
+
+  """Delete a knowledge item."""
   deleteKnowledgeCollectionItem(input: DeleteKnowledgeCollectionItemInput!): DeleteKnowledgeCollectionItemOutput!
 
   """
@@ -18543,7 +18777,7 @@ type Mutation {
   importAccounts(input: ImportAccountsInput!): ImportAccountsOutput!
 
   """
-  Upsert up to 25 customers from an external system using their externalId for idempotency. Each customer can include an optional list of tenants to associate with. Returns an ImportResult with added, updated, and skipped counts.
+  Import up to 25 customers from an external system. If customers in one call share an externalId, only the last one is imported, even if their email addresses differ. The others are ignored and not counted. Customers are matched by email address. A customer whose email already exists in Plain is skipped and not updated, and a customer without a valid email is skipped. The externalId is only set when a new customer is created. Each customer includes a list of tenants (can be empty). Tenants are created or updated by their externalId before customers are matched, so they are written even when their customer is skipped. Each customer with a valid email is then associated with its tenants, including one that already exists and was skipped, unless another request creates a customer with the same email at the same time. Returns an ImportResult with added, updated, and skipped counts.
   """
   importCustomers(input: ImportCustomersInput!): ImportCustomersOutput!
 }
@@ -19030,6 +19264,14 @@ type CreateIndexedDocumentOutput {
   indexedDocument: IndexedDocument
 }
 
+input DeleteIndexedDocumentInput {
+  indexedDocumentId: ID!
+}
+
+type DeleteIndexedDocumentOutput {
+  error: MutationError
+}
+
 type IndexedDocument {
   id: ID!
   url: String!
@@ -19331,6 +19573,9 @@ type KnowledgeSuggestion {
 
   """One observation per thread, the newest, newest first."""
   observations(first: Int, after: String, last: Int, before: String): KnowledgeObservationConnection!
+
+  """The number of distinct threads the suggestion was seen in."""
+  threadCount: Int!
   createdAt: DateTime!
   createdBy: InternalActor!
   updatedAt: DateTime!
@@ -19926,9 +20171,63 @@ input SendDiscussionMessageInput {
   Workspace-scoped files. Used by Sidekick Agent AGENT_SESSION discussions.
   """
   workspaceFileIds: [ID!]
+
+  """
+  Up to 10 draft replies to the customer, each 1-6,000 characters and at most 60 KB together as
+  JSON. The discussion shows each one as a card that a person can approve into the thread's reply
+  composer. Only the agent the discussion is bound to can send them.
+  """
+  suggestedReplies: [String!]
 }
 
 type SendDiscussionMessageOutput {
+  discussionMessage: ThreadDiscussionMessage
+  error: MutationError
+}
+
+input StartDiscussionReplyInput {
+  discussionId: ID!
+
+  """
+  The message ID of the prompt being answered. Retrying start for the same prompt returns the same reply.
+  """
+  promptMessageId: ID!
+}
+
+input AppendDiscussionReplyInput {
+  discussionId: ID!
+  replyMessageId: ID!
+
+  """
+  The length of the accumulated text in UTF-16 code units, before appending this chunk.
+  """
+  offset: Int!
+
+  """
+  The markdown to append. The full reply can be up to 6,000 UTF-16 code units.
+  """
+  text: String!
+}
+
+input FinishDiscussionReplyInput {
+  discussionId: ID!
+  replyMessageId: ID!
+
+  """The final text length in UTF-16 code units."""
+  offset: Int!
+}
+
+type StartDiscussionReplyOutput {
+  discussionMessage: ThreadDiscussionMessage
+  error: MutationError
+}
+
+type AppendDiscussionReplyOutput {
+  discussionMessage: ThreadDiscussionMessage
+  error: MutationError
+}
+
+type FinishDiscussionReplyOutput {
   discussionMessage: ThreadDiscussionMessage
   error: MutationError
 }
@@ -19981,7 +20280,9 @@ input UpsertDiscussionToolCallInput {
   toolCallId: ID!
   status: DiscussionToolCallStatus!
 
-  """One line describing what the call did, shown on the timeline."""
+  """
+  One line describing what the call did, shown on the timeline. When the call needs approval, this text is also used as the approval card title, where supported Plain IDs, such as thread and label type IDs, show as chips.
+  """
   text: String!
 
   """Why the call failed. Required when status is ERROR."""
@@ -20003,7 +20304,7 @@ input RequestDiscussionToolCallApprovalInput {
   toolCallId: ID!
 
   """
-  Why the agent needs the call approved, in its own words. Shown on the card the reviewer sees.
+  Why the agent needs the call approved, in its own words. Shown on the card the reviewer sees. Supported Plain IDs in this text, such as thread and label type IDs, show as chips in the approval card.
   """
   justification: String!
 }
@@ -24342,6 +24643,11 @@ type DeleteGithubUserAuthIntegrationOutput {
   error: MutationError
 }
 
+type RemoveGithubUserAuthorizationOutput {
+  removedAuthorizationId: ID
+  error: MutationError
+}
+
 input CreateWorkspaceCursorIntegrationInput {
   token: String!
 }
@@ -24525,6 +24831,55 @@ type BulkUpdateConnectedMSTeamsChannelResult {
   error: MutationError
 }
 
+input BulkUpdateConnectedMSTeamsChannelIngestionSettingsInput {
+  """
+  Up to 50 updates, one per channel. Each channel's changes succeed or fail together.
+  """
+  updates: [BulkUpdateConnectedMSTeamsChannelIngestionSettingsItem!]!
+}
+
+"""Provide either a mode or resetToWorkspaceDefault set to true."""
+input BulkUpdateConnectedMSTeamsChannelIngestionSettingsItem {
+  connectedMSTeamsChannelId: ID!
+
+  """AUTOMATIC and API_ONLY leave existing manual settings intact."""
+  mode: MSTeamsIngestionMode
+
+  """Required for MANUAL. Omit for all other changes."""
+  manual: MSTeamsManualIngestionInput
+
+  """Delete the channel's mode, emoji and audience overrides."""
+  resetToWorkspaceDefault: Boolean
+}
+
+input MSTeamsManualIngestionInput {
+  """
+  The short name of a standard emoji that Microsoft Teams can react with, such as ticket.
+  """
+  emoji: String!
+
+  """Whether customers can also start a thread by reacting."""
+  isCustomerEnabled: Boolean!
+}
+
+type BulkUpdateConnectedMSTeamsChannelIngestionSettingsOutput {
+  """
+  One result per update, in input order. Empty if the request was rejected.
+  """
+  results: [BulkUpdateConnectedMSTeamsChannelIngestionSettingsResult!]!
+
+  """A request error, or bulk_partial_failure if any update failed."""
+  error: MutationError
+}
+
+type BulkUpdateConnectedMSTeamsChannelIngestionSettingsResult {
+  connectedMSTeamsChannelId: ID!
+
+  """Effective settings after this update. Null if the update failed."""
+  ingestionSettings: MSTeamsChannelIngestionSettings
+  error: MutationError
+}
+
 """How threads are created from Microsoft Teams messages."""
 enum MSTeamsIngestionMode {
   """Every new conversation creates a thread."""
@@ -24667,9 +25022,14 @@ type WorkspaceMSTeamsIntegration {
   msTeamsTenantId: ID!
 
   """
-  When true, the workspace admin must re-authorize the integration (e.g. because required permissions have changed, or because Microsoft refuses to create Graph subscriptions for a channel).
+  When true, the workspace admin must re-authorize the integration (e.g. because required permissions have changed, because Microsoft refuses to create Graph subscriptions for a channel, or because the tenant has no admin consent for Plain).
   """
   isReinstallRequired: Boolean!
+
+  """
+  When true, Microsoft refuses Plain access to the connected tenant because no Microsoft 365 admin has granted it consent, or the consent was revoked, so nothing syncs. A Microsoft 365 admin fixes it by reconnecting the integration.
+  """
+  isAdminConsentMissing: Boolean!
 
   """
   How many enabled `CUSTOMER` channels in the connected Teams tenant Microsoft refused a Graph subscription for (`FORBIDDEN`), or null when there are none. Without that subscription, Plain can't see emoji reactions, so `MANUAL` ingestion creates no threads there. A Teams admin fixes it by granting Plain's permissions. Requires `connectedMSTeamsChannel:read`.
@@ -24710,6 +25070,12 @@ type DiscussionChange {
   The specific message that was created or updated. Populated only for message-level events; null for discussion-level changes (created, resolved, deleted, status changed).
   """
   discussionMessage: ThreadDiscussionMessage
+
+  """
+  Selecting this field allows oversized approval requests to arrive shortened. When true,
+  query the full message before displaying the calls or offering approval.
+  """
+  isDiscussionMessagePartial: Boolean!
 }
 
 type UserChange {
@@ -25034,6 +25400,48 @@ type AccountOverviewConnection {
   pageInfo: PageInfo!
 }
 
+enum UserIntegrationKey {
+  GITHUB
+}
+
+input StartIntegrationAuthorizationInput @oneOf {
+  """
+  Start a new workspace installation for github-app-oauth or sidekick-github-app.
+  """
+  serviceIntegrationKey: String
+
+  """Reconnect an existing installation without changing its owner."""
+  serviceAuthorizationId: ID
+
+  """Connect or reconnect the signed-in user's account."""
+  userIntegration: UserIntegrationKey
+}
+
+type IntegrationAuthorizationSession {
+  id: ID!
+  authorizationUrl: String!
+  expiresAt: DateTime!
+}
+
+type StartIntegrationAuthorizationOutput {
+  session: IntegrationAuthorizationSession
+  error: MutationError
+}
+
+input CompleteIntegrationAuthorizationInput {
+  sessionId: ID!
+  code: String!
+  state: String!
+
+  """Required for GitHub App installations only."""
+  githubInstallationId: ID
+}
+
+type CompleteIntegrationAuthorizationOutput {
+  isSuccessful: Boolean!
+  error: MutationError
+}
+
 input StartServiceAuthorizationInput {
   """
   One of: zendesk, salesforce, freshdesk, helpscout-mailbox, hubspot, jira, shortcut, rootly, incidentio, github-app-oauth, attio.
@@ -25101,7 +25509,47 @@ input SidekickPosthogCredentialsInput {
   region: PosthogRegion!
 }
 
+input StaticApiKeyCredentialsInput {
+  apiKey: String!
+}
+
+input IncidentioCredentialsInput {
+  apiKey: String!
+  webhookSigningSecret: String!
+}
+
+input SidekickDatadogCredentialsInput {
+  apiKey: String!
+  applicationKey: String!
+  site: String!
+}
+
+input SidekickGrafanaCredentialsInput {
+  apiKey: String!
+  domain: String!
+}
+
+input FreshdeskImportCredentialsInput {
+  apiKey: String!
+  subdomain: String!
+}
+
+input FrontImportCredentialsInput {
+  """Write-only Front API token. Validated on submit and never returned."""
+  apiKey: String!
+}
+
 input ServiceAuthorizationCredentialsInput @oneOf {
+  frontImport: FrontImportCredentialsInput
+  sidekickCursor: StaticApiKeyCredentialsInput
+  sidekickGrain: StaticApiKeyCredentialsInput
+  sidekickGranola: StaticApiKeyCredentialsInput
+  sidekickDatadog: SidekickDatadogCredentialsInput
+  sidekickGrafana: SidekickGrafanaCredentialsInput
+  freshdeskImport: FreshdeskImportCredentialsInput
+  incidentio: IncidentioCredentialsInput
+  sidekickIncidentio: StaticApiKeyCredentialsInput
+  sidekickLaunchdarkly: StaticApiKeyCredentialsInput
   sidekickPosthog: SidekickPosthogCredentialsInput
 }
 
@@ -25122,7 +25570,15 @@ input DeleteServiceAuthorizationInput {
   serviceAuthorizationId: ID!
 }
 
+input RemoveServiceAuthorizationInput {
+  serviceAuthorizationId: ID!
+}
+
 type DeleteServiceAuthorizationOutput {
+  error: MutationError
+}
+
+type RemoveServiceAuthorizationOutput {
   error: MutationError
 }
 
@@ -25131,6 +25587,14 @@ input DeleteMyServiceAuthorizationInput {
 }
 
 type DeleteMyServiceAuthorizationOutput {
+  error: MutationError
+}
+
+input RemoveMyServiceAuthorizationInput {
+  serviceAuthorizationId: ID!
+}
+
+type RemoveMyServiceAuthorizationOutput {
   error: MutationError
 }
 
@@ -25894,7 +26358,7 @@ type SidekickMcpServer {
   operatingInstructions: String
 
   """
-  False until completeSidekickMcpServerConnection succeeds. Sidekick Agent ignores a server that is not connected.
+  False until credential setup and tool discovery succeed. Sidekick Agent ignores a server that is not connected.
   """
   isConnected: Boolean!
 
@@ -25934,7 +26398,7 @@ input CreateSidekickMcpServerInput {
   operatingInstructions: String
 
   """
-  Omit for an OAuth server (the default). Provide to register an API-key server; the secret values are vaulted in Nango, never sent here.
+  Omit for an OAuth server (the default). Provide to register an API-key server; send only parameter names and placements here.
   """
   apiKeyAuth: SidekickMcpApiKeyAuthInput
 }
@@ -25946,6 +26410,21 @@ type CreateSidekickMcpServerOutput {
   Hand to the Nango Connect UI to run in-browser OAuth consent, then call completeSidekickMcpServerConnection.
   """
   nangoConnectSessionToken: String
+  error: MutationError
+}
+
+input SidekickMcpSecretInput {
+  name: String!
+  value: String!
+}
+
+input SetSidekickMcpServerCredentialsInput {
+  sidekickMcpServerId: ID!
+  params: [SidekickMcpSecretInput!]!
+}
+
+type SetSidekickMcpServerCredentialsOutput {
+  server: SidekickMcpServer
   error: MutationError
 }
 
@@ -25974,7 +26453,16 @@ input DeleteSidekickMcpServerInput {
   sidekickMcpServerId: ID!
 }
 
+input RemoveSidekickMcpServerInput {
+  sidekickMcpServerId: ID!
+}
+
 type DeleteSidekickMcpServerOutput {
+  server: SidekickMcpServer
+  error: MutationError
+}
+
+type RemoveSidekickMcpServerOutput {
   server: SidekickMcpServer
   error: MutationError
 }
@@ -26097,6 +26585,11 @@ type ImportJobThreadFilters {
   """
   statuses: [ThreadStatus!]!
 
+  """
+  Source-system statuses this import is limited to, in that system's names. Null when source status does not limit the import.
+  """
+  sourceStatuses: [String!]
+
   """The most threads to import."""
   maxRecords: Int
 
@@ -26127,22 +26620,29 @@ input ImportJobThreadFiltersInput {
   """
   updatedBefore: String
 
-  """Only `TODO` and `DONE` are supported."""
+  """
+  `TODO` and `DONE`. Zendesk also accepts `SNOOZED`. Omit this to import every status, except a Zendesk thread import, which must set this or `sourceStatuses`. For every Zendesk ticket, send `TODO`, `SNOOZED` and `DONE`.
+  """
   statuses: [ThreadStatus!]
+
+  """
+  Zendesk ticket statuses: `new`, `open`, `pending`, `hold`, `solved` or `closed`. Set this instead of `statuses`. Cannot be combined with `statuses`. Only Zendesk accepts this.
+  """
+  sourceStatuses: [String!]
 
   """The most threads to import. Must be positive."""
   maxRecords: Int
 }
 
 input CreateImportJobInput {
-  """`intercom` or `freshdesk`."""
+  """`intercom`, `freshdesk`, `helpscout-mailbox`, `zendesk` or `front`."""
   serviceIntegrationKey: String!
 
   """At least one of `THREADS` and `CUSTOMERS`."""
   entityTypes: [ImporterEntityType!]!
 
   """
-  Leave out to import every thread. Only allowed when `entityTypes` includes `THREADS`.
+  Leave out to import every thread, except a Zendesk thread import, which must set `statuses` or `sourceStatuses`. For every Zendesk ticket, send `threadFilters: { statuses: [TODO, SNOOZED, DONE] }`. Only allowed when `entityTypes` includes `THREADS`.
   """
   threadFilters: ImportJobThreadFiltersInput
 }
@@ -26650,6 +27150,22 @@ input UpdateThreadAgentStatusInput {
 
 type UpdateThreadAgentStatusOutput {
   thread: Thread
+  error: MutationError
+}
+
+input SetThreadAgentWorkingInput {
+  """The thread the AI agent is working on."""
+  threadId: ID!
+
+  """
+  Optional plain text shown to the customer about what the agent is doing, such as "Checking your order". Up to 50 characters and 400 UTF-16 code units once trimmed; longer text is rejected. Ignored on internal threads.
+  """
+  statusText: String
+}
+
+"""The result of setting an AI agent as working on a thread."""
+type SetThreadAgentWorkingOutput {
+  """Set when the input is invalid or the caller isn't allowed to set it."""
   error: MutationError
 }
 
@@ -28226,6 +28742,11 @@ type HelpCenterArticle {
   icon: String
 
   """
+  The link AI agents give customers for this article in place of url, when set.
+  """
+  publicCitationUrl: String
+
+  """
   Full article body as HTML. This is rendered directly in the help center.
   """
   contentHtml: String!
@@ -28595,6 +29116,11 @@ input UpsertHelpCenterArticleInput {
   title: String!
   description: String
   icon: String
+
+  """
+  A public page the AI cites to customers instead of this article's url, such as the page this article was copied from. Must be https with no query string. Omit to keep the current value; null clears it.
+  """
+  publicCitationUrl: String
   contentHtml: String!
   slug: String
   status: HelpCenterArticleStatus
