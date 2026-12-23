@@ -12,8 +12,10 @@ import {
   RateLimitError,
 } from "./error.js";
 import { unchangedQueryTextOf } from "./lazy-document.js";
-import { type PlainRegion, resolveApiUrl } from "./region.js";
-import { numericHeader, type RetryOptions, retryDelayMs } from "./retry.js";
+import { createOidcTokenProvider } from "./oidc.js";
+import { resolveApiUrl } from "./region.js";
+import { numericHeader, retryDelayMs } from "./retry.js";
+import type { PlainClientOptions, PlainOidcClientOptions } from "./types.js";
 
 export interface GraphQLResponse<TData> {
   data?: TData;
@@ -34,24 +36,34 @@ export interface GraphQLResponse<TData> {
 export type GraphQLDocument<TData = unknown, TVariables = Record<string, unknown>> =
   TypedDocumentNode<TData, TVariables> | DocumentTypeDecoration<TData, TVariables> | string;
 
-export interface PlainGraphQLClientOptions {
-  apiKey: string;
-  /** Defaults to `"uk"`. Ignored when `apiUrl` is set. */
-  region?: PlainRegion;
-  /** Overrides the endpoint derived from `region`. */
-  apiUrl?: string;
-  retry?: RetryOptions;
-}
+export type { PlainClientOptions as PlainGraphQLClientOptions } from "./types.js";
 
 export class PlainGraphQLClient {
-  private apiKey: string;
-  private apiUrl: string;
-  private maxRetries: number;
+  readonly #auth: string | ReturnType<typeof createOidcTokenProvider>;
+  readonly #apiUrl: string;
+  private readonly maxRetries: number;
 
-  constructor(options: PlainGraphQLClientOptions) {
-    this.apiKey = options.apiKey;
-    this.apiUrl = resolveApiUrl(options);
-    this.maxRetries = options.retry?.maxRetries ?? 0;
+  constructor({
+    apiKey,
+    apiUrl,
+    region,
+    retry,
+    oidc,
+  }: PlainClientOptions | PlainOidcClientOptions) {
+    this.maxRetries = retry?.maxRetries ?? 0;
+    if (oidc !== undefined) {
+      if (apiKey !== undefined || apiUrl !== undefined) {
+        throw new PlainError("OIDC cannot be combined with apiKey or apiUrl");
+      }
+      this.#apiUrl = resolveApiUrl({ region });
+      this.#auth = createOidcTokenProvider(this.#apiUrl, oidc);
+      return;
+    }
+    if (typeof apiKey !== "string") {
+      throw new PlainError("Provide either an apiKey or oidc configuration");
+    }
+    this.#apiUrl = resolveApiUrl({ region, apiUrl });
+    this.#auth = apiKey;
   }
 
   // Defaults so a query string can be typed by its result alone: request<Result>(query, variables).
@@ -80,17 +92,24 @@ export class PlainGraphQLClient {
       variables: variables ?? undefined,
     });
 
-    const response = await fetch(this.apiUrl, {
+    const token = typeof this.#auth === "string" ? this.#auth : await this.#auth.getAccessToken();
+    const response = await fetch(this.#apiUrl, {
+      redirect: typeof this.#auth === "string" ? "follow" : "error",
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${token}`,
         "User-Agent": `@team-plain/graphql/${packageJson.version}`,
       },
       body,
     });
 
     if (!response.ok) {
+      if (response.status === 401 && typeof this.#auth !== "string") {
+        this.#auth.invalidate(token);
+        await response.body?.cancel().catch(() => undefined);
+        throw new AuthenticationError("Authentication error");
+      }
       const errorDetail = await this.extractErrorMessage(response);
 
       if (response.status === 401) {
