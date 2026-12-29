@@ -2111,6 +2111,38 @@ fragment BulkDeleteThreadLinkResultFields on BulkDeleteThreadLinkResult {
   }
 }
 
+fragment BulkUpdateConnectedMSTeamsChannelIngestionSettingsResultFields on BulkUpdateConnectedMSTeamsChannelIngestionSettingsResult {
+  connectedMSTeamsChannelId
+  ingestionSettings {
+    connectedMSTeamsChannelId
+    mode
+    modeSource
+    manualIngestionEmoji
+    manualIngestionEmojiSource
+    isManualIngestionCustomerEnabled
+    manualIngestionCustomerEnabledSource
+  }
+  error {
+    message
+    type
+    code
+    fields {
+      field
+      message
+      type
+    }
+    permissionDenials {
+      permission
+      resource
+    }
+    integrationReauth {
+      integrationKey
+      integrationName
+      scope
+    }
+  }
+}
+
 fragment BulkUpdateConnectedMSTeamsChannelResultFields on BulkUpdateConnectedMSTeamsChannelResult {
   connectedMSTeamsChannelId
   connectedMSTeamsChannel {
@@ -6063,6 +6095,7 @@ fragment DiscussionResolvedNotificationDetailFields on DiscussionResolvedNotific
 }
 
 fragment EmailFields on Email {
+  contentFormat
   id
   thread {
     id
@@ -6167,6 +6200,8 @@ fragment EmailCustomerIdentityFields on EmailCustomerIdentity {
 }
 
 fragment EmailEntryFields on EmailEntry {
+  htmlContent
+  contentFormat
   emailId
   to {
     name
@@ -6875,6 +6910,65 @@ fragment GithubUserAuthIntegrationFields on GithubUserAuthIntegration {
   }
 }
 
+fragment GithubUserAuthorizationFields on GithubUserAuthorization {
+  id
+  githubUsername
+  createdAt {
+    unixTimestamp
+    iso8601
+  }
+  createdBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+  updatedAt {
+    unixTimestamp
+    iso8601
+  }
+  updatedBy {
+    __typename
+    ... on UserActor {
+      userId
+      user {
+        id
+      }
+    }
+    ... on SystemActor {
+      systemId
+      workflowExecutionId
+      workflow {
+        id
+        name
+      }
+    }
+    ... on MachineUserActor {
+      machineUserId
+      machineUser {
+        id
+      }
+    }
+  }
+}
+
 fragment HelpCenterFields on HelpCenter {
   id
   type
@@ -7113,6 +7207,7 @@ fragment HelpCenterArticleFields on HelpCenterArticle {
   title
   description
   icon
+  publicCitationUrl
   contentHtml
   slug
   url
@@ -7464,6 +7559,7 @@ fragment ImportJobDefinitionFields on ImportJobDefinition {
       iso8601
     }
     statuses
+    sourceStatuses
     maxRecords
     hasThreadIds
   }
@@ -7587,6 +7683,8 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
           }
         }
         ... on EmailEntry {
+          htmlContent
+          contentFormat
           emailId
           to {
             name
@@ -8127,9 +8225,14 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              isAvailableToViewer
               suggestedPrompts {
                 label
                 prompt
+              }
+              skills {
+                name
+                description
               }
               isAssignableToThreads
               avatar {
@@ -8394,9 +8497,14 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              isAvailableToViewer
               suggestedPrompts {
                 label
                 prompt
+              }
+              skills {
+                name
+                description
               }
               isAssignableToThreads
               avatar {
@@ -8663,9 +8771,14 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              isAvailableToViewer
               suggestedPrompts {
                 label
                 prompt
+              }
+              skills {
+                name
+                description
               }
               isAssignableToThreads
               avatar {
@@ -8930,9 +9043,14 @@ fragment ImportThreadMessageResultFields on ImportThreadMessageResult {
               description
               type
               isCustomAgent
+              isAvailableToViewer
               suggestedPrompts {
                 label
                 prompt
+              }
+              skills {
+                name
+                description
               }
               isAssignableToThreads
               avatar {
@@ -13287,6 +13405,15 @@ fragment IndexingStatusPendingFields on IndexingStatusPending {
   }
 }
 
+fragment IntegrationAuthorizationSessionFields on IntegrationAuthorizationSession {
+  id
+  authorizationUrl
+  expiresAt {
+    unixTimestamp
+    iso8601
+  }
+}
+
 fragment IntegrationReauthRequiredNotificationDetailFields on IntegrationReauthRequiredNotificationDetail {
   integrationKey
   integrationName
@@ -13706,6 +13833,7 @@ fragment KnowledgeCollectionItemFields on KnowledgeCollectionItem {
   }
   suggestion {
     id
+    threadCount
     createdAt {
       unixTimestamp
       iso8601
@@ -14045,6 +14173,7 @@ fragment KnowledgeSearchResultFields on KnowledgeSearchResult {
       }
       suggestion {
         id
+        threadCount
         createdAt {
           unixTimestamp
           iso8601
@@ -14294,6 +14423,7 @@ fragment KnowledgeSourceCitationFields on KnowledgeSourceCitation {
       }
       suggestion {
         id
+        threadCount
         createdAt {
           unixTimestamp
           iso8601
@@ -14918,9 +15048,14 @@ fragment MachineUserFields on MachineUser {
   description
   type
   isCustomAgent
+  isAvailableToViewer
   suggestedPrompts {
     label
     prompt
+  }
+  skills {
+    name
+    description
   }
   isAssignableToThreads
   avatar {
@@ -16018,6 +16153,7 @@ fragment SavedThreadsViewFields on SavedThreadsView {
     }
     displayOptions {
       hasStatus
+      hasPriority
       hasCustomer
       hasCompany
       hasPreviewText
@@ -17495,9 +17631,14 @@ fragment TaskFields on Task {
       description
       type
       isCustomAgent
+      isAvailableToViewer
       suggestedPrompts {
         label
         prompt
+      }
+      skills {
+        name
+        description
       }
       isAssignableToThreads
       avatar {
@@ -18528,9 +18669,14 @@ fragment ThreadFields on Thread {
       description
       type
       isCustomAgent
+      isAvailableToViewer
       suggestedPrompts {
         label
         prompt
+      }
+      skills {
+        name
+        description
       }
       isAssignableToThreads
       avatar {
@@ -18799,9 +18945,14 @@ fragment ThreadFields on Thread {
       description
       type
       isCustomAgent
+      isAvailableToViewer
       suggestedPrompts {
         label
         prompt
+      }
+      skills {
+        name
+        description
       }
       isAssignableToThreads
       avatar {
@@ -19522,7 +19673,9 @@ fragment ThreadDiscussionMessageFields on ThreadDiscussionMessage {
       text
       type
       isFinal
+      streamStatus
       slackBlocks
+      suggestedReplies
     }
     ... on ThreadDiscussionToolCallEntryPayload {
       threadDiscussionToolCallEntryPayloadToolCallId: toolCallId
@@ -19775,7 +19928,9 @@ fragment ThreadDiscussionMessageEntryPayloadFields on ThreadDiscussionMessageEnt
   text
   type
   isFinal
+  streamStatus
   slackBlocks
+  suggestedReplies
 }
 
 fragment ThreadDiscussionQuestionEntryPayloadFields on ThreadDiscussionQuestionEntryPayload {
@@ -22732,6 +22887,8 @@ fragment TimelineEntryFields on TimelineEntry {
       }
     }
     ... on EmailEntry {
+      htmlContent
+      contentFormat
       emailId
       to {
         name
@@ -23272,9 +23429,14 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          isAvailableToViewer
           suggestedPrompts {
             label
             prompt
+          }
+          skills {
+            name
+            description
           }
           isAssignableToThreads
           avatar {
@@ -23539,9 +23701,14 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          isAvailableToViewer
           suggestedPrompts {
             label
             prompt
+          }
+          skills {
+            name
+            description
           }
           isAssignableToThreads
           avatar {
@@ -23808,9 +23975,14 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          isAvailableToViewer
           suggestedPrompts {
             label
             prompt
+          }
+          skills {
+            name
+            description
           }
           isAssignableToThreads
           avatar {
@@ -24075,9 +24247,14 @@ fragment TimelineEntryFields on TimelineEntry {
           description
           type
           isCustomAgent
+          isAvailableToViewer
           suggestedPrompts {
             label
             prompt
+          }
+          skills {
+            name
+            description
           }
           isAssignableToThreads
           avatar {
@@ -29302,6 +29479,7 @@ fragment WorkflowTemplateFields on WorkflowTemplate {
     value
   }
   tags
+  teams
   isFeatured
   author
   authorDomain
@@ -29338,6 +29516,7 @@ fragment WorkflowTemplateGalleryItemFields on WorkflowTemplateGalleryItem {
     value
   }
   tags
+  teams
   isFeatured
   author
   authorDomain
@@ -29644,6 +29823,10 @@ fragment WorkspaceDiscordIntegrationFields on WorkspaceDiscordIntegration {
   integrationId
   name
   webhookUrl
+  webhookBrokenAt {
+    unixTimestamp
+    iso8601
+  }
   createdAt {
     unixTimestamp
     iso8601
@@ -30042,6 +30225,7 @@ fragment WorkspaceMSTeamsIntegrationFields on WorkspaceMSTeamsIntegration {
   id
   msTeamsTenantId
   isReinstallRequired
+  isAdminConsentMissing
   channelSubscriptionProblem {
     reason
     channelCount
@@ -30446,6 +30630,12 @@ query WorkspaceLinearInstallationInfo($redirectUrl: String!) {
 query GithubUserAuthIntegration {
   githubUserAuthIntegration {
     ...GithubUserAuthIntegrationFields
+  }
+}
+
+query GithubUserAuthorization {
+  githubUserAuthorization {
+    ...GithubUserAuthorizationFields
   }
 }
 
@@ -35356,6 +35546,24 @@ mutation BulkUpdateConnectedMSTeamsChannels($input: BulkUpdateConnectedMSTeamsCh
   }
 }
 
+mutation BulkUpdateConnectedMSTeamsChannelIngestionSettings($input: BulkUpdateConnectedMSTeamsChannelIngestionSettingsInput!) {
+  bulkUpdateConnectedMSTeamsChannelIngestionSettings(input: $input) {
+    results {
+      ...BulkUpdateConnectedMSTeamsChannelIngestionSettingsResultFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpdateConnectedSlackChannel($input: UpdateConnectedSlackChannelInput!) {
   updateConnectedSlackChannel(input: $input) {
     connectedSlackChannel {
@@ -35803,8 +36011,8 @@ mutation UpdateMachineUser($input: UpdateMachineUserInput!) {
   }
 }
 
-mutation SetMyAgentSuggestedPrompts($input: SetMyAgentSuggestedPromptsInput!) {
-  setMyAgentSuggestedPrompts(input: $input) {
+mutation SetMyAgentCapabilities($input: SetMyAgentCapabilitiesInput!) {
+  setMyAgentCapabilities(input: $input) {
     machineUser {
       ...MachineUserFields
     }
@@ -36435,6 +36643,22 @@ mutation CreateGithubUserAuthIntegration($input: CreateGithubUserAuthIntegration
 mutation DeleteGithubUserAuthIntegration {
   deleteGithubUserAuthIntegration {
     deletedIntegrationId
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RemoveGithubUserAuthorization {
+  removeGithubUserAuthorization {
+    removedAuthorizationId
     error {
       message
       type
@@ -37335,6 +37559,21 @@ mutation UpdateThreadAgentStatus($input: UpdateThreadAgentStatusInput!) {
   }
 }
 
+mutation SetThreadAgentWorking($input: SetThreadAgentWorkingInput!) {
+  setThreadAgentWorking(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation UpdateThreadSuggestedActionStatus($input: UpdateThreadSuggestedActionStatusInput!) {
   updateThreadSuggestedActionStatus(input: $input) {
     thread {
@@ -37508,6 +37747,60 @@ mutation SendThreadDiscussionMessage($input: SendThreadDiscussionMessageInput!) 
 
 mutation SendDiscussionMessage($input: SendDiscussionMessageInput!) {
   sendDiscussionMessage(input: $input) {
+    discussionMessage {
+      ...ThreadDiscussionMessageFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation StartDiscussionReply($input: StartDiscussionReplyInput!) {
+  startDiscussionReply(input: $input) {
+    discussionMessage {
+      ...ThreadDiscussionMessageFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation AppendDiscussionReply($input: AppendDiscussionReplyInput!) {
+  appendDiscussionReply(input: $input) {
+    discussionMessage {
+      ...ThreadDiscussionMessageFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation FinishDiscussionReply($input: FinishDiscussionReplyInput!) {
+  finishDiscussionReply(input: $input) {
     discussionMessage {
       ...ThreadDiscussionMessageFields
     }
@@ -38412,6 +38705,40 @@ mutation DeleteCompany($input: DeleteCompanyInput!) {
   }
 }
 
+mutation StartIntegrationAuthorization($input: StartIntegrationAuthorizationInput!) {
+  startIntegrationAuthorization(input: $input) {
+    session {
+      ...IntegrationAuthorizationSessionFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation CompleteIntegrationAuthorization($input: CompleteIntegrationAuthorizationInput!) {
+  completeIntegrationAuthorization(input: $input) {
+    isSuccessful
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation StartServiceAuthorization($input: StartServiceAuthorizationInput!) {
   startServiceAuthorization(input: $input) {
     connectionDetails {
@@ -38483,8 +38810,38 @@ mutation DeleteServiceAuthorization($input: DeleteServiceAuthorizationInput!) {
   }
 }
 
+mutation RemoveServiceAuthorization($input: RemoveServiceAuthorizationInput!) {
+  removeServiceAuthorization(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation DeleteMyServiceAuthorization($input: DeleteMyServiceAuthorizationInput!) {
   deleteMyServiceAuthorization(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RemoveMyServiceAuthorization($input: RemoveMyServiceAuthorizationInput!) {
+  removeMyServiceAuthorization(input: $input) {
     error {
       message
       type
@@ -38702,6 +39059,24 @@ mutation CreateSidekickMcpServer($input: CreateSidekickMcpServerInput!) {
   }
 }
 
+mutation SetSidekickMcpServerCredentials($input: SetSidekickMcpServerCredentialsInput!) {
+  setSidekickMcpServerCredentials(input: $input) {
+    server {
+      ...SidekickMcpServerFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
 mutation CompleteSidekickMcpServerConnection($input: CompleteSidekickMcpServerConnectionInput!) {
   completeSidekickMcpServerConnection(input: $input) {
     server {
@@ -38740,6 +39115,24 @@ mutation UpdateSidekickMcpServer($input: UpdateSidekickMcpServerInput!) {
 
 mutation DeleteSidekickMcpServer($input: DeleteSidekickMcpServerInput!) {
   deleteSidekickMcpServer(input: $input) {
+    server {
+      ...SidekickMcpServerFields
+    }
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
+    }
+  }
+}
+
+mutation RemoveSidekickMcpServer($input: RemoveSidekickMcpServerInput!) {
+  removeSidekickMcpServer(input: $input) {
     server {
       ...SidekickMcpServerFields
     }
@@ -39730,6 +40123,21 @@ mutation CreateIndexedDocument($input: CreateIndexedDocumentInput!) {
     }
     indexedDocument {
       ...IndexedDocumentFields
+    }
+  }
+}
+
+mutation DeleteIndexedDocument($input: DeleteIndexedDocumentInput!) {
+  deleteIndexedDocument(input: $input) {
+    error {
+      message
+      type
+      code
+      fields {
+        field
+        message
+        type
+      }
     }
   }
 }
