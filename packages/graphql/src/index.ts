@@ -25,4 +25,4 @@ export { PlainGraphQLClient } from "./graphql-client.js";
 export type { Exact, MakeEmpty, MakeMaybe, MakeOptional } from "./helper-types.js";
 export type { PlainRegion } from "./region.js";
 export type { RetryOptions } from "./retry.js";
-export type { PlainClientOptions } from "./types.js";
+export type { PlainClientOptions, PlainOidcClientOptions } from "./types.js";
