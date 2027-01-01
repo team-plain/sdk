@@ -70,7 +70,7 @@
     "@graphql-inspector/core": "^9.1.0",
     "@team-plain/graphql-codegen-plugin": "workspace:*",
     "@types/node": "^24.19.5",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.12",
     "typescript": "^7.1.2"
   },
   "sideEffects": false

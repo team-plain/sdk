@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@team-plain/graphql": "workspace:*",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.12",
     "typescript": "^7.1.2"
   },
   "sideEffects": false
